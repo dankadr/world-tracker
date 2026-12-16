@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect } from 'react';
-import { useTheme } from '../context/ThemeContext';
 import LAYERS from '../config/mapLayers.json';
 
 const BASE_LAYERS = LAYERS.filter((l) => !l.overlay);
@@ -14,9 +13,8 @@ export default function MapLayerControl({
   onUnescoToggle,
   unescoActive,
 }) {
-  const [active, setActive] = useState('labels');
+  const [active, setActive] = useState('streets');
   const [open, setOpen] = useState(false);
-  const { dark } = useTheme();
   const wrapperRef = useRef(null);
 
   // Click outside to close dropdown
@@ -37,7 +35,7 @@ export default function MapLayerControl({
 
   const handleSelect = (layer) => {
     setActive(layer.id);
-    onLayerChange(dark ? layer.dark : layer.light);
+    onLayerChange(layer.id);
     setOpen(false);
   };
 
