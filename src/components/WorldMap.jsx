@@ -10,11 +10,6 @@ import MapSearch from './MapSearch';
 import worldData from '../data/world.json';
 import { applyEasterEggModifications, isGreaterIsraelEnabled } from '../utils/easterEggs';
 
-const STADIA_KEY = import.meta.env.VITE_STADIA_API_KEY ?? '';
-function resolveUrl(url) {
-  return url?.replace('{stadiaKey}', STADIA_KEY) ?? url;
-}
-
 export function computeZoomFactor(zoom) {
   if (zoom <= 6) return 1;
   if (zoom >= 10) return 0;
@@ -76,8 +71,8 @@ const WISHLIST_STYLE = {
 };
 
 const FRIEND_LABEL_LAYERS = {
-  light: 'https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',
-  dark: 'https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png',
+  light: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+  dark: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
 };
 
 function syncFeatureTestAttributes(layer, { id, name, isVisited, isWishlisted, isGameTarget }) {
@@ -335,10 +330,7 @@ export default function WorldMap({ visited, onToggle, onExploreCountry, friendsA
   const visitedStyleRef = useRef(visitedStyle);
   useEffect(() => { visitedStyleRef.current = visitedStyle; }, [visitedStyle]);
 
-  const [tileUrl, setTileUrl] = useState(() => {
-    const streets = LAYERS.find((l) => l.id === 'streets');
-    return dark ? streets.dark : streets.light;
-  });
+  const [activeLayerId, setActiveLayerId] = useState('streets');
   const [wishlistActive, setWishlistActive] = useState(true);
   const wishlistActiveRef = useRef(wishlistActive);
   useEffect(() => { wishlistActiveRef.current = wishlistActive; }, [wishlistActive]);
@@ -355,14 +347,6 @@ export default function WorldMap({ visited, onToggle, onExploreCountry, friendsA
     window.addEventListener('easter-egg-toggle', handleEasterEggToggle);
     return () => window.removeEventListener('easter-egg-toggle', handleEasterEggToggle);
   }, []);
-
-  useEffect(() => {
-    setTileUrl((prev) => {
-      const layer = LAYERS.find((l) => l.light === prev || l.dark === prev);
-      if (layer) return resolveUrl(dark ? layer.dark : layer.light);
-      return resolveUrl(dark ? LAYERS[0].dark : LAYERS[0].light);
-    });
-  }, [dark]);
 
   // Apply easter egg modifications to world data
   const modifiedWorldData = useMemo(
@@ -561,6 +545,14 @@ export default function WorldMap({ visited, onToggle, onExploreCountry, friendsA
     };
   }, [onToggle]);
 
+  // Active base layer (game mode always uses Clean). The Labels layer
+  // stacks a reference (labels) overlay on top of the gray base.
+  const activeLayer = gameMode
+    ? LAYERS[0]
+    : LAYERS.find((l) => l.id === activeLayerId) ?? LAYERS[0];
+  const tileUrl = dark ? activeLayer.dark : activeLayer.light;
+  const labelOverlayUrl = dark ? activeLayer.darkOverlay : activeLayer.lightOverlay;
+
   return (
     <div data-testid="world-map-container" style={{ height: '100%' }}>
       <MapContainer
@@ -579,15 +571,30 @@ export default function WorldMap({ visited, onToggle, onExploreCountry, friendsA
         <OverlayFader gameModeRef={gameModeRef} gameMode={gameMode} />
         {gameMode?.targetId && gameMode?.revealTarget && <GameFocuser targetId={gameMode.targetId} geoJsonRef={geoJsonRef} />}
         <TileLayer
-          key={gameMode ? 'game-clean' : tileUrl}
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors'
-          url={resolveUrl(gameMode ? (dark ? LAYERS[0].dark : LAYERS[0].light) : tileUrl)}
+          key={`${activeLayer.id}-${dark ? 'dark' : 'light'}`}
+          attribution={activeLayer.attribution}
+          url={tileUrl}
+          maxNativeZoom={activeLayer.maxNativeZoom}
         />
-        {friendsActive && !comparisonFriend && (
+        {labelOverlayUrl && (
+          <Pane name="labelOverlayPane" style={{ zIndex: 450, pointerEvents: 'none' }}>
+            <TileLayer
+              key={`label-overlay-${dark ? 'dark' : 'light'}`}
+              url={labelOverlayUrl}
+              maxNativeZoom={activeLayer.maxNativeZoom}
+              noWrap={false}
+            />
+          </Pane>
+        )}
+        {/* The Labels layer already renders the same reference tiles, so the
+            Friends overlay is only needed when Labels is not active;
+            rendering both darkens label edges and duplicates tile work. */}
+        {friendsActive && !comparisonFriend && !labelOverlayUrl && (
           <Pane name="friendLabelsPane" style={{ zIndex: 450, pointerEvents: 'none' }}>
             <TileLayer
               key={`friend-labels-${dark ? 'dark' : 'light'}`}
               url={dark ? FRIEND_LABEL_LAYERS.dark : FRIEND_LABEL_LAYERS.light}
+              maxNativeZoom={16}
               opacity={0.95}
               noWrap={false}
             />
@@ -617,7 +624,7 @@ export default function WorldMap({ visited, onToggle, onExploreCountry, friendsA
           />
         )}
         {!gameMode && <MapLayerControl
-          onLayerChange={setTileUrl}
+          onLayerChange={setActiveLayerId}
           onFriendsToggle={onFriendsToggle}
           friendsActive={friendsActive}
           onWishlistToggle={setWishlistActive}

@@ -8,7 +8,10 @@ import { ThemeProvider } from '../../context/ThemeContext';
 
 const mockPane = vi.hoisted(() => ({ style: {} }));
 
-vi.mock('../MapLayerControl', () => ({ default: () => null, LAYERS: [{ id: 'clean', light: 'light-0', dark: 'dark-0' }, { id: 'labels', light: 'light-1', dark: 'dark-1' }, { id: 'streets', light: 'light-streets', dark: 'dark-streets' }] }));
+vi.mock('../MapLayerControl', () => ({
+  default: ({ onLayerChange }) => <button onClick={() => onLayerChange('labels')}>labels layer</button>,
+  LAYERS: [{ id: 'clean', light: 'light-0', dark: 'dark-0' }, { id: 'labels', light: 'light-1', dark: 'dark-1', lightOverlay: 'labels-overlay-light', darkOverlay: 'labels-overlay-dark' }, { id: 'streets', light: 'light-streets', dark: 'dark-streets' }],
+}));
 vi.mock('../UnescoLayer', () => ({ default: () => null }));
 vi.mock('../FriendOverlayLegend', () => ({ default: () => null }));
 vi.mock('../ComparisonLegend', () => ({ default: () => null }));
@@ -35,8 +38,8 @@ vi.mock('react-leaflet', () => ({
   MapContainer: forwardRef(({ children, zoomControl, scrollWheelZoom, minZoom, maxZoom, worldCopyJump, maxBounds, maxBoundsViscosity, ...props }, ref) => (
     <div ref={ref} data-max-zoom={maxZoom} {...props}>{children}</div>
   )),
-  TileLayer: () => null,
-  Pane: ({ children }) => <div>{children}</div>,
+  TileLayer: ({ url }) => <div data-tile-url={url} />,
+  Pane: ({ name, children }) => <div data-pane={name}>{children}</div>,
   useMap: () => ({
     setView: () => {},
     fitBounds: () => {},
@@ -178,5 +181,26 @@ describe('WorldMap', () => {
       </ThemeProvider>
     );
     expect(container.querySelector('[data-max-zoom]').dataset.maxZoom).toBe('18');
+  });
+
+  it('renders reference labels once when Labels and Friends are both on', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <ThemeProvider>
+        <WorldMap
+          visited={new Set()}
+          onToggle={() => {}}
+          wishlist={new Set()}
+          comparisonMode={false}
+          friendsActive
+        />
+      </ThemeProvider>
+    );
+    // Streets (default) has no label overlay, so Friends supplies the labels.
+    expect(container.querySelectorAll('[data-pane="friendLabelsPane"]')).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'labels layer' }));
+    // Labels renders the same reference tiles; Friends must not duplicate them.
+    expect(container.querySelectorAll('[data-pane="labelOverlayPane"]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-pane="friendLabelsPane"]')).toHaveLength(0);
   });
 });
