@@ -586,7 +586,10 @@ export default function WorldMap({ visited, onToggle, onExploreCountry, friendsA
             />
           </Pane>
         )}
-        {friendsActive && !comparisonFriend && (
+        {/* The Labels layer already renders the same reference tiles, so the
+            Friends overlay is only needed when Labels is not active;
+            rendering both darkens label edges and duplicates tile work. */}
+        {friendsActive && !comparisonFriend && !labelOverlayUrl && (
           <Pane name="friendLabelsPane" style={{ zIndex: 450, pointerEvents: 'none' }}>
             <TileLayer
               key={`friend-labels-${dark ? 'dark' : 'light'}`}
