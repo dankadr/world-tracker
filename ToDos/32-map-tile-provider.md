@@ -1,12 +1,16 @@
 # ToDo: Fix Map Tile Provider Reliability
 
 **Date:** 2026-04-01
-**Status:** Resolved 2026-12-16 — CARTO started watermarking tiles with
-"API KEY REQUIRED", so the Clean, Labels, and Streets layers (plus friend
-labels) moved to key-free Esri basemaps (World_Light/Dark_Gray_Base +
-Reference overlays, World_Street_Map), the same provider family as the
-Satellite layer. No API key or signup needed. The Stadia plan below is
-kept as history in case a future switch is wanted.
+**Status:** Interim fix shipped 2026-12-16, long-term migration still open —
+CARTO started watermarking tiles with "API KEY REQUIRED", so the Clean,
+Labels, and Streets layers (plus friend labels) moved to key-free Esri
+basemaps (World_Light/Dark_Gray_Base + Reference overlays,
+World_Street_Map), the same legacy provider family as the Satellite
+layer. Esri directs third-party Leaflet apps to its new basemap layer
+service for terms compliance, and the legacy gray/street services retire
+in December 2029, so this is not the final state. Planned follow-up: the
+Stadia migration below (Dan creates a domain-locked API key, add
+VITE_STADIA_API_KEY in Vercel, rework layer URLs and attribution).
 
 **Priority:** Medium
 **Scope:** Replace CartoDB public tile CDN with a reliable provider for the Labels, Clean, and Streets map layers
