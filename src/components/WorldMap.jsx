@@ -112,6 +112,39 @@ function MapController({ center, zoom }) {
   return null;
 }
 
+// Leaflet measures its container once at mount. On iOS Safari the visible
+// viewport changes after mount (dynamic toolbar, rotation, bottom-sheet
+// layout settling) and the height:100% chain grows the container, but
+// Leaflet keeps the stale size and only paints tiles in the measured area,
+// leaving a gray band below. Keep Leaflet's size in sync with the container.
+function MapSizeSync() {
+  const map = useMap();
+  useEffect(() => {
+    let raf = 0;
+    const sync = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => map.invalidateSize());
+    };
+    sync();
+    const container = map.getContainer?.();
+    const observer = typeof ResizeObserver !== 'undefined' && container
+      ? new ResizeObserver(sync)
+      : null;
+    observer?.observe(container);
+    window.addEventListener('resize', sync);
+    window.addEventListener('orientationchange', sync);
+    window.visualViewport?.addEventListener('resize', sync);
+    return () => {
+      cancelAnimationFrame(raf);
+      observer?.disconnect();
+      window.removeEventListener('resize', sync);
+      window.removeEventListener('orientationchange', sync);
+      window.visualViewport?.removeEventListener('resize', sync);
+    };
+  }, [map]);
+  return null;
+}
+
 function OverlayFader({ gameModeRef, gameMode }) {
   const map = useMap();
 
@@ -568,6 +601,7 @@ export default function WorldMap({ visited, onToggle, onExploreCountry, friendsA
         maxBoundsViscosity={0.7}
       >
         <MapController center={[20, 0]} zoom={2} />
+        <MapSizeSync />
         <OverlayFader gameModeRef={gameModeRef} gameMode={gameMode} />
         {gameMode?.targetId && gameMode?.revealTarget && <GameFocuser targetId={gameMode.targetId} geoJsonRef={geoJsonRef} />}
         <TileLayer

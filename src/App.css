@@ -69,6 +69,9 @@
 
 html, body, #root {
   height: 100%;
+  /* iOS Safari: track the dynamic toolbar so the app matches the visible
+     viewport instead of the large (toolbar-hidden) one. */
+  height: 100dvh;
   width: 100%;
   overflow: hidden;
 }

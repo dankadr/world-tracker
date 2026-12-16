@@ -7,6 +7,7 @@ import { computeZoomFactor } from '../WorldMap';
 import { ThemeProvider } from '../../context/ThemeContext';
 
 const mockPane = vi.hoisted(() => ({ style: {} }));
+const mockInvalidateSize = vi.hoisted(() => vi.fn());
 
 vi.mock('../MapLayerControl', () => ({
   default: ({ onLayerChange }) => <button onClick={() => onLayerChange('labels')}>labels layer</button>,
@@ -47,6 +48,8 @@ vi.mock('react-leaflet', () => ({
     getZoom: () => 2,
     on: () => {},
     off: () => {},
+    invalidateSize: mockInvalidateSize,
+    getContainer: () => document.createElement('div'),
   }),
   GeoJSON: forwardRef(({ data, onEachFeature }, ref) => {
     if (ref && typeof ref === 'object') {
@@ -202,5 +205,20 @@ describe('WorldMap', () => {
     // Labels renders the same reference tiles; Friends must not duplicate them.
     expect(container.querySelectorAll('[data-pane="labelOverlayPane"]')).toHaveLength(1);
     expect(container.querySelectorAll('[data-pane="friendLabelsPane"]')).toHaveLength(0);
+  });
+
+  it('syncs Leaflet size on mount and viewport resize (iOS gray band)', async () => {
+    mockInvalidateSize.mockClear();
+    render(
+      <ThemeProvider>
+        <WorldMap visited={new Set()} onToggle={() => {}} wishlist={new Set()} comparisonMode={false} />
+      </ThemeProvider>
+    );
+    await vi.waitFor(() => expect(mockInvalidateSize).toHaveBeenCalled());
+    const callsAfterMount = mockInvalidateSize.mock.calls.length;
+    window.dispatchEvent(new Event('resize'));
+    await vi.waitFor(() =>
+      expect(mockInvalidateSize.mock.calls.length).toBeGreaterThan(callsAfterMount)
+    );
   });
 });
