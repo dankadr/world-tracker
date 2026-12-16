@@ -41,23 +41,11 @@ registerRoute(
   })
 );
 
-// Carto map tiles
+// Esri (ArcGIS) map tiles — basemaps, labels, streets, satellite
 registerRoute(
-  /^https:\/\/(a|b|c|d)\.basemaps\.cartocdn\.com\/.*/,
+  /^https:\/\/server\.arcgisonline\.com\/ArcGIS\/rest\/services\/.+\/MapServer\/tile\/.*/,
   new CacheFirst({
-    cacheName: 'carto-tiles',
-    plugins: [
-      new ExpirationPlugin({ maxEntries: 500, maxAgeSeconds: 7 * 24 * 60 * 60 }),
-      new CacheableResponsePlugin({ statuses: [0, 200] }),
-    ],
-  })
-);
-
-// ArcGIS satellite tiles
-registerRoute(
-  /^https:\/\/server\.arcgisonline\.com\/ArcGIS\/rest\/services\/World_Imagery\/MapServer\/tile\/.*/,
-  new CacheFirst({
-    cacheName: 'arcgis-tiles',
+    cacheName: 'esri-tiles',
     plugins: [
       new ExpirationPlugin({ maxEntries: 500, maxAgeSeconds: 7 * 24 * 60 * 60 }),
       new CacheableResponsePlugin({ statuses: [0, 200] }),
