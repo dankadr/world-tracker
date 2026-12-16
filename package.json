@@ -44,7 +44,7 @@
     "jsdom": "^25.0.1",
     "rollup-plugin-visualizer": "^5.14.0",
     "sharp": "^0.34.5",
-    "terser": "^5.46.0",
+    "terser": "^5.51.4",
     "vite": "^6.4.6",
     "vite-plugin-pwa": "^1.2.0",
     "vitest": "^3.2.4",
