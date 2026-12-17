@@ -151,3 +151,25 @@ async def test_batch_region_toggles_use_bounded_db_queries(client, auth_headers,
     # Pre-fetch pattern: 1 SELECT for all ch VisitedRegions rows (no world actions)
     # Without the fix: 10 SELECT queries
     assert call_count <= 3, f"Expected at most 3 DB queries, got {call_count}"
+
+
+async def test_argentina_visited_round_trip(client, auth_headers, mock_db):
+    """Argentina (ar) is allowlisted: a saved province reads back."""
+    mock_db.execute.return_value.scalar_one_or_none.return_value = None
+    resp = await client.put(
+        "/api/visited/ar",
+        headers=auth_headers,
+        json={"regions": ["Z", "V"], "dates": {}, "notes": {}, "wishlist": []},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["country_id"] == "ar"
+    assert resp.json()["regions"] == ["Z", "V"]
+
+    # The record handed to db.add is what a later GET would load.
+    saved_record = mock_db.add.call_args[0][0]
+    assert saved_record.country_id == "ar"
+    mock_db.execute.return_value.scalar_one_or_none.return_value = saved_record
+    resp = await client.get("/api/visited/ar", headers=auth_headers)
+    assert resp.status_code == 200
+    assert resp.json()["country_id"] == "ar"
+    assert resp.json()["regions"] == ["Z", "V"]

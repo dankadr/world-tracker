@@ -299,5 +299,19 @@
     "maxZoom": 18,
     "visitedColor": "#00247d",
     "visitedHover": "#001a5c"
+  },
+  {
+    "id": "ar",
+    "name": "Argentina",
+    "flag": "🇦🇷",
+    "regionLabel": "Provinces",
+    "regionLabelSingular": "province",
+    "geoFile": "argentina.json",
+    "center": [-38.4, -63.6],
+    "zoom": 4,
+    "minZoom": 2,
+    "maxZoom": 18,
+    "visitedColor": "#75aadb",
+    "visitedHover": "#5a93c4"
   }
 ]
