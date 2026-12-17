@@ -55,4 +55,48 @@ describe('Argentina provinces', () => {
       }
     }
   });
+
+  it('province rings have no self-intersections', () => {
+    const orient = (a, b, c) => {
+      const v = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      return Math.abs(v) < 1e-12 ? 0 : Math.sign(v);
+    };
+    const segmentsCross = (p1, p2, p3, p4) =>
+      orient(p1, p2, p3) !== orient(p1, p2, p4) &&
+      orient(p3, p4, p1) !== orient(p3, p4, p2);
+    const crossings = [];
+    for (const f of argentina.features) {
+      const polys =
+        f.geometry.type === 'MultiPolygon'
+          ? f.geometry.coordinates
+          : [f.geometry.coordinates];
+      for (const poly of polys) {
+        for (const ring of poly) {
+          const n = ring.length - 1;
+          for (let i = 0; i < n; i++) {
+            const [ax, ay] = ring[i];
+            const [bx, by] = ring[i + 1];
+            for (let j = i + 2; j < n; j++) {
+              if (i === 0 && j === n - 1) continue;
+              const [cx, cy] = ring[j];
+              const [dx, dy] = ring[j + 1];
+              // Bounding-box precheck keeps this O(n^2) scan fast.
+              if (
+                Math.max(ax, bx) < Math.min(cx, dx) ||
+                Math.max(cx, dx) < Math.min(ax, bx) ||
+                Math.max(ay, by) < Math.min(cy, dy) ||
+                Math.max(cy, dy) < Math.min(ay, by)
+              ) {
+                continue;
+              }
+              if (segmentsCross(ring[i], ring[i + 1], ring[j], ring[j + 1])) {
+                crossings.push(`${f.properties.name} segments ${i}/${j}`);
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(crossings).toEqual([]);
+  });
 });
