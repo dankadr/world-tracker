@@ -31,6 +31,7 @@ const GEO_MODULES = {
   'uk.json': () => import('../data/uk.json'),
   'india.json': () => import('../data/india.json'),
   'new-zealand.json': () => import('../data/new-zealand.json'),
+  'argentina.json': () => import('../data/argentina.json'),
   'england.json': () => import('../data/england.json'),
   'capitals.json': () => import('../data/capitals.json'),
 };

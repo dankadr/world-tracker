@@ -20,6 +20,7 @@ import mexicoData from './mexico.json';
 import ukData from './uk.json';
 import indiaData from './india.json';
 import newZealandData from './new-zealand.json';
+import argentinaData from './argentina.json';
 
 // Map geoFile names to imported data
 const geoMap = {
@@ -42,6 +43,7 @@ const geoMap = {
   'uk.json': ukData,
   'india.json': indiaData,
   'new-zealand.json': newZealandData,
+  'argentina.json': argentinaData,
 };
 
 // Build countries object from config

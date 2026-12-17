@@ -36,6 +36,7 @@ const TRACKED_COUNTRY_IDS = {
   gb: 'gb',
   in: 'in',
   nz: 'nz',
+  ar: 'ar',
 };
 
 const UNVISITED_STYLE = {

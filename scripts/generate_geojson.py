@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Download and process Japan prefectures & Australia states GeoJSON data
-from Natural Earth admin-1 boundaries, then simplify and output.
+Download and process Japan prefectures, Australia states & Argentina
+provinces GeoJSON data from Natural Earth admin-1 boundaries, then
+simplify and output.
 """
 import json
 import urllib.request
@@ -118,6 +119,37 @@ def main():
     aus_size = len(json.dumps(australia, separators=(",", ":")))
     print(f"  Wrote src/data/australia.json ({aus_size/1024:.0f}KB)", file=sys.stderr)
     
+    # --- Argentina (24 provinces) ---
+    # Tierra del Fuego province officially also claims the Falkland
+    # Islands and Argentine Antarctica; both are excluded by product
+    # decision. Natural Earth admin-1 already keeps them as separate
+    # FLK/ATA features, and the guard below drops any polygon east of
+    # -63 lon (Falklands) or south of -56 lat (Antarctica) if a future
+    # Natural Earth release merges them into AR-V.
+    print("Extracting Argentina provinces...", file=sys.stderr)
+    argentina = extract_country(ne_data, "ARG")
+    argentina = dedupe_features(argentina)
+    for feature in argentina["features"]:
+        if feature["properties"]["id"] != "V":
+            continue
+        if feature["geometry"]["type"] != "MultiPolygon":
+            continue
+        kept = []
+        for poly in feature["geometry"]["coordinates"]:
+            pts = [pt for ring in poly for pt in ring]
+            cx = sum(p[0] for p in pts) / len(pts)
+            cy = sum(p[1] for p in pts) / len(pts)
+            if not (cx > -63 or cy < -56):
+                kept.append(poly)
+        feature["geometry"]["coordinates"] = kept
+    argentina["features"].sort(key=lambda f: f["properties"]["name"])
+    print(f"  Found {len(argentina['features'])} provinces", file=sys.stderr)
+
+    with open("src/data/argentina.json", "w", encoding="utf-8") as f:
+        json.dump(argentina, f, separators=(",", ":"), ensure_ascii=False)
+    ar_size = len(json.dumps(argentina, separators=(",", ":"), ensure_ascii=False))
+    print(f"  Wrote src/data/argentina.json ({ar_size/1024:.0f}KB)", file=sys.stderr)
+
     print("Done!", file=sys.stderr)
 
 if __name__ == "__main__":
