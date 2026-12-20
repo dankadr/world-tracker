@@ -657,7 +657,10 @@ export default function StatsModal({ onClose, embedded = false, onOpenYearInRevi
 
         {yearStats && (
           <div className="stats-section">
-            <h3>Visits by Year</h3>
+            <h3>Dated region visits by year</h3>
+            <p className="stats-highlight" style={{ marginTop: '4px' }}>
+              Counts dated region entries from the country trackers only — countries marked only on the World map and undated visits are not included, and several regions from one trip count separately.
+            </p>
             <div className="stats-summary">
               <div className="stats-summary-item">
                 <span className="stats-summary-num">{yearStats.activeYears}</span>
@@ -669,7 +672,7 @@ export default function StatsModal({ onClose, embedded = false, onOpenYearInRevi
               </div>
               <div className="stats-summary-item">
                 <span className="stats-summary-num">{yearStats.bestYear.year}</span>
-                <span className="stats-summary-label">best year · {yearStats.bestYear.count} dated visits</span>
+                <span className="stats-summary-label">best year · {yearStats.bestYear.count} dated region visits</span>
               </div>
             </div>
             <div className="stats-bars" style={{ marginTop: '12px' }}>
@@ -684,7 +687,7 @@ export default function StatsModal({ onClose, embedded = false, onOpenYearInRevi
               ))}
             </div>
             <p className="stats-highlight" style={{ marginTop: '10px' }}>
-              Busiest month: {['January','February','March','April','May','June','July','August','September','October','November','December'][yearStats.busiestMonthIndex]} ({yearStats.busiestMonthCount} dated visits)
+              Busiest month: {['January','February','March','April','May','June','July','August','September','October','November','December'][yearStats.busiestMonthIndex]} ({yearStats.busiestMonthCount} dated region visits)
             </p>
             <div className="stats-bars" style={{ marginTop: '8px' }}>
               {yearStats.monthCounts.map((count, i) => (

@@ -56,12 +56,19 @@ export function computeYearStats(timeline) {
   const monthCounts = new Array(12).fill(0);
   for (const entry of timeline) {
     const date = entry?.date;
-    if (!date || typeof date !== 'string' || date.length < 7) continue;
-    const year = parseInt(date.substring(0, 4), 10);
-    const month = parseInt(date.substring(5, 7), 10) - 1;
+    // Stored dates are full YYYY-MM-DD strings; anything else (partial,
+    // malformed, or impossible like 2024-99-01) is not counted at all,
+    // so year totals and month counts can never disagree.
+    const match = typeof date === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+    if (!match) continue;
+    const year = Number(match[1]);
+    const month = Number(match[2]) - 1;
+    const day = Number(match[3]);
     if (!(year >= 2000 && year <= 2100)) continue;
+    const parsed = new Date(Date.UTC(year, month, day));
+    if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month || parsed.getUTCDate() !== day) continue;
     byYear.set(year, (byYear.get(year) || 0) + 1);
-    if (month >= 0 && month < 12) monthCounts[month]++;
+    monthCounts[month]++;
   }
   if (byYear.size === 0) return null;
 

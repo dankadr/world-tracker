@@ -88,6 +88,17 @@ describe('computeYearStats', () => {
     expect(stats.busiestMonthCount).toBe(1);
   });
 
+  it('ignores invalid or partial dates entirely', () => {
+    expect(computeYearStats([{ date: '2024-99-01' }])).toBeNull();
+    expect(computeYearStats([{ date: '2023-02-30' }])).toBeNull();
+    expect(computeYearStats([{ date: '2024-05' }])).toBeNull();
+    const stats = computeYearStats([{ date: '2024-99-01' }, { date: '2024-06-15' }]);
+    expect(stats.years).toEqual([{ year: 2024, count: 1 }]);
+    expect(stats.totalDatedVisits).toBe(1);
+    expect(stats.busiestMonthIndex).toBe(5);
+    expect(stats.busiestMonthCount).toBe(1);
+  });
+
   it('returns null with no dated visits', () => {
     expect(computeYearStats([])).toBeNull();
     expect(computeYearStats([{ date: 'nope' }])).toBeNull();
