@@ -5165,7 +5165,12 @@ body {
      making the attribution absolute would take it out of flow and can
      shrink it to a narrow wrapped column. */
   .app.is-mobile .swiss-map .leaflet-bottom.leaflet-right {
-    bottom: calc(var(--sheet-height, 20vh) + var(--tab-bar-safe-height) + 12px);
+    /* No --tab-bar-safe-height here: .map-container already has
+       padding-bottom: var(--tab-bar-safe-height), so the Leaflet
+       container's bottom edge already sits above the tab bar.
+       Adding it again double-counted the tab bar (~90px on iPhone)
+       and floated the attribution mid-screen above the sheet. */
+    bottom: calc(var(--sheet-height, 20vh) + 12px);
     transition: bottom 0.45s cubic-bezier(0.32, 0.72, 0, 1);
   }
 
