@@ -5158,15 +5158,19 @@ body {
     bottom: calc(var(--sheet-height, 20vh) + var(--tab-bar-safe-height) + 108px) !important;
   }
 
-  .app.is-mobile .swiss-map .leaflet-control-attribution {
-    /* Leaflet controls are statically positioned floats, so `bottom` alone
-       is ignored and the bar stays glued to the map's bottom edge (behind
-       the sheet / floating mid-screen when the container height settles).
-       Anchor it absolutely, like the zoom control above. */
-    position: absolute;
-    right: 0;
-    bottom: calc(var(--sheet-height, 20vh) + var(--tab-bar-safe-height) + 12px) !important;
+  /* Offset Leaflet's whole bottom-right corner (which holds the
+     attribution) above the sheet + tab bar. Leaflet controls are
+     position:relative floats inside that absolutely positioned corner,
+     so the offset belongs on the corner, not on the attribution itself:
+     making the attribution absolute would take it out of flow and can
+     shrink it to a narrow wrapped column. */
+  .app.is-mobile .swiss-map .leaflet-bottom.leaflet-right {
+    bottom: calc(var(--sheet-height, 20vh) + var(--tab-bar-safe-height) + 12px);
     transition: bottom 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .app.is-mobile .swiss-map .leaflet-control-attribution {
+    max-width: calc(100vw - 24px);
   }
 
   .app.is-mobile .friend-overlay-legend {
