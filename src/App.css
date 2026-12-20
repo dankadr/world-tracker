@@ -5159,6 +5159,12 @@ body {
   }
 
   .app.is-mobile .swiss-map .leaflet-control-attribution {
+    /* Leaflet controls are statically positioned floats, so `bottom` alone
+       is ignored and the bar stays glued to the map's bottom edge (behind
+       the sheet / floating mid-screen when the container height settles).
+       Anchor it absolutely, like the zoom control above. */
+    position: absolute;
+    right: 0;
     bottom: calc(var(--sheet-height, 20vh) + var(--tab-bar-safe-height) + 12px) !important;
     transition: bottom 0.45s cubic-bezier(0.32, 0.72, 0, 1);
   }
