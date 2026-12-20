@@ -3,6 +3,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { secureStorage } from '../utils/secureStorage';
 import { getAvailableYears } from '../utils/yearStats';
+import { computeYearStats } from '../utils/expandedStats';
 import YearInReview from './YearInReview';
 import UnescoStatsCard from './UnescoStatsCard';
 import { countryList } from '../data/countries';
@@ -327,7 +328,9 @@ export default function StatsModal({ onClose, embedded = false, onOpenYearInRevi
   const totalAll = stats.reduce((s, c) => s + c.total, 0);
   const visitedAll = stats.reduce((s, c) => s + c.visited, 0);
   const mostExplored = [...stats].sort((a, b) => b.pct - a.pct)[0];
-  const timeline = getAllDates(userId).slice(0, 20);
+  const allDates = getAllDates(userId);
+  const timeline = allDates.slice(0, 20);
+  const yearStats = computeYearStats(allDates);
 
   const coords = getVisitedCoords(userId);
   const geo = computeGeoInsights(coords);
@@ -436,7 +439,7 @@ export default function StatsModal({ onClose, embedded = false, onOpenYearInRevi
                       <div className="stats-bar-track">
                         <div className="stats-bar-fill" style={{ width: `${cpct}%`, background: '#4DAEC0' }} />
                       </div>
-                      <span className="stats-bar-value">{s.visited}/{s.total}</span>
+                      <span className="stats-bar-value">{s.visited}/{s.total} ({cpct}%) · {s.total - s.visited} left</span>
                     </div>
                   );
                 })}
@@ -650,6 +653,55 @@ export default function StatsModal({ onClose, embedded = false, onOpenYearInRevi
         )}
 
         <UnescoStatsCard />
+
+
+        {yearStats && (
+          <div className="stats-section">
+            <h3>Dated region visits by year</h3>
+            <p className="stats-highlight" style={{ marginTop: '4px' }}>
+              Counts dated region entries from the country trackers only — countries marked only on the World map and undated visits are not included, and several regions from one trip count separately.
+            </p>
+            <div className="stats-summary">
+              <div className="stats-summary-item">
+                <span className="stats-summary-num">{yearStats.activeYears}</span>
+                <span className="stats-summary-label">active years ({yearStats.firstYear}–{yearStats.lastYear})</span>
+              </div>
+              <div className="stats-summary-item">
+                <span className="stats-summary-num">{yearStats.longestStreak}</span>
+                <span className="stats-summary-label">year streak (longest)</span>
+              </div>
+              <div className="stats-summary-item">
+                <span className="stats-summary-num">{yearStats.bestYear.year}</span>
+                <span className="stats-summary-label">best year · {yearStats.bestYear.count} dated region visits</span>
+              </div>
+            </div>
+            <div className="stats-bars" style={{ marginTop: '12px' }}>
+              {yearStats.years.map(({ year, count }) => (
+                <div key={year} className="stats-bar-row">
+                  <span className="stats-bar-label">{year}</span>
+                  <div className="stats-bar-track">
+                    <div className="stats-bar-fill" style={{ width: `${Math.round((count / yearStats.bestYear.count) * 100)}%`, background: '#2B7A8C' }} />
+                  </div>
+                  <span className="stats-bar-value">{count}</span>
+                </div>
+              ))}
+            </div>
+            <p className="stats-highlight" style={{ marginTop: '10px' }}>
+              Busiest month: {['January','February','March','April','May','June','July','August','September','October','November','December'][yearStats.busiestMonthIndex]} ({yearStats.busiestMonthCount} dated region visits)
+            </p>
+            <div className="stats-bars" style={{ marginTop: '8px' }}>
+              {yearStats.monthCounts.map((count, i) => (
+                <div key={i} className="stats-bar-row">
+                  <span className="stats-bar-label">{['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i]}</span>
+                  <div className="stats-bar-track">
+                    <div className="stats-bar-fill" style={{ width: `${yearStats.busiestMonthCount > 0 ? Math.round((count / yearStats.busiestMonthCount) * 100) : 0}%`, background: '#4DAEC0' }} />
+                  </div>
+                  <span className="stats-bar-value">{count}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {timeline.length > 0 && (
           <div className="stats-section">
