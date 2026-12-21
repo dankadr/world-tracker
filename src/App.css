@@ -2587,7 +2587,7 @@ body {
 
   /* Leaflet zoom controls — reposition to bottom right */
   .swiss-map .leaflet-control-zoom {
-    position: absolute;
+    position: fixed;
     bottom: calc(var(--sheet-height, 20vh) + 108px) !important;
     right: 12px !important;
     top: auto !important;
