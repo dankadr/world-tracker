@@ -11,6 +11,6 @@ cryptography>=42.0.0
 google-auth==2.49.2
 requests==2.33.1
 pydantic==2.13.3
-slowapi==0.1.9
+slowapi==0.1.10
 # sentry-sdk is optional — install separately if needed (not bundled to stay
 # under Vercel's 249 MB Lambda limit). The backend handles ImportError gracefully.
