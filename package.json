@@ -27,9 +27,9 @@
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^1.5.3",
     "lz-string": "^1.5.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-leaflet": "^4.2.1"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-leaflet": "^5.0.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
