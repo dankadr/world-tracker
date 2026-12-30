@@ -313,5 +313,22 @@
     "maxZoom": 18,
     "visitedColor": "#75aadb",
     "visitedHover": "#5a93c4"
+  },
+  {
+    "id": "pl",
+    "name": "Poland",
+    "flag": "🇵🇱",
+    "regionLabel": "Voivodeships",
+    "regionLabelSingular": "voivodeship",
+    "geoFile": "poland.json",
+    "center": [
+      52.1,
+      19.4
+    ],
+    "zoom": 5,
+    "minZoom": 2,
+    "maxZoom": 18,
+    "visitedColor": "#d4213d",
+    "visitedHover": "#ac1931"
   }
 ]
