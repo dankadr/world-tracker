@@ -59,5 +59,12 @@
     "icon": "🏛️",
     "overlay": true,
     "default": false
+  },
+  {
+    "id": "peaks",
+    "label": "Mountain Peaks",
+    "icon": "⛰️",
+    "overlay": true,
+    "default": false
   }
 ]
