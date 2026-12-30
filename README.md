@@ -34,6 +34,7 @@ An interactive travel tracker where you mark countries, explore detailed region 
 | 🇬🇧 United Kingdom | 4 nations / regional view support | Polygon |
 | 🇮🇳 India | 36 states & union territories | Polygon |
 | 🇳🇿 New Zealand | 16 regions | Polygon |
+| 🇦🇹 Austria | 9 states | Polygon |
 
 ## Feature Highlights
 
