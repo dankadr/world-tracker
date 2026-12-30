@@ -397,12 +397,13 @@
   {
     "country": "Argentina",
     "countryCode": "ar",
-    "elevationM": 6792,
+    "elevationM": 6788,
     "id": "monte-pissis",
-    "lat": -27.7553,
-    "lng": -68.7992,
+    "lat": -27.756667,
+    "lng": -68.7975,
     "name": "Monte Pissis",
     "range": "Andes",
+    "source": "https://www.ign.gob.ar/node/56",
     "subrange": "Puna de Atacama"
   },
   {
@@ -410,21 +411,23 @@
     "countryCode": "ar",
     "elevationM": 6759,
     "id": "cerro-bonete",
-    "lat": -28.017,
-    "lng": -68.75,
-    "name": "Cerro Bonete",
+    "lat": -28.015833,
+    "lng": -68.755833,
+    "name": "Cerro Bonete Chico",
     "range": "Andes",
+    "source": "https://www.ign.gob.ar/node/56",
     "subrange": "Puna de Atacama"
   },
   {
     "country": "Chile",
     "countryCode": "cl",
-    "elevationM": 6758,
+    "elevationM": 6749,
     "id": "nevado-tres-cruces",
-    "lat": -27.1,
-    "lng": -68.867,
+    "lat": -27.098889,
+    "lng": -68.777778,
     "name": "Nevado Tres Cruces",
     "range": "Andes",
+    "source": "https://www.ign.gob.ar/node/56",
     "subrange": "Puna de Atacama"
   },
   {
@@ -432,21 +435,23 @@
     "countryCode": "cl",
     "elevationM": 6739,
     "id": "llullaillaco",
-    "lat": -24.7197,
-    "lng": -68.5311,
+    "lat": -24.719722,
+    "lng": -68.536944,
     "name": "Llullaillaco",
     "range": "Andes",
+    "source": "https://www.ign.gob.ar/node/56",
     "subrange": "Puna de Atacama"
   },
   {
     "country": "Argentina",
     "countryCode": "ar",
-    "elevationM": 6720,
+    "elevationM": 6715,
     "id": "mercedario",
-    "lat": -31.9789,
-    "lng": -70.1128,
+    "lat": -31.977222,
+    "lng": -70.112222,
     "name": "Mercedario",
-    "range": "Andes"
+    "range": "Andes",
+    "source": "https://www.ign.gob.ar/node/56"
   },
   {
     "country": "Peru",
@@ -457,17 +462,19 @@
     "lng": -76.9047,
     "name": "Yerupajá",
     "range": "Andes",
+    "source": "https://en.wikipedia.org/wiki/Yerupaj%C3%A1",
     "subrange": "Cordillera Huayhuash"
   },
   {
     "country": "Peru",
     "countryCode": "pe",
-    "elevationM": 6377,
+    "elevationM": 6424,
     "id": "coropuna",
-    "lat": -15.55,
-    "lng": -72.65,
+    "lat": -15.546083,
+    "lng": -72.660175,
     "name": "Coropuna",
-    "range": "Andes"
+    "range": "Andes",
+    "source": "https://sigrid.cenepred.gob.pe/sigridv3/storage/biblioteca/14073_informe-tecnico-expedicion-cientifica-corupuna.pdf#page=43"
   },
   {
     "country": "Peru",
@@ -478,6 +485,7 @@
     "lng": -77.6544,
     "name": "Alpamayo",
     "range": "Andes",
+    "source": "https://en.wikipedia.org/wiki/alpamayo",
     "subrange": "Cordillera Blanca"
   },
   {
