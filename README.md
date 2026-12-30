@@ -20,6 +20,7 @@ An interactive travel tracker where you mark countries, explore detailed region 
 | 🇺🇸 United States | 50 states + DC + PR | Polygon |
 | 🏞️ US National Parks | 63 parks | Point |
 | 🗽 NYC | 197 neighborhoods | Polygon |
+| 🏖️ Tel Aviv | 71 neighborhoods | Polygon |
 | 🇳🇴 Norway | 15 counties + Svalbard | Polygon |
 | 🇨🇦 Canada | 13 provinces & territories | Polygon |
 | 🇯🇵 Japan | 47 prefectures | Polygon |
@@ -203,6 +204,7 @@ See [SECURITY.md](.github/SECURITY.md) to report security vulnerabilities privat
 - USA & Canada: publicly available GeoJSON boundary data
 - US National Parks: NPS boundary data
 - NYC Neighborhoods: NYC Planning / Pediacities
+- Tel Aviv Neighborhoods: [Tel Aviv-Yafo Municipality Open Data](https://opendatasource.tel-aviv.gov.il/en/Pages/faq.aspx) — municipal GIS neighborhoods layer (שכונות, layer 511 on gisn.tel-aviv.gov.il). Per the municipal Open Data terms, the data may be shared and adapted for any purpose provided appropriate credit is given (data provided "AS IS"); credit is also shown on the Tel Aviv map in the app. Adaptations: English transliterated names added next to the official Hebrew names, neighborhoods grouped by municipality quarter (רובע), and geometry simplified with shared-edge (topological) simplification plus coordinate rounding — see `scripts/build-tel-aviv-neighborhoods.py`
 - Japan, Australia, Philippines: public administrative boundary datasets
 - UNESCO points: [UNESCO World Heritage List](https://whc.unesco.org/)
 
