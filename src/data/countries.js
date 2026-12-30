@@ -5,6 +5,7 @@ import cantonsData from './cantons.json';
 import usaData from './usa.json';
 import usParksData from './us-parks.json';
 import nycData from './nyc.json';
+import barcelonaData from './barcelona.json';
 import norwayData from './norway.json';
 import canadaData from './canada.json';
 import capitalsData from './capitals.json';
@@ -28,6 +29,7 @@ const geoMap = {
   'usa.json': usaData,
   'us-parks.json': usParksData,
   'nyc.json': nycData,
+  'barcelona.json': barcelonaData,
   'norway.json': norwayData,
   'canada.json': canadaData,
   'capitals.json': capitalsData,
