@@ -32,6 +32,12 @@ class User(Base):
     # required so the lightweight auto-migrator in database.py can ADD these
     # columns to the existing users table. Existing users default to 'free',
     # so they must be grandfathered before PAYWALL_ENABLED is turned on.
+    # NULL created_at = user predates this column (#316): the grandfather
+    # backfill uses that to find pre-existing users. New signups get the
+    # Python-side default; the auto-migrator adds the column nullable with
+    # no server default, so existing rows stay NULL until backfilled.
+    created_at = Column(DateTime(timezone=True), nullable=True,
+                        default=lambda: datetime.now(timezone.utc))
     plan = Column(String(20), nullable=False, server_default="free", default="free")
     free_countries = Column(JSONB, nullable=False, server_default="[]", default=list)
     plan_expires_at = Column(DateTime(timezone=True), nullable=True)
