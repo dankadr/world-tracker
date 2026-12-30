@@ -182,6 +182,10 @@
   { "id": "gr-9", "icon": "🫒", "title": "Olive Trail", "desc": "Visit 9 Greek regions", "category": "Greece", "rule": { "type": "countryVisited", "country": "gr", "min": 9 } },
   { "id": "gr-complete", "icon": "🇬🇷", "title": "Greece Complete", "desc": "Visit all 13 Greek regions", "category": "Greece", "rule": { "type": "countryComplete", "country": "gr" } },
 
+  {"id": "pl-5", "icon": "🇵🇱", "title": "Poland: 5 regions", "desc": "Visit 5 Poland voivodeships", "category": "Poland", "rule": {"type": "countryVisited", "country": "pl", "min": 5}},
+  {"id": "pl-10", "icon": "🇵🇱", "title": "Poland: 10 regions", "desc": "Visit 10 Poland voivodeships", "category": "Poland", "rule": {"type": "countryVisited", "country": "pl", "min": 10}},
+  {"id": "pl-complete", "icon": "🇵🇱", "title": "Poland Complete", "desc": "Visit all Poland voivodeships", "category": "Poland", "rule": {"type": "countryComplete", "country": "pl"}},
+
   { "id": "country-specialist-triple", "icon": "🧳", "title": "Triple Specialist", "desc": "Fully complete 3 country maps", "category": "Country Specialist", "rule": { "type": "countriesComplete", "min": 3 } },
   { "id": "country-specialist-legend", "icon": "🗺️", "title": "Country Specialist Legend", "desc": "Fully complete 6 country maps", "category": "Country Specialist", "rule": { "type": "countriesComplete", "min": 6 } },
 

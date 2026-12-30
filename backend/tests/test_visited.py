@@ -249,3 +249,25 @@ async def test_greece_visited_endpoints(client, auth_headers, mock_db):
     )
     assert resp.status_code == 200
     assert resp.json()["results"] == [{"action": "region_toggle", "ok": True}]
+
+
+async def test_poland_visited_round_trip(client, auth_headers, mock_db):
+    """Poland (pl) is allowlisted: a saved province reads back."""
+    mock_db.execute.return_value.scalar_one_or_none.return_value = None
+    resp = await client.put(
+        "/api/visited/pl",
+        headers=auth_headers,
+        json={"regions": ["DS", "KP"], "dates": {}, "notes": {}, "wishlist": []},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["country_id"] == "pl"
+    assert resp.json()["regions"] == ["DS", "KP"]
+
+    # The record handed to db.add is what a later GET would load.
+    saved_record = mock_db.add.call_args[0][0]
+    assert saved_record.country_id == "pl"
+    mock_db.execute.return_value.scalar_one_or_none.return_value = saved_record
+    resp = await client.get("/api/visited/pl", headers=auth_headers)
+    assert resp.status_code == 200
+    assert resp.json()["country_id"] == "pl"
+    assert resp.json()["regions"] == ["DS", "KP"]
