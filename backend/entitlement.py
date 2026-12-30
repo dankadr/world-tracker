@@ -52,7 +52,7 @@ def validate_selection(values, limit=FREE_COUNTRY_LIMIT):
     errors = []
     if not isinstance(values, (list, tuple)):
         return {"valid": False, "errors": ["selection must be a list"], "normalized": []}
-    normalized = normalize_selection(values)
+    normalized = _canonical_selection(values)
     if len(normalized) != len(values):
         errors.append("selection contains duplicates or invalid country ids")
     if len(normalized) > limit:
@@ -92,7 +92,7 @@ def remaining_slots(plan, selected_countries, plan_expires_at=None, now=None,
     """Free slots left, or None when the plan is unlimited."""
     if is_unlimited(plan, plan_expires_at, now):
         return None
-    return max(0, limit - len(normalize_selection(selected_countries)))
+    return max(0, limit - len(_canonical_selection(selected_countries)))
 
 
 def can_mark_in_country(plan, selected_countries, country_id, plan_expires_at=None,
@@ -102,17 +102,21 @@ def can_mark_in_country(plan, selected_countries, country_id, plan_expires_at=No
     ``auto_select`` is True when a free user with a spare slot marks in a new
     country: the caller should persist that country into the selection.
     """
-    selected = normalize_selection(selected_countries)
-    target = normalize_country_id(country_id)
+    selected = _canonical_selection(selected_countries)
+    tracker_id = normalize_country_id(country_id)
+    target = canonical_country_id(country_id)
     base = {
         "allowed": False,
         "reason": "invalid_country",
         "country_id": target,
+        "tracker_id": tracker_id,
         "selected_countries": selected,
         "free_country_limit": limit,
         "remaining_slots": remaining_slots(plan, selected, plan_expires_at, now, limit),
         "auto_select": False,
     }
+    if tracker_id in EXEMPT_TRACKER_IDS:
+        return {**base, "allowed": True, "reason": "exempt_tracker"}
     if target is None:
         return base
     if not paywall_enabled:
@@ -129,7 +133,7 @@ def can_mark_in_country(plan, selected_countries, country_id, plan_expires_at=No
 def entitlement_payload(plan, selected_countries, plan_expires_at=None, now=None,
                         paywall_enabled=False, limit=FREE_COUNTRY_LIMIT):
     """JSON-ready entitlement block for ``GET /api/me``."""
-    selected = normalize_selection(selected_countries)
+    selected = _canonical_selection(selected_countries)
     return {
         "plan": effective_plan(plan, plan_expires_at, now),
         "paywall_enabled": bool(paywall_enabled),
@@ -141,16 +145,43 @@ def entitlement_payload(plan, selected_countries, plan_expires_at=None, now=None
     }
 
 
-# Cross-country collections are not "a country": gating them would charge a
-# free user a whole country slot for e.g. UNESCO sites or peaks worldwide.
-# Assumption for #309, flagged for Dan/Sulley review; flag stays off.
-EXEMPT_TRACKER_IDS = {"usparks", "nyc", "capitals", "unesco", "peaks"}
+# Canonical tracker -> country mapping. A city/region tracker inside one
+# country shares that country's slot: marking NYC neighborhoods or US
+# national parks is marking in the US, not a separate "country", and a
+# future city tracker (e.g. Paris -> fr) must be added here before it
+# launches or it will consume its own slot (fail-closed, never exempt by
+# accident). Only genuinely cross-country collections are exempt: gating
+# them would charge a whole country slot for e.g. UNESCO sites worldwide.
+TRACKER_COUNTRY_MAP = {"nyc": "us", "usparks": "us"}
+EXEMPT_TRACKER_IDS = {"capitals", "unesco", "peaks"}
+
+
+def canonical_country_id(value):
+    """Canonical country a tracker/country id counts against, or None.
+
+    None means exempt (cross-country collection) or invalid. World-map
+    country codes, region trackers and city trackers for the same
+    country all canonicalise to one slot.
+    """
+    normalized = normalize_country_id(value)
+    if normalized is None or normalized in EXEMPT_TRACKER_IDS:
+        return None
+    return TRACKER_COUNTRY_MAP.get(normalized, normalized)
 
 
 def is_gated_country_id(value):
     """True when marking under this tracker/country id counts vs the limit."""
-    normalized = normalize_country_id(value)
-    return normalized is not None and normalized not in EXEMPT_TRACKER_IDS
+    return canonical_country_id(value) is not None
+
+
+def _canonical_selection(values):
+    """Selection as canonical countries: deduped, exempt trackers dropped."""
+    result = []
+    for value in normalize_selection(values):
+        country_id = canonical_country_id(value)
+        if country_id and country_id not in result:
+            result.append(country_id)
+    return result
 
 
 def evaluate_country_additions(plan, selected_countries, target_country_ids,
@@ -161,14 +192,22 @@ def evaluate_country_additions(plan, selected_countries, target_country_ids,
 
     Used all-or-nothing by bulk PUT/sync paths (any blocked target rejects
     the whole write, existing data untouched) and one target at a time by
-    the batch endpoint (per-action result). Auto-selected countries are
-    folded into ``selected_countries`` so later targets in the same call
-    see the slots they consumed. Exempt trackers never consume a slot.
+    the batch endpoint (per-action result). Exempt trackers never consume
+    a slot; city/region trackers consume their canonical country's slot.
     Removing marks / re-adding an existing mark is the caller's concern:
     only pass targets that are genuinely new marks.
+
+    On a blocked evaluation nothing is persisted, so
+    ``selected_countries``/``remaining_slots`` report the authoritative
+    persisted selection (not the hypothetical one the rejected write
+    would have produced); the countries it would have auto-selected are
+    reported separately as ``would_auto_select`` and ``auto_selected``
+    is empty. On an allowed evaluation ``selected_countries`` is the
+    selection to persist and ``auto_selected`` lists the new entries.
     """
-    selected = normalize_selection(selected_countries)
-    auto_selected = []
+    persisted = _canonical_selection(selected_countries)
+    selected = list(persisted)
+    would_auto_select = []
     for target in target_country_ids or []:
         if not is_gated_country_id(target):
             continue
@@ -181,21 +220,25 @@ def evaluate_country_additions(plan, selected_countries, target_country_ids,
                 "allowed": False,
                 "reason": decision["reason"],
                 "blocked_country_id": decision["country_id"],
-                "selected_countries": selected,
-                "auto_selected": auto_selected,
+                "blocked_tracker_id": normalize_country_id(target),
+                "selected_countries": persisted,
+                "auto_selected": [],
+                "would_auto_select": would_auto_select,
                 "free_country_limit": limit,
                 "remaining_slots": remaining_slots(
-                    plan, selected, plan_expires_at, now, limit),
+                    plan, persisted, plan_expires_at, now, limit),
             }
         if decision["auto_select"]:
             selected = selected + [decision["country_id"]]
-            auto_selected.append(decision["country_id"])
+            would_auto_select.append(decision["country_id"])
     return {
         "allowed": True,
         "reason": "allowed",
         "blocked_country_id": None,
+        "blocked_tracker_id": None,
         "selected_countries": selected,
-        "auto_selected": auto_selected,
+        "auto_selected": would_auto_select,
+        "would_auto_select": would_auto_select,
         "free_country_limit": limit,
         "remaining_slots": remaining_slots(
             plan, selected, plan_expires_at, now, limit),
@@ -203,7 +246,12 @@ def evaluate_country_additions(plan, selected_countries, target_country_ids,
 
 
 def paywall_error_detail(evaluation):
-    """Machine-readable HTTP 402 detail for a blocked evaluation."""
+    """Machine-readable HTTP 402 detail for a blocked evaluation.
+
+    ``selected_countries``/``remaining_slots`` are the authoritative
+    persisted selection; ``would_auto_select`` is explicitly hypothetical
+    (the rejected write persisted nothing).
+    """
     return {
         "code": "paywall_country_limit",
         "message": (
@@ -212,7 +260,9 @@ def paywall_error_detail(evaluation):
             "upgrade to mark in more."
         ),
         "blocked_country_id": evaluation.get("blocked_country_id"),
+        "blocked_tracker_id": evaluation.get("blocked_tracker_id"),
         "selected_countries": evaluation.get("selected_countries", []),
+        "would_auto_select": evaluation.get("would_auto_select", []),
         "free_country_limit": evaluation["free_country_limit"],
         "remaining_slots": evaluation.get("remaining_slots", 0),
     }

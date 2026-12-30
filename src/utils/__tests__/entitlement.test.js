@@ -7,6 +7,7 @@ import {
   remainingSlots,
   validateSelection,
   evaluateCountryAdditions,
+  canonicalCountryId,
   isGatedCountryId,
   isPaywallLimitError,
 } from '../entitlement';
@@ -112,9 +113,10 @@ describe('entitlement core', () => {
     expect(blocked.blockedCountryId).toBe('it');
     expect(isGatedCountryId('unesco')).toBe(false);
     expect(isGatedCountryId('peaks')).toBe(false);
+    expect(isGatedCountryId('capitals')).toBe(false);
     expect(evaluateCountryAdditions({
       plan: 'free', selectedCountries: FIVE,
-      targetCountryIds: ['unesco', 'peaks'], now: NOW,
+      targetCountryIds: ['unesco', 'peaks', 'capitals'], now: NOW,
     }).allowed).toBe(true);
   });
 
@@ -125,7 +127,39 @@ describe('entitlement core', () => {
     });
     expect(r.allowed).toBe(false);
     expect(r.blockedCountryId).toBe('es');
-    expect(r.autoSelected).toEqual(['it']);
+    // Authoritative persisted selection; hypothetical auto-select separate.
+    expect(r.autoSelected).toEqual([]);
+    expect(r.wouldAutoSelect).toEqual(['it']);
+    expect(r.selectedCountries).toEqual(FIVE.slice(0, 4));
+    expect(r.remainingSlots).toBe(1);
+  });
+
+  it('gate: city/region/world trackers share one country slot', () => {
+    expect(canonicalCountryId('nyc')).toBe('us');
+    expect(canonicalCountryId('usparks')).toBe('us');
+    expect(canonicalCountryId('unesco')).toBeNull();
+    // US chosen: NYC/parks allowed at the limit, no extra slot.
+    const chosen = evaluateCountryAdditions({
+      plan: 'free', selectedCountries: FIVE,
+      targetCountryIds: ['nyc', 'usparks'], now: NOW,
+    });
+    expect(chosen.allowed).toBe(true);
+    expect(chosen.autoSelected).toEqual([]);
+    // US not chosen, no spare slot: NYC blocked as US.
+    const blocked = evaluateCountryAdditions({
+      plan: 'free', selectedCountries: ['ch', 'jp', 'fr', 'de', 'it'],
+      targetCountryIds: ['nyc'], now: NOW,
+    });
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.blockedCountryId).toBe('us');
+    expect(blocked.blockedTrackerId).toBe('nyc');
+    // Spare slot: NYC auto-selects US, world US reuses it.
+    const spare = evaluateCountryAdditions({
+      plan: 'free', selectedCountries: FIVE.slice(0, 4),
+      targetCountryIds: ['nyc', 'us'], now: NOW,
+    });
+    expect(spare.allowed).toBe(true);
+    expect(spare.autoSelected).toEqual(['us']);
   });
 
   it('isPaywallLimitError detects server 402 for rollback', () => {

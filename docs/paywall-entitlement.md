@@ -74,9 +74,25 @@ old behaviour (no extra DB query).
   `{ok: false, status: 402, error: {...}}` and the other actions apply.
   Gate state evolves within the batch, so it cannot smuggle a 6th
   country; auto-selected countries persist to `users.free_countries`.
-- Cross-country trackers (`unesco`, `peaks`, `capitals`, `usparks`,
-  `nyc`) are exempt — they are not a country. Assumption flagged for
-  Dan/Sulley review before the flag ever turns on.
+- Canonical tracker→country mapping (`TRACKER_COUNTRY_MAP`): a
+  city/region tracker inside one country shares that country's slot —
+  `nyc` and `usparks` count as `us`, the same slot as US states and
+  the world-map US entry. A future city tracker (e.g. Paris) must be
+  added to the map (`paris` → `fr`) before it launches, or it consumes
+  its own slot (fail-closed). Only genuinely cross-country trackers
+  (`unesco`, `peaks`, `capitals`) are exempt.
+- Concurrency: gated writes lock the user row (`SELECT ... FOR UPDATE`
+  via `_lock_paywall_user`) before reading visited marks, and hold the
+  lock until commit, so two concurrent adds cannot both claim the last
+  free slot or decide on stale marks. Batch takes the same lock before
+  pre-fetching marks. Any future selection-write endpoint must take
+  the same lock before writing `users.free_countries`.
+- A blocked bulk evaluation persists nothing, so the 402 detail's
+  `selected_countries`/`remaining_slots` are the authoritative
+  persisted selection; countries the rejected write would have
+  auto-selected are reported separately as `would_auto_select`.
+- Flag off, the PUT endpoints skip the gate's decrypt/diff of the
+  prior list entirely — no new work versus pre-paywall behaviour.
 - Client mirror: `evaluateCountryAdditions` / `isPaywallLimitError` in
   `src/utils/entitlement.js` for pre-checks and optimistic-toggle
   rollback on 402; the upgrade prompt itself is #311 and hook wiring
