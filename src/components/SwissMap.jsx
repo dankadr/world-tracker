@@ -412,7 +412,10 @@ export default function RegionMap({ country, visited, onToggle, wishlist, dates,
       <MapController center={country.center} zoom={country.zoom} />
       <TileLayer
         key={tileUrl}
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors'
+        attribution={
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors' +
+          (country.dataAttribution ? ` | ${country.dataAttribution}` : '')
+        }
         url={tileUrl}
       />
       <GeoJSON
