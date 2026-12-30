@@ -13,6 +13,7 @@ import useAvatar from '../hooks/useAvatar';
 import Achievements from './Achievements';
 import StatsModal from './StatsModal';
 import UnescoPanel from './UnescoPanel';
+import PeaksPanel from './PeaksPanel';
 import { isGreaterIsraelEnabled, toggleGreaterIsrael } from '../utils/easterEggs';
 import { ADMIN_EMAIL } from '../utils/adminConfig';
 import AdminPanel from './AdminPanel';
@@ -73,6 +74,7 @@ export default function WorldSidebar({
   const [showAvatar, setShowAvatar] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [showUnesco, setShowUnesco] = useState(false);
+  const [showPeaks, setShowPeaks] = useState(false);
   const [showAdmin, setShowAdmin] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [confirmAction, setConfirmAction] = useState(null);
@@ -316,6 +318,20 @@ export default function WorldSidebar({
             </div>
             <span className="world-tracker-pct">New!</span>
           </button>
+          <button
+            className="world-tracker-card"
+            onClick={() => setShowPeaks(true)}
+          >
+            <span className="world-tracker-flag">⛰️</span>
+            <span className="world-tracker-name">Mountain Peaks</span>
+            <div className="world-tracker-bar">
+              <div
+                className="world-tracker-bar-fill"
+                style={{ width: `0%`, background: '#2B7A8C' }}
+              />
+            </div>
+            <span className="world-tracker-pct">New!</span>
+          </button>
           {trackerStats.map((t) => (
             <button
               key={t.id}
@@ -447,6 +463,10 @@ export default function WorldSidebar({
       {showStats && <StatsModal onClose={() => setShowStats(false)} />}
       {showUnesco && createPortal(
         <UnescoPanel onClose={() => setShowUnesco(false)} />,
+        document.body
+      )}
+      {showPeaks && createPortal(
+        <PeaksPanel onClose={() => setShowPeaks(false)} />,
         document.body
       )}
       {showAvatar && (
