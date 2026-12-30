@@ -331,5 +331,19 @@
     "maxZoom": 18,
     "visitedColor": "#75aadb",
     "visitedHover": "#5a93c4"
+  },
+  {
+    "id": "gr",
+    "name": "Greece",
+    "flag": "🇬🇷",
+    "regionLabel": "Regions",
+    "regionLabelSingular": "region",
+    "geoFile": "greece.json",
+    "center": [39.0, 22.0],
+    "zoom": 6,
+    "minZoom": 2,
+    "maxZoom": 18,
+    "visitedColor": "#0d5eaf",
+    "visitedHover": "#0a4a8a"
   }
 ]

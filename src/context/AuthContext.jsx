@@ -84,17 +84,22 @@ export function AuthProvider({ children }) {
     if (auth?.jwt_token && auth?.user?.id && auth?.user?.sub) {
       setCacheReady(false);
       (async () => {
+        let keyReady = false;
         try {
           const key = await deriveKey(auth.user.sub);
-          setActiveKey(key);
+          setActiveKey(key, auth.user.id);
           await warmCache(auth.user.id);
+          keyReady = true;
           window.dispatchEvent(new CustomEvent('auth:cache-warm', { detail: { userId: auth.user.id } }));
         } catch (e) {
+          // Fail closed: cacheReady stays false, so user-scoped hooks
+          // do not read/write (in plaintext) without this account's key.
           console.error('[auth] key derivation failed on mount:', e);
-        } finally {
-          setCacheReady(true);
         }
-        await runLocalDataSync(auth.jwt_token, auth.user.id);
+        if (keyReady) {
+          setCacheReady(true);
+          await runLocalDataSync(auth.jwt_token, auth.user.id);
+        }
       })();
     } else {
       setCacheReady(true);
@@ -135,19 +140,23 @@ export function AuthProvider({ children }) {
       // Warm encrypted storage before setAuth() so user-scoped hooks read
       // hydrated data on the first authenticated render.
       if (data.jwt_token && data.user?.id && data.user?.sub) {
+        let keyReady = false;
         try {
           const key = await deriveKey(data.user.sub);
-          setActiveKey(key);
+          setActiveKey(key, data.user.id);
           await warmCache(data.user.id);
+          keyReady = true;
           window.dispatchEvent(new CustomEvent('auth:cache-warm', { detail: { userId: data.user.id } }));
         } catch (e) {
+          // Fail closed: cacheReady stays false (see mount path).
           console.error('[auth] key derivation failed on login:', e);
-        } finally {
-          setCacheReady(true);
         }
-        // Keep auth hidden until guest data migration finishes so hooks don't
-        // issue authenticated writes against stale pre-merge state.
-        await runLocalDataSync(data.jwt_token, data.user.id);
+        if (keyReady) {
+          setCacheReady(true);
+          // Keep auth hidden until guest data migration finishes so hooks don't
+          // issue authenticated writes against stale pre-merge state.
+          await runLocalDataSync(data.jwt_token, data.user.id);
+        }
       } else {
         setCacheReady(true);
       }
