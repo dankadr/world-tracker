@@ -16,15 +16,15 @@ describe('Rome neighborhoods', () => {
     expect(ids.indexOf('rome')).toBeGreaterThan(ids.indexOf('nyc'));
   });
 
-  it('has all 116 toponymic subdivisions with unique ids', () => {
-    expect(rome.features).toHaveLength(116);
+  it('has all 115 Istat ASC level-2 subdivisions with unique ids', () => {
+    expect(rome.features).toHaveLength(115);
     const ids = rome.features.map((f) => f.properties.id);
-    expect(new Set(ids).size).toBe(116);
+    expect(new Set(ids).size).toBe(115);
     const byType = {};
     for (const f of rome.features) {
       byType[f.properties.borough] = (byType[f.properties.borough] || 0) + 1;
     }
-    expect(byType).toEqual({ Rione: 22, Quartiere: 35, Suburbio: 6, Zona: 53 });
+    expect(byType).toEqual({ Rione: 22, Quartiere: 35, Suburbio: 6, Zona: 52 });
     const names = rome.features.map((f) => f.properties.name);
     expect(names).toContain('Trastevere');
     expect(names).toContain('Monti');
@@ -186,7 +186,7 @@ describe('Rome neighborhoods', () => {
     expect(contained).toEqual([]);
   });
 
-  it('has achievements scaled to 116 neighborhoods', () => {
+  it('has achievements scaled to 115 neighborhoods', () => {
     const rom = achievements.filter((a) => a.rule.country === 'rome');
     expect(rom.map((a) => a.id)).toEqual([
       'rome-5',

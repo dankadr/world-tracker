@@ -20,7 +20,7 @@ An interactive travel tracker where you mark countries, explore detailed region 
 | 🇺🇸 United States | 50 states + DC + PR | Polygon |
 | 🏞️ US National Parks | 63 parks | Point |
 | 🗽 NYC | 197 neighborhoods | Polygon |
-| 🐺 Rome | 116 neighborhoods | Polygon |
+| 🐺 Rome | 115 neighborhoods | Polygon |
 | 🇳🇴 Norway | 15 counties + Svalbard | Polygon |
 | 🇨🇦 Canada | 13 provinces & territories | Polygon |
 | 🇯🇵 Japan | 47 prefectures | Polygon |
@@ -202,7 +202,7 @@ See [SECURITY.md](.github/SECURITY.md) to report security vulnerabilities privat
 - USA & Canada: publicly available GeoJSON boundary data
 - US National Parks: NPS boundary data
 - NYC Neighborhoods: NYC Planning / Pediacities
-- Rome Neighborhoods: Roma Capitale Geoportale, "Suddivisioni Toponomastiche" WFS layer. Redistribution licence unconfirmed: the WFS service names no licence, and the layer is not listed in the dati.comune.roma.it open-data catalogue (whose datasets are CC-BY 4.0), so no licence is claimed for this dataset until Roma Capitale confirms one or the source is replaced
+- Rome Neighborhoods: Istat, Basi territoriali 2021 — Aree subcomunali (ASC) II livello, Comune di Roma (115 units; the toponymic zone 443 Maccarese Nord is not in the Istat 2021 layer), via the Istat geoportal MapServer (btviewer/webcensus2021 layer 22). Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) per Istat legal notes. Changes: geometry extracted from the official MapServer SVG export, topology-preserving simplification, ids/names mapped to the tracker scheme; rebuild with `scripts/build-rome-istat.py`
 - Japan, Australia, Philippines: public administrative boundary datasets
 - UNESCO points: [UNESCO World Heritage List](https://whc.unesco.org/)
 
