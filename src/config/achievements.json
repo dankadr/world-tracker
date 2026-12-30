@@ -46,6 +46,12 @@
   { "id": "nyc-100", "icon": "🏙️", "title": "NYC Expert", "desc": "Visit 100 NYC neighborhoods", "category": "NYC", "rule": { "type": "countryVisited", "country": "nyc", "min": 100 } },
   { "id": "nyc-150", "icon": "🌃", "title": "City That Never Sleeps", "desc": "Visit 150 NYC neighborhoods", "category": "NYC", "rule": { "type": "countryVisited", "country": "nyc", "min": 150 } },
   { "id": "nyc-complete", "icon": "🗽", "title": "NYC Complete", "desc": "Visit all 188 neighborhoods", "category": "NYC", "rule": { "type": "countryComplete", "country": "nyc" } },
+  {"id": "los-angeles-5", "icon": "🌴", "title": "Los Angeles Explorer 5", "desc": "Visit 5 Los Angeles neighborhood councils", "category": "Los Angeles", "rule": {"type": "countryVisited", "country": "los-angeles", "min": 5}},
+  {"id": "los-angeles-10", "icon": "🌴", "title": "Los Angeles Explorer 10", "desc": "Visit 10 Los Angeles neighborhood councils", "category": "Los Angeles", "rule": {"type": "countryVisited", "country": "los-angeles", "min": 10}},
+  {"id": "los-angeles-25", "icon": "🌴", "title": "Los Angeles Explorer 25", "desc": "Visit 25 Los Angeles neighborhood councils", "category": "Los Angeles", "rule": {"type": "countryVisited", "country": "los-angeles", "min": 25}},
+  {"id": "los-angeles-50", "icon": "🌴", "title": "Los Angeles Explorer 50", "desc": "Visit 50 Los Angeles neighborhood councils", "category": "Los Angeles", "rule": {"type": "countryVisited", "country": "los-angeles", "min": 50}},
+  {"id": "los-angeles-75", "icon": "🌴", "title": "Los Angeles Explorer 75", "desc": "Visit 75 Los Angeles neighborhood councils", "category": "Los Angeles", "rule": {"type": "countryVisited", "country": "los-angeles", "min": 75}},
+  {"id": "los-angeles-complete", "icon": "🏆", "title": "Los Angeles Complete", "desc": "Visit all 99 neighborhood councils", "category": "Los Angeles", "rule": {"type": "countryComplete", "country": "los-angeles"}},
 
   { "id": "no-3", "icon": "🐟", "title": "Fjord Finder", "desc": "Visit 3 Norwegian counties", "category": "Norway", "rule": { "type": "countryVisited", "country": "no", "min": 3 } },
   { "id": "no-5", "icon": "🎿", "title": "Viking Start", "desc": "Visit 5 Norwegian counties", "category": "Norway", "rule": { "type": "countryVisited", "country": "no", "min": 5 } },

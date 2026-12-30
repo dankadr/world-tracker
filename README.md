@@ -20,6 +20,7 @@ An interactive travel tracker where you mark countries, explore detailed region 
 | 🇺🇸 United States | 50 states + DC + PR | Polygon |
 | 🏞️ US National Parks | 63 parks | Point |
 | 🗽 NYC | 197 neighborhoods | Polygon |
+| 🌴 Los Angeles | 99 neighborhood councils | Polygon |
 | 🇳🇴 Norway | 15 counties + Svalbard | Polygon |
 | 🇨🇦 Canada | 13 provinces & territories | Polygon |
 | 🇯🇵 Japan | 47 prefectures | Polygon |
@@ -201,6 +202,7 @@ See [SECURITY.md](.github/SECURITY.md) to report security vulnerabilities privat
 - USA & Canada: publicly available GeoJSON boundary data
 - US National Parks: NPS boundary data
 - NYC Neighborhoods: NYC Planning / Pediacities
+- Los Angeles: City of Los Angeles, Bureau of Engineering / GIS Mapping Division, [Neighborhood Councils (Certified), CC BY 4.0](https://www.arcgis.com/sharing/rest/content/items/9c8639737e3a457a8c0f6a93f9c36974?f=pjson), [official GIS layer](https://maps.lacity.org/lahub/rest/services/Boundaries/MapServer/18). The 99 certified council units avoid licensing and overlapping-boundary concerns with the LA Times set; not all areas of greater LA are in these councils. Grouped by official service region. Boundaries generalized for this tracker.
 - Japan, Australia, Philippines: public administrative boundary datasets
 - UNESCO points: [UNESCO World Heritage List](https://whc.unesco.org/)
 

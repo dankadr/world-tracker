@@ -24,6 +24,7 @@ Current in-repo datasets and counts:
 | USA states/territories (incl. DC, PR) | 52 | `src/data/usa.json` |
 | US National Parks | 63 | `src/data/us-parks.json` |
 | NYC neighborhoods | 197 | `src/data/nyc.json` |
+| Los Angeles neighborhood councils | 99 | `src/data/los-angeles.json` |
 | Norway counties + Svalbard | 16 | `src/data/norway.json` |
 | Canada provinces/territories | 13 | `src/data/canada.json` |
 | Japan prefectures | 47 | `src/data/japan.json` |
@@ -36,3 +37,7 @@ Current in-repo datasets and counts:
 - The active tracker menu now spans **11 tracker views** (world + regional + capitals).
 - Achievements catalog currently includes **131 definitions** in `src/config/achievements.json`.
 - This file is intentionally lightweight and can be used as a quick source of truth for future docs updates.
+
+### Los Angeles boundary attribution
+
+City of Los Angeles, Bureau of Engineering / GIS Mapping Division, [Neighborhood Councils (Certified), CC BY 4.0](https://www.arcgis.com/sharing/rest/content/items/9c8639737e3a457a8c0f6a93f9c36974?f=pjson), [official GIS layer](https://maps.lacity.org/lahub/rest/services/Boundaries/MapServer/18). The 99 certified council units avoid licensing and overlapping-boundary concerns with the LA Times set; not all areas of greater LA are in these councils. Grouped by official service region. Processed with mapshaper 0.6.113 (clean, 20m topology-aware simplification with keep-shapes, 5 decimal output). Stable IDs are source administrative codes; only display name/group/ID retained (Tokyo also Japanese names). This is a travel tracker, not survey-grade geometry.

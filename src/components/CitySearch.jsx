@@ -3,7 +3,7 @@ import { findRegion } from '../utils/geo';
 import useKeyboardAvoidance from '../hooks/useKeyboardAvoidance';
 
 // Map country IDs to ISO 3166-1 alpha-2 codes for Nominatim countrycodes param
-const ISO_CODES = { ch: 'ch', us: 'us', usparks: 'us', nyc: 'us', no: 'no', ca: 'ca' };
+const ISO_CODES = { ch: 'ch', us: 'us', usparks: 'us', nyc: 'us', 'los-angeles': 'us', no: 'no', ca: 'ca' };
 
 export default function CitySearch({ country, visited, onToggle, searchRef, onSearchFocus }) {
   const [query, setQuery] = useState('');
