@@ -9,6 +9,7 @@ const TRACKERS = [
   { id: 'usparks', label: 'US National Parks' },
   { id: 'nyc', label: 'New York City' },
   { id: 'telaviv', label: 'Tel Aviv' },
+  { id: 'tokyo', label: 'Tokyo' },
   { id: 'no', label: 'Norway' },
   { id: 'ca', label: 'Canada' },
   { id: 'capitals', label: 'World Capitals' },

@@ -87,6 +87,23 @@
     "dataAttribution": "Neighborhoods: <a href=\"https://opendatasource.tel-aviv.gov.il/en/Pages/faq.aspx\">Tel Aviv-Yafo Municipality Open Data</a>"
   },
   {
+    "id": "tokyo",
+    "name": "Tokyo",
+    "flag": "🗼",
+    "regionLabel": "Special wards",
+    "regionLabelSingular": "ward",
+    "geoFile": "tokyo.json",
+    "center": [
+      35.6762,
+      139.6503
+    ],
+    "zoom": 11,
+    "minZoom": 2,
+    "maxZoom": 18,
+    "visitedColor": "#d44d78",
+    "visitedHover": "#a93658"
+  },
+  {
     "id": "no",
     "name": "Norway",
     "flag": "🇳🇴",
