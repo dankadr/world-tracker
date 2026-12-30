@@ -87,6 +87,23 @@
     "dataAttribution": "Neighborhoods: <a href=\"https://opendatasource.tel-aviv.gov.il/en/Pages/faq.aspx\">Tel Aviv-Yafo Municipality Open Data</a>"
   },
   {
+    "id": "berlin",
+    "name": "Berlin",
+    "flag": "🐻",
+    "regionLabel": "Localities",
+    "regionLabelSingular": "locality",
+    "geoFile": "berlin.json",
+    "center": [
+      52.52,
+      13.405
+    ],
+    "zoom": 11,
+    "minZoom": 2,
+    "maxZoom": 18,
+    "visitedColor": "#bc7045",
+    "visitedHover": "#935632"
+  },
+  {
     "id": "no",
     "name": "Norway",
     "flag": "🇳🇴",

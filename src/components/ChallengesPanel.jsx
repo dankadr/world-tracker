@@ -21,6 +21,7 @@ const TRACKER_LABELS = {
   usparks: { flag: '🏞️', name: 'US Nat. Parks' },
   nyc: { flag: '🗽', name: 'NYC' },
   telaviv: { flag: '🏖️', name: 'Tel Aviv' },
+  'berlin': { flag: '🐻', name: 'Berlin' },
   no: { flag: '🇳🇴', name: 'Norway' },
   ca: { flag: '🇨🇦', name: 'Canada' },
   capitals: { flag: '🏛️', name: 'World Capitals' },
