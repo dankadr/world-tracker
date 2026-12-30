@@ -110,7 +110,7 @@ def _parse_allowed_origins(raw_origins: str, fallback_origin: str) -> list[str]:
 ALLOWED_ORIGINS = _parse_allowed_origins(os.getenv("ALLOWED_ORIGINS", ""), FRONTEND_URL)
 
 VALID_COUNTRIES = {
-    "ch", "us", "usparks", "nyc", "no", "ca", "capitals", "jp", "au", "unesco",
+    "ch", "us", "usparks", "nyc", "rome", "no", "ca", "capitals", "jp", "au", "unesco",
     "ph", "br", "fr", "de", "it", "es", "mx", "gb", "in", "nz", "ar",
 }
 

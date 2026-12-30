@@ -46,6 +46,12 @@
   { "id": "nyc-100", "icon": "🏙️", "title": "NYC Expert", "desc": "Visit 100 NYC neighborhoods", "category": "NYC", "rule": { "type": "countryVisited", "country": "nyc", "min": 100 } },
   { "id": "nyc-150", "icon": "🌃", "title": "City That Never Sleeps", "desc": "Visit 150 NYC neighborhoods", "category": "NYC", "rule": { "type": "countryVisited", "country": "nyc", "min": 150 } },
   { "id": "nyc-complete", "icon": "🗽", "title": "NYC Complete", "desc": "Visit all 188 neighborhoods", "category": "NYC", "rule": { "type": "countryComplete", "country": "nyc" } },
+  { "id": "rome-5", "icon": "🛵", "title": "Vespa Rider", "desc": "Visit 5 Rome neighborhoods", "category": "Rome", "rule": { "type": "countryVisited", "country": "rome", "min": 5 } },
+  { "id": "rome-10", "icon": "🍕", "title": "Pizza Tourist", "desc": "Visit 10 Rome neighborhoods", "category": "Rome", "rule": { "type": "countryVisited", "country": "rome", "min": 10 } },
+  { "id": "rome-25", "icon": "🏛️", "title": "Rione Explorer", "desc": "Visit 25 Rome neighborhoods", "category": "Rome", "rule": { "type": "countryVisited", "country": "rome", "min": 25 } },
+  { "id": "rome-50", "icon": "🐺", "title": "Rome Local", "desc": "Visit 50 Rome neighborhoods", "category": "Rome", "rule": { "type": "countryVisited", "country": "rome", "min": 50 } },
+  { "id": "rome-100", "icon": "🏟️", "title": "Eternal City Expert", "desc": "Visit 100 Rome neighborhoods", "category": "Rome", "rule": { "type": "countryVisited", "country": "rome", "min": 100 } },
+  { "id": "rome-complete", "icon": "🌅", "title": "Rome Complete", "desc": "Visit all 116 neighborhoods", "category": "Rome", "rule": { "type": "countryComplete", "country": "rome" } },
 
   { "id": "no-3", "icon": "🐟", "title": "Fjord Finder", "desc": "Visit 3 Norwegian counties", "category": "Norway", "rule": { "type": "countryVisited", "country": "no", "min": 3 } },
   { "id": "no-5", "icon": "🎿", "title": "Viking Start", "desc": "Visit 5 Norwegian counties", "category": "Norway", "rule": { "type": "countryVisited", "country": "no", "min": 5 } },
