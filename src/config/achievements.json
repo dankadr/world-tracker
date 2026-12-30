@@ -51,6 +51,10 @@
   { "id": "tlv-25", "icon": "🚲", "title": "Bike Rider", "desc": "Visit 25 Tel Aviv neighborhoods", "category": "Tel Aviv", "rule": { "type": "countryVisited", "country": "telaviv", "min": 25 } },
   { "id": "tlv-50", "icon": "🌆", "title": "Tel Aviv Local", "desc": "Visit 50 Tel Aviv neighborhoods", "category": "Tel Aviv", "rule": { "type": "countryVisited", "country": "telaviv", "min": 50 } },
   { "id": "tlv-complete", "icon": "🍊", "title": "Tel Aviv Complete", "desc": "Visit all 71 neighborhoods", "category": "Tel Aviv", "rule": { "type": "countryComplete", "country": "telaviv" } },
+  {"id": "london-5", "icon": "🏰", "title": "London Explorer 5", "desc": "Visit 5 London boroughs", "category": "London", "rule": {"type": "countryVisited", "country": "london", "min": 5}},
+  {"id": "london-10", "icon": "🏰", "title": "London Explorer 10", "desc": "Visit 10 London boroughs", "category": "London", "rule": {"type": "countryVisited", "country": "london", "min": 10}},
+  {"id": "london-25", "icon": "🏰", "title": "London Explorer 25", "desc": "Visit 25 London boroughs", "category": "London", "rule": {"type": "countryVisited", "country": "london", "min": 25}},
+  {"id": "london-complete", "icon": "🏆", "title": "London Complete", "desc": "Visit all 33 boroughs", "category": "London", "rule": {"type": "countryComplete", "country": "london"}},
 
   { "id": "no-3", "icon": "🐟", "title": "Fjord Finder", "desc": "Visit 3 Norwegian counties", "category": "Norway", "rule": { "type": "countryVisited", "country": "no", "min": 3 } },
   { "id": "no-5", "icon": "🎿", "title": "Viking Start", "desc": "Visit 5 Norwegian counties", "category": "Norway", "rule": { "type": "countryVisited", "country": "no", "min": 5 } },

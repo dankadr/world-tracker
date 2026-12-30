@@ -5,7 +5,7 @@
  * (reads from localStorage).
  */
 
-const TRACKER_IDS = ['ch', 'us', 'usparks', 'nyc', 'telaviv', 'no', 'ca', 'capitals', 'jp', 'au', 'unesco'];
+const TRACKER_IDS = ['ch', 'us', 'usparks', 'nyc', 'telaviv', 'london', 'no', 'ca', 'capitals', 'jp', 'au', 'unesco'];
 
 // ── localStorage key helpers (mirrors useVisitedCantons.js) ──
 
