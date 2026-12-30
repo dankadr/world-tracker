@@ -46,6 +46,11 @@
   { "id": "nyc-100", "icon": "🏙️", "title": "NYC Expert", "desc": "Visit 100 NYC neighborhoods", "category": "NYC", "rule": { "type": "countryVisited", "country": "nyc", "min": 100 } },
   { "id": "nyc-150", "icon": "🌃", "title": "City That Never Sleeps", "desc": "Visit 150 NYC neighborhoods", "category": "NYC", "rule": { "type": "countryVisited", "country": "nyc", "min": 150 } },
   { "id": "nyc-complete", "icon": "🗽", "title": "NYC Complete", "desc": "Visit all 188 neighborhoods", "category": "NYC", "rule": { "type": "countryComplete", "country": "nyc" } },
+  { "id": "tlv-5", "icon": "🏖️", "title": "Beach Stroller", "desc": "Visit 5 Tel Aviv neighborhoods", "category": "Tel Aviv", "rule": { "type": "countryVisited", "country": "telaviv", "min": 5 } },
+  { "id": "tlv-10", "icon": "🥙", "title": "Falafel Tourist", "desc": "Visit 10 Tel Aviv neighborhoods", "category": "Tel Aviv", "rule": { "type": "countryVisited", "country": "telaviv", "min": 10 } },
+  { "id": "tlv-25", "icon": "🚲", "title": "Bike Rider", "desc": "Visit 25 Tel Aviv neighborhoods", "category": "Tel Aviv", "rule": { "type": "countryVisited", "country": "telaviv", "min": 25 } },
+  { "id": "tlv-50", "icon": "🌆", "title": "Tel Aviv Local", "desc": "Visit 50 Tel Aviv neighborhoods", "category": "Tel Aviv", "rule": { "type": "countryVisited", "country": "telaviv", "min": 50 } },
+  { "id": "tlv-complete", "icon": "🍊", "title": "Tel Aviv Complete", "desc": "Visit all 71 neighborhoods", "category": "Tel Aviv", "rule": { "type": "countryComplete", "country": "telaviv" } },
 
   { "id": "no-3", "icon": "🐟", "title": "Fjord Finder", "desc": "Visit 3 Norwegian counties", "category": "Norway", "rule": { "type": "countryVisited", "country": "no", "min": 3 } },
   { "id": "no-5", "icon": "🎿", "title": "Viking Start", "desc": "Visit 5 Norwegian counties", "category": "Norway", "rule": { "type": "countryVisited", "country": "no", "min": 5 } },
@@ -173,6 +178,9 @@
   { "id": "ar-8", "icon": "🧉", "title": "Mate Starter", "desc": "Visit 8 Argentine provinces", "category": "Argentina", "rule": { "type": "countryVisited", "country": "ar", "min": 8 } },
   { "id": "ar-16", "icon": "🏔️", "title": "Patagonia Path", "desc": "Visit 16 Argentine provinces", "category": "Argentina", "rule": { "type": "countryVisited", "country": "ar", "min": 16 } },
   { "id": "ar-complete", "icon": "🇦🇷", "title": "Argentina Complete", "desc": "Visit all Argentine provinces", "category": "Argentina", "rule": { "type": "countryComplete", "country": "ar" } },
+  { "id": "gr-4", "icon": "🏛️", "title": "Ancient Starter", "desc": "Visit 4 Greek regions", "category": "Greece", "rule": { "type": "countryVisited", "country": "gr", "min": 4 } },
+  { "id": "gr-9", "icon": "🫒", "title": "Olive Trail", "desc": "Visit 9 Greek regions", "category": "Greece", "rule": { "type": "countryVisited", "country": "gr", "min": 9 } },
+  { "id": "gr-complete", "icon": "🇬🇷", "title": "Greece Complete", "desc": "Visit all 13 Greek regions", "category": "Greece", "rule": { "type": "countryComplete", "country": "gr" } },
 
   {"id": "za-3", "icon": "🇿🇦", "title": "South Africa: 3 regions", "desc": "Visit 3 South Africa provinces", "category": "South Africa", "rule": {"type": "countryVisited", "country": "za", "min": 3}},
   {"id": "za-6", "icon": "🇿🇦", "title": "South Africa: 6 regions", "desc": "Visit 6 South Africa provinces", "category": "South Africa", "rule": {"type": "countryVisited", "country": "za", "min": 6}},

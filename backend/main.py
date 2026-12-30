@@ -56,6 +56,22 @@ try:
 except ImportError:
     from admin_tasks import encrypt_all, decrypt_all
 
+try:
+    from backend.entitlement import (
+        entitlement_payload, evaluate_country_additions, is_gated_country_id,
+        normalize_selection, paywall_error_detail,
+    )
+except ImportError:
+    from entitlement import (
+        entitlement_payload, evaluate_country_additions, is_gated_country_id,
+        normalize_selection, paywall_error_detail,
+    )
+
+try:
+    from backend.payment_stub import BILLING_HARD_DISABLED_DETAIL
+except ImportError:
+    from payment_stub import BILLING_HARD_DISABLED_DETAIL
+
 # ---------------------------------------------------------------------------
 # Logging
 # ---------------------------------------------------------------------------
@@ -98,6 +114,10 @@ FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 # Support multiple origins (comma-separated) for mobile app / staging environments
 ALLOWED_ORIGINS = [o.strip() for o in os.getenv("FRONTEND_URLS", FRONTEND_URL).split(",") if o.strip()]
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL")
+# Paywall gate (free = 5 chosen countries). Default OFF: entitlement data is
+# exposed on /api/me, but nothing is blocked until this is explicitly enabled
+# (after existing users are grandfathered). See docs/paywall-entitlement.md.
+PAYWALL_ENABLED = os.getenv("PAYWALL_ENABLED", "").strip().lower() in ("1", "true", "yes")
 
 
 def _parse_allowed_origins(raw_origins: str, fallback_origin: str) -> list[str]:
@@ -110,9 +130,70 @@ def _parse_allowed_origins(raw_origins: str, fallback_origin: str) -> list[str]:
 ALLOWED_ORIGINS = _parse_allowed_origins(os.getenv("ALLOWED_ORIGINS", ""), FRONTEND_URL)
 
 VALID_COUNTRIES = {
-    "ch", "us", "usparks", "nyc", "no", "ca", "capitals", "jp", "au", "unesco",
-    "ph", "br", "fr", "de", "it", "es", "mx", "gb", "in", "nz", "ar", "za",
+    "ch", "us", "usparks", "nyc", "telaviv", "no", "ca", "capitals", "jp", "au", "unesco", "peaks",
+    "ph", "br", "fr", "de", "it", "es", "mx", "gb", "in", "nz", "ar", "gr", "za",
 }
+
+
+async def _lock_paywall_user(db, uid, target_country_ids=None):
+    """Lock the user's row for a paywall-gated write, or return None.
+
+    The SELECT ... FOR UPDATE serialises concurrent gated writes for one
+    user: a second transaction blocks here until the first commits or
+    rolls back, then re-reads the persisted free-country selection
+    (populate_existing) instead of deciding on a stale snapshot, so two
+    concurrent adds cannot both claim the last free slot. Callers must
+    take this lock BEFORE reading the visited marks they diff against,
+    so those marks are also re-read inside the serialised transaction.
+    The lock is held until the caller's commit/rollback. Any future
+    selection-write endpoint must take the same lock before writing
+    users.free_countries. No-op (no query) while PAYWALL_ENABLED is off
+    or when no target is gated.
+    """
+    if not PAYWALL_ENABLED:
+        return None
+    if target_country_ids is not None and not any(
+            is_gated_country_id(t) for t in target_country_ids):
+        return None
+    return (await db.execute(
+        select(User).where(User.id == uid)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )).scalar_one_or_none()
+
+
+async def _enforce_paywall_gate(db, uid, target_country_ids,
+                                db_user=None, _locked=False):
+    """402 when a free user adds marks outside their 5 chosen countries.
+
+    No-op (and no extra DB query) while PAYWALL_ENABLED is off, when there
+    are no genuinely new marks, or for exempt cross-country trackers.
+    Removing marks and reading are never gated. Bulk callers get
+    all-or-nothing semantics: a blocked target rejects the whole write and
+    existing (possibly over-limit imported) data is left untouched.
+    Auto-selected countries are persisted into users.free_countries.
+    Callers that already took _lock_paywall_user pass _locked=True with
+    that row; otherwise the lock is taken here.
+    """
+    if not PAYWALL_ENABLED:
+        return
+    targets = [t for t in (target_country_ids or []) if is_gated_country_id(t)]
+    if not targets:
+        return
+    if not _locked:
+        db_user = await _lock_paywall_user(db, uid, targets)
+    evaluation = evaluate_country_additions(
+        getattr(db_user, "plan", None),
+        getattr(db_user, "free_countries", None),
+        targets,
+        plan_expires_at=getattr(db_user, "plan_expires_at", None),
+        paywall_enabled=True,
+    )
+    if not evaluation["allowed"]:
+        raise HTTPException(
+            status_code=402, detail=paywall_error_detail(evaluation))
+    if evaluation["auto_selected"] and db_user is not None:
+        db_user.free_countries = evaluation["selected_countries"]
 
 
 # ---------------------------------------------------------------------------
@@ -535,6 +616,11 @@ async def put_visited(
     if country_id not in VALID_COUNTRIES:
         raise HTTPException(status_code=400, detail="Invalid country")
 
+    uid = user.id
+    # Lock before reading marks so the diff is inside the serialised
+    # transaction; flag off this is a no-op and the decrypt/diff below
+    # is skipped entirely (flag-off parity: no new work).
+    gate_user = await _lock_paywall_user(db, uid, [country_id])
     result = await db.execute(
         select(VisitedRegions).where(
             VisitedRegions.user_id == user.id,
@@ -542,7 +628,11 @@ async def put_visited(
         )
     )
     record = result.scalar_one_or_none()
-    uid = user.id
+    if PAYWALL_ENABLED:
+        existing_regions = (dec_json_safe(uid, record.regions) or []) if record else []
+        if set(body.regions) - set(existing_regions):
+            await _enforce_paywall_gate(
+                db, uid, [country_id], db_user=gate_user, _locked=True)
 
     if record:
         record.regions = enc_json(uid, body.regions)
@@ -587,6 +677,9 @@ async def patch_visited_region(
     if body.action not in ("add", "remove"):
         raise HTTPException(status_code=400, detail="action must be 'add' or 'remove'")
 
+    uid = user.id
+    gate_user = await _lock_paywall_user(
+        db, uid, [country_id] if body.action == "add" else [])
     result = await db.execute(
         select(VisitedRegions).where(
             VisitedRegions.user_id == user.id,
@@ -595,7 +688,6 @@ async def patch_visited_region(
     )
     record = result.scalar_one_or_none()
 
-    uid = user.id
     if not record:
         record = VisitedRegions(
             user_id=uid,
@@ -610,6 +702,10 @@ async def patch_visited_region(
     regions = dec_json_safe(uid, record.regions) or []
     dates = dec_json_safe(uid, record.dates) or {}
     notes = dec_json_safe(uid, record.notes) or {}
+
+    if body.action == "add" and body.region not in regions:
+        await _enforce_paywall_gate(
+            db, uid, [country_id], db_user=gate_user, _locked=True)
 
     if body.action == "add":
         if body.region not in regions:
@@ -698,17 +794,23 @@ async def patch_visited_world(
     if body.action not in ("add", "remove"):
         raise HTTPException(status_code=400, detail="action must be 'add' or 'remove'")
 
+    uid = user.id
+    gate_user = await _lock_paywall_user(
+        db, uid, [body.country] if body.action == "add" else [])
     result = await db.execute(
         select(VisitedWorld).where(VisitedWorld.user_id == user.id)
     )
     record = result.scalar_one_or_none()
 
-    uid = user.id
     if not record:
         record = VisitedWorld(user_id=uid, countries=enc_json(uid, []))
         db.add(record)
 
     countries = dec_json_safe(uid, record.countries) or []
+
+    if body.action == "add" and body.country not in countries:
+        await _enforce_paywall_gate(
+            db, uid, [body.country], db_user=gate_user, _locked=True)
 
     if body.action == "add":
         if body.country not in countries:
@@ -736,6 +838,34 @@ async def batch_actions(
     """Execute multiple actions in a single request (single DB transaction)."""
     uid = user.id
     results = []
+
+    # Paywall gate state (#309): the user row is locked (FOR UPDATE)
+    # before any marks are pre-fetched, so a concurrent gated write
+    # serialises against this batch; gate state then evolves per action
+    # so a batch cannot smuggle a 6th country past the limit. Blocked
+    # actions get a per-action 402 result; other actions still apply.
+    gate_user = None
+    gate_selected = []
+    if PAYWALL_ENABLED:
+        gate_user = await _lock_paywall_user(db, uid)
+        gate_selected = normalize_selection(
+            getattr(gate_user, "free_countries", None))
+
+    def _batch_gate(target):
+        nonlocal gate_selected
+        if not PAYWALL_ENABLED or not is_gated_country_id(target):
+            return None
+        evaluation = evaluate_country_additions(
+            getattr(gate_user, "plan", None), gate_selected, [target],
+            plan_expires_at=getattr(gate_user, "plan_expires_at", None),
+            paywall_enabled=True,
+        )
+        if not evaluation["allowed"]:
+            return paywall_error_detail(evaluation)
+        gate_selected = evaluation["selected_countries"]
+        if evaluation["auto_selected"] and gate_user is not None:
+            gate_user.free_countries = gate_selected
+        return None
 
     # ── Phase 1: collect keys needed for bulk pre-fetch ──
     region_country_ids: set[str] = set()
@@ -806,6 +936,12 @@ async def batch_actions(
             regions = dec_json_safe(uid, record.regions) or []
             dates = dec_json_safe(uid, record.dates) or {}
             notes = dec_json_safe(uid, record.notes) or {}
+            if act == "add" and region not in regions:
+                blocked = _batch_gate(country_id)
+                if blocked is not None:
+                    results.append({"action": action, "ok": False,
+                                    "status": 402, "error": blocked})
+                    continue
             if act == "add":
                 if region not in regions:
                     regions.append(region)
@@ -830,6 +966,12 @@ async def batch_actions(
                 world_record = VisitedWorld(user_id=uid, countries=enc_json(uid, []))
                 db.add(world_record)
             countries_list = dec_json_safe(uid, world_record.countries) or []
+            if act == "add" and country_code not in countries_list:
+                blocked = _batch_gate(country_code)
+                if blocked is not None:
+                    results.append({"action": action, "ok": False,
+                                    "status": 402, "error": blocked})
+                    continue
             if act == "add":
                 if country_code not in countries_list:
                     countries_list.append(country_code)
@@ -909,12 +1051,22 @@ async def put_visited_world(
     user: CurrentUser = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    uid = user.id
+    gate_user = await _lock_paywall_user(db, uid)
     result = await db.execute(
         select(VisitedWorld).where(VisitedWorld.user_id == user.id)
     )
     record = result.scalar_one_or_none()
 
-    uid = user.id
+    if PAYWALL_ENABLED:
+        existing_countries = (dec_json_safe(uid, record.countries) or []) if record else []
+        # Bulk sync/import: only new countries are gated, all-or-nothing.
+        # Re-PUTting an over-limit imported set unchanged stays allowed
+        # (kept read-only, never deleted). Flag off: no decrypt/diff.
+        await _enforce_paywall_gate(
+            db, uid,
+            [c for c in body.countries if c not in existing_countries],
+            db_user=gate_user, _locked=True)
     if record:
         record.countries = enc_json(uid, body.countries)
         record.updated_at = datetime.now(timezone.utc)
@@ -952,7 +1104,40 @@ async def get_me(user: CurrentUser = Depends(get_current_user), db: AsyncSession
         "email": db_user.email,
         "friend_code": db_user.friend_code,
         "countries_count": countries_count,
+        "entitlement": entitlement_payload(
+            getattr(db_user, "plan", None),
+            getattr(db_user, "free_countries", None),
+            getattr(db_user, "plan_expires_at", None),
+            paywall_enabled=PAYWALL_ENABLED,
+        ),
     }
+
+
+# --------------- Billing stub (#314, HARD-DISABLED) ---------------
+# Research/stub only: no provider account, no live keys, no charges,
+# no entitlement mutation. Both endpoints return 503 in EVERY
+# environment -- no env var (PAYMENTS_ENABLED, PAYMENT_WEBHOOK_SECRET,
+# PAYMENT_PRICE_ID, PAYWALL_ENABLED, ...) can activate them, and they
+# take no DB dependency and perform no writes. Activation requires a
+# separate, reviewed provider integration PR approved by Dan, with
+# provider-specific signature/freshness checks, durable provider-scoped
+# idempotency committed atomically with the entitlement change, and
+# authoritative customer/subscription/product binding. See
+# docs/payment-provider-research.md.
+
+
+@app.post("/api/billing/checkout")
+async def billing_checkout(user: CurrentUser = Depends(get_current_user)):
+    """Hard-disabled checkout stub: never creates a checkout."""
+    raise HTTPException(status_code=503,
+                        detail=BILLING_HARD_DISABLED_DETAIL)
+
+
+@app.post("/api/billing/webhook")
+async def billing_webhook():
+    """Hard-disabled webhook stub: never reads or applies events."""
+    raise HTTPException(status_code=503,
+                        detail=BILLING_HARD_DISABLED_DETAIL)
 
 
 @app.get("/api/user/{friend_code}")
@@ -1982,3 +2167,4 @@ async def add_user_xp(
 async def health():
     """Liveness check — no auth, no DB. For uptime monitors."""
     return {"status": "ok", "timestamp": datetime.now(timezone.utc).isoformat()}
+

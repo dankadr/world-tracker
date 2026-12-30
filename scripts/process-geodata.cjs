@@ -117,6 +117,10 @@ const CONFIGS = {
     nameFn: p => p.name_en || p.name,
     out: 'new-zealand.json',
   },
+  // Greece is NOT built here: this script copies geometry verbatim, which
+  // cannot reproduce the simplified src/data/greece.json. Use
+  // scripts/build-greece.cjs, which pins the Natural Earth source and
+  // simplifies shared border arcs once so adjacent regions cannot overlap.
 };
 
 const key = process.argv[2];
