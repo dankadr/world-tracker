@@ -173,3 +173,25 @@ async def test_argentina_visited_round_trip(client, auth_headers, mock_db):
     assert resp.status_code == 200
     assert resp.json()["country_id"] == "ar"
     assert resp.json()["regions"] == ["Z", "V"]
+
+
+async def test_south_africa_visited_round_trip(client, auth_headers, mock_db):
+    """South Africa (za) is allowlisted: a saved province reads back."""
+    mock_db.execute.return_value.scalar_one_or_none.return_value = None
+    resp = await client.put(
+        "/api/visited/za",
+        headers=auth_headers,
+        json={"regions": ["EC", "FS"], "dates": {}, "notes": {}, "wishlist": []},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["country_id"] == "za"
+    assert resp.json()["regions"] == ["EC", "FS"]
+
+    # The record handed to db.add is what a later GET would load.
+    saved_record = mock_db.add.call_args[0][0]
+    assert saved_record.country_id == "za"
+    mock_db.execute.return_value.scalar_one_or_none.return_value = saved_record
+    resp = await client.get("/api/visited/za", headers=auth_headers)
+    assert resp.status_code == 200
+    assert resp.json()["country_id"] == "za"
+    assert resp.json()["regions"] == ["EC", "FS"]

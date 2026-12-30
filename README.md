@@ -34,6 +34,7 @@ An interactive travel tracker where you mark countries, explore detailed region 
 | 🇬🇧 United Kingdom | 4 nations / regional view support | Polygon |
 | 🇮🇳 India | 36 states & union territories | Polygon |
 | 🇳🇿 New Zealand | 16 regions | Polygon |
+| 🇿🇦 South Africa | 9 provinces | Polygon |
 
 ## Feature Highlights
 
@@ -195,6 +196,7 @@ See [SECURITY.md](.github/SECURITY.md) to report security vulnerabilities privat
 
 ## Data Attribution
 
+- South Africa: [Natural Earth 1:10m admin-1 v5.1.2](https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2), public domain ([terms](https://www.naturalearthdata.com/about/terms-of-use/)); simplified precision with repaired rings.
 - World boundaries: [Natural Earth](https://www.naturalearthdata.com/) 1:50m Cultural Vectors
 - Switzerland: [swisstopo](https://www.swisstopo.admin.ch/) via [swiss-boundaries-geojson](https://github.com/rkaravia/swiss-boundaries-geojson)
 - Norway: [Kartverket](https://www.kartverket.no/) via [Kart-fylker-og-kommuner-json](https://github.com/AnalyseABO/Kart-fylker-og-kommuner-json), Svalbard from OpenStreetMap
