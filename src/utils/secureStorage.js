@@ -6,6 +6,16 @@ let activeKey = null;
 let activeKeyOwnerId = null;
 const memCache = new Map(); // key → plaintext string | null
 
+// Per-key write fencing (PR #312): encrypted writes to the same key
+// are serialized in issue order on a promise chain, and each carries
+// a monotonic sequence. Without this, two concurrent setItem calls
+// race their async encryption — the older value can finish last and
+// overwrite a newer durable receipt. removeItem bumps the sequence
+// so a queued/in-flight write cannot resurrect a removed key.
+const writeSeq = new Map(); // key → latest issued sequence
+const removedThrough = new Map(); // key → highest sequence fenced by removeItem
+const writeChain = new Map(); // key → tail promise of queued writes
+
 // Synchronous auth/key epoch: increments on EVERY setActiveKey /
 // clearActiveKey, and listeners are notified synchronously during that
 // call — before AuthContext updates React state and regardless of
@@ -149,13 +159,43 @@ export const secureStorage = {
       // isKeyReadyFor(); this is the last line of defence if one
       // races key derivation, logout, or an account switch.
       if (!isKeyReadyFor(keyOwnerId(key))) return false;
-      const epochAtStart = authEpoch;
+      const ownerId = keyOwnerId(key);
       const keyAtStart = activeKey;
       memCache.set(key, value);
-      const encrypted = await encrypt(keyAtStart, value);
-      if (authEpoch !== epochAtStart || activeKey !== keyAtStart) return false;
-      localStorage.setItem(key, encrypted);
-      return true;
+      const seq = (writeSeq.get(key) ?? 0) + 1;
+      writeSeq.set(key, seq);
+      // Ordered durable commit under the captured owner key: the
+      // write was accepted while this account's key was ready, so it
+      // must land as ciphertext in that account's namespace even if
+      // logout/account-switch happens before encryption finishes —
+      // dropping it loses an accepted toggle/receipt, and writing it
+      // in plaintext or under the next account's key would leak.
+      // Serialization per key means an older write can never commit
+      // after a newer one; the sequence check fences writes issued
+      // before a removeItem so they cannot resurrect the key.
+      const commit = async () => {
+        let encrypted;
+        try {
+          encrypted = await encrypt(keyAtStart, value);
+        } catch (err) {
+          logger.debug('[secureStorage] encrypt failed for', key, err);
+          return false;
+        }
+        if (seq <= (removedThrough.get(key) ?? 0)) return false; // removed after issue
+        localStorage.setItem(key, encrypted);
+        // Refresh the cache only if this account's key is still (or
+        // again) the active one; never repopulate plaintext into a
+        // logged-out or different account's session.
+        if (isKeyReadyFor(ownerId)) memCache.set(key, value);
+        return true;
+      };
+      const tail = (writeChain.get(key) ?? Promise.resolve()).then(commit, commit);
+      writeChain.set(key, tail);
+      try {
+        return await tail;
+      } finally {
+        if (writeChain.get(key) === tail) writeChain.delete(key);
+      }
     }
     memCache.set(key, value);
     localStorage.setItem(key, value);
@@ -173,8 +213,9 @@ export const secureStorage = {
     return localStorage.getItem(key);
   },
 
-  /** Removes from both cache and localStorage. */
+  /** Removes from both cache and localStorage, fencing queued writes. */
   removeItem(key) {
+    removedThrough.set(key, writeSeq.get(key) ?? 0);
     memCache.delete(key);
     localStorage.removeItem(key);
   },

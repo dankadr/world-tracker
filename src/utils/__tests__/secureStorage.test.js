@@ -180,3 +180,89 @@ describe('secureStorage — auth epoch signal', () => {
     expect(secureStorage.getItemSync('swiss-tracker-u1-visited-ch')).toBeNull();
   });
 });
+
+describe('secureStorage — durable write fencing (PR #312)', () => {
+  it('concurrent writes commit in issue order, newer receipt wins', async () => {
+    const key = await deriveKey('fence-sub');
+    setActiveKey(key, 1);
+    // Older write is huge (slow to encrypt), newer is tiny: without
+    // per-key fencing the older ciphertext can land last and
+    // overwrite the newer pending receipt.
+    const older = secureStorage.setItem(
+      'swiss-tracker-u1-visited-peaks-pending',
+      JSON.stringify({ k1: 'x'.repeat(400000) }),
+    );
+    const newer = secureStorage.setItem(
+      'swiss-tracker-u1-visited-peaks-pending',
+      '{"k2":true}',
+    );
+    await expect(older).resolves.toBe(true);
+    await expect(newer).resolves.toBe(true);
+    clearActiveKey();
+    setActiveKey(key, 1);
+    await warmCache(1);
+    expect(secureStorage.getItemSync('swiss-tracker-u1-visited-peaks-pending'))
+      .toBe('{"k2":true}');
+  });
+
+  it('accepted write survives immediate logout as ciphertext under captured owner', async () => {
+    const key = await deriveKey('logout-sub');
+    setActiveKey(key, 1);
+    const pending = secureStorage.setItem(
+      'swiss-tracker-u1-visited-peaks-pending',
+      '{"everest":true}',
+    );
+    // Logout before encryption completes: receipt must not be lost,
+    // must not be plaintext, and must not repopulate the cache.
+    clearActiveKey();
+    await expect(pending).resolves.toBe(true);
+    const raw = localStorage.getItem('swiss-tracker-u1-visited-peaks-pending');
+    expect(raw).not.toBeNull();
+    expect(raw).not.toContain('everest');
+    expect(secureStorage.getItemSync('swiss-tracker-u1-visited-peaks-pending'))
+      .toBeNull();
+    // Next same-account login can read the receipt back.
+    setActiveKey(key, 1);
+    await warmCache(1);
+    expect(secureStorage.getItemSync('swiss-tracker-u1-visited-peaks-pending'))
+      .toBe('{"everest":true}');
+  });
+
+  it('write accepted before account switch commits only in old namespace', async () => {
+    const key1 = await deriveKey('switch-sub-1');
+    const key2 = await deriveKey('switch-sub-2');
+    setActiveKey(key1, 1);
+    const pending = secureStorage.setItem(
+      'swiss-tracker-u1-visited-peaks-pending',
+      '{"k2":true}',
+    );
+    setActiveKey(key2, 2);
+    await expect(pending).resolves.toBe(true);
+    const raw = localStorage.getItem('swiss-tracker-u1-visited-peaks-pending');
+    expect(raw).not.toContain('k2');
+    expect(localStorage.getItem('swiss-tracker-u2-visited-peaks-pending'))
+      .toBeNull();
+    expect(secureStorage.getItemSync('swiss-tracker-u1-visited-peaks-pending'))
+      .toBeNull();
+  });
+
+  it('removeItem fences a queued write so it cannot resurrect the key', async () => {
+    const key = await deriveKey('remove-sub');
+    setActiveKey(key, 1);
+    const pending = secureStorage.setItem(
+      'swiss-tracker-u1-visited-peaks-pending',
+      '{"everest":true}',
+    );
+    secureStorage.removeItem('swiss-tracker-u1-visited-peaks-pending');
+    await expect(pending).resolves.toBe(false);
+    expect(localStorage.getItem('swiss-tracker-u1-visited-peaks-pending'))
+      .toBeNull();
+    // A write issued after the remove still lands.
+    await expect(secureStorage.setItem(
+      'swiss-tracker-u1-visited-peaks-pending',
+      '{"hermon":true}',
+    )).resolves.toBe(true);
+    expect(localStorage.getItem('swiss-tracker-u1-visited-peaks-pending'))
+      .not.toBeNull();
+  });
+});
