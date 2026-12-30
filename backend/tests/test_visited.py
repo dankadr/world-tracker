@@ -173,3 +173,79 @@ async def test_argentina_visited_round_trip(client, auth_headers, mock_db):
     assert resp.status_code == 200
     assert resp.json()["country_id"] == "ar"
     assert resp.json()["regions"] == ["Z", "V"]
+
+
+def test_frontend_registry_countries_are_allowlisted():
+    """Every tracker in src/config/countries.json must pass the backend gate.
+
+    Regression: Netherlands (nl) shipped in the frontend registry without
+    being added to VALID_COUNTRIES, so every authenticated visited call
+    for it returned HTTP 400.
+    """
+    import json
+    from pathlib import Path
+
+    from main import VALID_COUNTRIES
+
+    registry = (
+        Path(__file__).resolve().parents[2] / "src" / "config" / "countries.json"
+    )
+    tracker_ids = {c["id"] for c in json.loads(registry.read_text())}
+    assert tracker_ids <= VALID_COUNTRIES, (
+        f"frontend trackers missing from VALID_COUNTRIES: "
+        f"{sorted(tracker_ids - VALID_COUNTRIES)}"
+    )
+
+
+async def test_south_korea_visited_endpoints(client, auth_headers, mock_db):
+    """South Korea (kr) is allowlisted on every authenticated visited path."""
+    mock_db.execute.return_value.scalar_one_or_none.return_value = None
+
+    resp = await client.get("/api/visited/kr", headers=auth_headers)
+    assert resp.status_code == 200
+    assert resp.json()["country_id"] == "kr"
+    assert resp.json()["regions"] == []
+
+    resp = await client.put(
+        "/api/visited/kr",
+        headers=auth_headers,
+        json={"regions": ['11', '26'], "dates": {}, "notes": {}, "wishlist": []},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["regions"] == ['11', '26']
+
+    saved_record = mock_db.add.call_args[0][0]
+    assert saved_record.country_id == "kr"
+    mock_db.execute.return_value.scalar_one_or_none.return_value = saved_record
+
+    resp = await client.patch(
+        "/api/visited/kr",
+        headers=auth_headers,
+        json={"region": "41", "action": "add"},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["regions"] == ['11', '26', '41']
+
+    resp = await client.patch(
+        "/api/visited/kr/wishlist",
+        headers=auth_headers,
+        json={"region": "49", "action": "add"},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["wishlist"] == ["49"]
+
+    mock_db.execute.return_value.scalars.return_value.all.return_value = [saved_record]
+    resp = await client.post(
+        "/api/batch",
+        headers=auth_headers,
+        json={
+            "actions": [
+                {
+                    "action": "region_toggle",
+                    "payload": {"country_id": "kr", "region": "42", "action": "add"},
+                }
+            ]
+        },
+    )
+    assert resp.status_code == 200
+    assert resp.json()["results"] == [{"action": "region_toggle", "ok": True}]

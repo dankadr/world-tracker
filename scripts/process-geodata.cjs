@@ -117,6 +117,12 @@ const CONFIGS = {
     nameFn: p => p.name_en || p.name,
     out: 'new-zealand.json',
   },
+  kr: {
+    filter: f => f.properties.adm0_a3 === 'KOR',
+    idFn: p => (p.iso_3166_2 || '').replace('KR-', ''),
+    nameFn: p => p.name_en || p.name,
+    out: 'south-korea.json',
+  },
 };
 
 const key = process.argv[2];
