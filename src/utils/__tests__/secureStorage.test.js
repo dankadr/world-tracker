@@ -265,4 +265,29 @@ describe('secureStorage — durable write fencing (PR #312)', () => {
     expect(localStorage.getItem('swiss-tracker-u1-visited-peaks-pending'))
       .not.toBeNull();
   });
+
+  it('older commit does not reset cache while a newer write is queued', async () => {
+    const key = await deriveKey('stale-cache-sub');
+    setActiveKey(key, 1);
+    const k = 'swiss-tracker-u1-visited-peaks-pending';
+    const older = secureStorage.setItem(k, JSON.stringify({ k1: 'x'.repeat(400000) }));
+    const newer = secureStorage.setItem(k, '{"k1":true,"k2":true}');
+    await expect(older).resolves.toBe(true);
+    expect(secureStorage.getItemSync(k)).toBe('{"k1":true,"k2":true}');
+    await expect(newer).resolves.toBe(true);
+    expect(secureStorage.getItemSync(k)).toBe('{"k1":true,"k2":true}');
+  });
+
+  it('warmCache waits for accepted same-owner writes before reading', async () => {
+    const key = await deriveKey('warm-wait-sub');
+    setActiveKey(key, 1);
+    const k = 'swiss-tracker-u1-visited-peaks-pending';
+    const value = JSON.stringify({ everest: 'x'.repeat(400000) });
+    const pending = secureStorage.setItem(k, value);
+    clearActiveKey();
+    setActiveKey(key, 1);
+    await warmCache(1);
+    await expect(pending).resolves.toBe(true);
+    expect(secureStorage.getItemSync(k)).toBe(value);
+  });
 });

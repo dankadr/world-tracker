@@ -101,6 +101,18 @@ export function clearActiveKey() {
  */
 export async function warmCache(userId) {
   const prefix = `swiss-tracker-u${userId}-`;
+  // Accepted writes for this account may still be encrypting (e.g. a
+  // toggle accepted just before logout, then immediate re-login).
+  // Reading localStorage before they commit would cache the stale
+  // value (or null) over the newer receipt, so drain the per-key
+  // write chains for this namespace first (PR #312 review).
+  for (;;) {
+    const tails = [...writeChain.entries()]
+      .filter(([k]) => k.startsWith(prefix))
+      .map(([, tail]) => tail);
+    if (tails.length === 0) break;
+    await Promise.allSettled(tails);
+  }
   const keys = [];
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
@@ -118,6 +130,7 @@ export const secureStorage = {
   async getItem(key) {
     if (memCache.has(key)) return memCache.get(key);
     const epochAtStart = authEpoch;
+    const seqAtStart = writeSeq.get(key) ?? 0;
 
     // User-scoped data without this account's key ready: fail closed.
     // Returning the raw value would hand ciphertext (or legacy
@@ -135,12 +148,12 @@ export const secureStorage = {
         const plaintext = await decrypt(activeKey, raw);
         // Logout/switch during decrypt cleared the cache; do not
         // repopulate it with this account's plaintext afterwards.
-        if (authEpoch === epochAtStart) memCache.set(key, plaintext);
+        if (authEpoch === epochAtStart && (writeSeq.get(key) ?? 0) === seqAtStart) memCache.set(key, plaintext);
         return plaintext;
       } catch {
         // Pre-encryption plaintext or corrupt data — return as-is
         logger.debug('[secureStorage] decrypt fallback for', key);
-        if (authEpoch === epochAtStart) memCache.set(key, raw);
+        if (authEpoch === epochAtStart && (writeSeq.get(key) ?? 0) === seqAtStart) memCache.set(key, raw);
         return raw;
       }
     }
@@ -186,7 +199,12 @@ export const secureStorage = {
         // Refresh the cache only if this account's key is still (or
         // again) the active one; never repopulate plaintext into a
         // logged-out or different account's session.
-        if (isKeyReadyFor(ownerId)) memCache.set(key, value);
+        // Gate on the latest issued sequence: if a newer write is
+        // already queued, its value is what memCache holds (setItem
+        // updates the cache synchronously at issue time) — resetting
+        // it to this older value would make a following toggle read
+        // the stale receipt and durably drop the newer entry.
+        if (isKeyReadyFor(ownerId) && writeSeq.get(key) === seq) memCache.set(key, value);
         return true;
       };
       const tail = (writeChain.get(key) ?? Promise.resolve()).then(commit, commit);
