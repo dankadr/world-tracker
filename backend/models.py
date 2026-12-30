@@ -32,9 +32,19 @@ class User(Base):
     # required so the lightweight auto-migrator in database.py can ADD these
     # columns to the existing users table. Existing users default to 'free',
     # so they must be grandfathered before PAYWALL_ENABLED is turned on.
+    # NULL created_at = user predates this column (#316): the grandfather
+    # backfill uses that to find pre-existing users. New signups get the
+    # Python-side default; the auto-migrator adds the column nullable with
+    # no server default, so existing rows stay NULL until backfilled.
+    created_at = Column(DateTime(timezone=True), nullable=True,
+                        default=lambda: datetime.now(timezone.utc))
     plan = Column(String(20), nullable=False, server_default="free", default="free")
     free_countries = Column(JSONB, nullable=False, server_default="[]", default=list)
     plan_expires_at = Column(DateTime(timezone=True), nullable=True)
+    # Set once by grandfather backfill (#316). plan=free + this set is
+    # the intended frozen selection, but the gate does not enforce it
+    # yet, so frozen apply is hard-disabled (see grandfather.py).
+    grandfathered_at = Column(DateTime(timezone=True), nullable=True)
 
     visited_regions = relationship("VisitedRegions", back_populates="user", cascade="all, delete-orphan")
     visited_world = relationship("VisitedWorld", back_populates="user", cascade="all, delete-orphan", uselist=False)
