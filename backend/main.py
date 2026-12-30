@@ -67,6 +67,11 @@ except ImportError:
         normalize_selection, paywall_error_detail,
     )
 
+try:
+    from backend.payment_stub import BILLING_HARD_DISABLED_DETAIL
+except ImportError:
+    from payment_stub import BILLING_HARD_DISABLED_DETAIL
+
 # ---------------------------------------------------------------------------
 # Logging
 # ---------------------------------------------------------------------------
@@ -1106,6 +1111,33 @@ async def get_me(user: CurrentUser = Depends(get_current_user), db: AsyncSession
             paywall_enabled=PAYWALL_ENABLED,
         ),
     }
+
+
+# --------------- Billing stub (#314, HARD-DISABLED) ---------------
+# Research/stub only: no provider account, no live keys, no charges,
+# no entitlement mutation. Both endpoints return 503 in EVERY
+# environment -- no env var (PAYMENTS_ENABLED, PAYMENT_WEBHOOK_SECRET,
+# PAYMENT_PRICE_ID, PAYWALL_ENABLED, ...) can activate them, and they
+# take no DB dependency and perform no writes. Activation requires a
+# separate, reviewed provider integration PR approved by Dan, with
+# provider-specific signature/freshness checks, durable provider-scoped
+# idempotency committed atomically with the entitlement change, and
+# authoritative customer/subscription/product binding. See
+# docs/payment-provider-research.md.
+
+
+@app.post("/api/billing/checkout")
+async def billing_checkout(user: CurrentUser = Depends(get_current_user)):
+    """Hard-disabled checkout stub: never creates a checkout."""
+    raise HTTPException(status_code=503,
+                        detail=BILLING_HARD_DISABLED_DETAIL)
+
+
+@app.post("/api/billing/webhook")
+async def billing_webhook():
+    """Hard-disabled webhook stub: never reads or applies events."""
+    raise HTTPException(status_code=503,
+                        detail=BILLING_HARD_DISABLED_DETAIL)
 
 
 @app.get("/api/user/{friend_code}")
