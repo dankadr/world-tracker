@@ -173,6 +173,9 @@
   { "id": "ar-8", "icon": "🧉", "title": "Mate Starter", "desc": "Visit 8 Argentine provinces", "category": "Argentina", "rule": { "type": "countryVisited", "country": "ar", "min": 8 } },
   { "id": "ar-16", "icon": "🏔️", "title": "Patagonia Path", "desc": "Visit 16 Argentine provinces", "category": "Argentina", "rule": { "type": "countryVisited", "country": "ar", "min": 16 } },
   { "id": "ar-complete", "icon": "🇦🇷", "title": "Argentina Complete", "desc": "Visit all Argentine provinces", "category": "Argentina", "rule": { "type": "countryComplete", "country": "ar" } },
+  { "id": "se-7", "icon": "🌲", "title": "Forest Starter", "desc": "Visit 7 Swedish counties", "category": "Sweden", "rule": { "type": "countryVisited", "country": "se", "min": 7 } },
+  { "id": "se-14", "icon": "🫎", "title": "Moose Trail", "desc": "Visit 14 Swedish counties", "category": "Sweden", "rule": { "type": "countryVisited", "country": "se", "min": 14 } },
+  { "id": "se-complete", "icon": "🇸🇪", "title": "Sweden Complete", "desc": "Visit all 21 Swedish counties", "category": "Sweden", "rule": { "type": "countryComplete", "country": "se" } },
 
   { "id": "country-specialist-triple", "icon": "🧳", "title": "Triple Specialist", "desc": "Fully complete 3 country maps", "category": "Country Specialist", "rule": { "type": "countriesComplete", "min": 3 } },
   { "id": "country-specialist-legend", "icon": "🗺️", "title": "Country Specialist Legend", "desc": "Fully complete 6 country maps", "category": "Country Specialist", "rule": { "type": "countriesComplete", "min": 6 } },
