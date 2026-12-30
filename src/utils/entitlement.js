@@ -121,9 +121,10 @@ export function canMarkInCountry({
 
 // Canonical tracker -> country mapping (mirror of backend): a city/region
 // tracker inside one country shares that country's slot (NYC/US parks =
-// US; a future Paris tracker must map to 'fr' here before launch or it
-// consumes its own slot). Only cross-country collections are exempt.
-export const TRACKER_COUNTRY_MAP = { nyc: 'us', usparks: 'us' };
+// US, Tel Aviv = IL). Every registry tracker declares paywallCountryId;
+// parity tests fail if a future city tracker is added without classifying
+// it here and in the backend. Only cross-country collections are exempt.
+export const TRACKER_COUNTRY_MAP = { nyc: 'us', usparks: 'us', telaviv: 'il' };
 export const EXEMPT_TRACKER_IDS = new Set(['capitals', 'unesco', 'peaks']);
 
 /** Canonical country a tracker/country id counts against, or null. */

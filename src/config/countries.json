@@ -1,6 +1,7 @@
 [
   {
     "id": "ch",
+    "paywallCountryId": "ch",
     "name": "Switzerland",
     "flag": "🇨🇭",
     "regionLabel": "Cantons",
@@ -18,6 +19,7 @@
   },
   {
     "id": "us",
+    "paywallCountryId": "us",
     "name": "United States",
     "flag": "🇺🇸",
     "regionLabel": "States",
@@ -35,6 +37,7 @@
   },
   {
     "id": "usparks",
+    "paywallCountryId": "us",
     "name": "US Nat. Parks",
     "flag": "🏞️",
     "regionLabel": "National Parks",
@@ -53,6 +56,7 @@
   },
   {
     "id": "nyc",
+    "paywallCountryId": "us",
     "name": "NYC",
     "flag": "🗽",
     "regionLabel": "Neighborhoods",
@@ -70,6 +74,7 @@
   },
   {
     "id": "telaviv",
+    "paywallCountryId": "il",
     "name": "Tel Aviv",
     "flag": "🏖️",
     "regionLabel": "Neighborhoods",
@@ -88,6 +93,7 @@
   },
   {
     "id": "no",
+    "paywallCountryId": "no",
     "name": "Norway",
     "flag": "🇳🇴",
     "regionLabel": "Counties & Territories",
@@ -105,6 +111,7 @@
   },
   {
     "id": "ca",
+    "paywallCountryId": "ca",
     "name": "Canada",
     "flag": "🇨🇦",
     "regionLabel": "Provinces & Territories",
@@ -122,6 +129,7 @@
   },
   {
     "id": "capitals",
+    "paywallCountryId": null,
     "name": "World Capitals",
     "flag": "🏛️",
     "regionLabel": "Capitals",
@@ -140,6 +148,7 @@
   },
   {
     "id": "jp",
+    "paywallCountryId": "jp",
     "name": "Japan",
     "flag": "🇯🇵",
     "regionLabel": "Prefectures",
@@ -157,6 +166,7 @@
   },
   {
     "id": "au",
+    "paywallCountryId": "au",
     "name": "Australia",
     "flag": "🇦🇺",
     "regionLabel": "States & Territories",
@@ -174,6 +184,7 @@
   },
   {
     "id": "ph",
+    "paywallCountryId": "ph",
     "name": "Philippines",
     "flag": "🇵🇭",
     "regionLabel": "Regions",
@@ -191,6 +202,7 @@
   },
   {
     "id": "br",
+    "paywallCountryId": "br",
     "name": "Brazil",
     "flag": "🇧🇷",
     "regionLabel": "States",
@@ -208,6 +220,7 @@
   },
   {
     "id": "fr",
+    "paywallCountryId": "fr",
     "name": "France",
     "flag": "🇫🇷",
     "regionLabel": "Regions",
@@ -222,6 +235,7 @@
   },
   {
     "id": "de",
+    "paywallCountryId": "de",
     "name": "Germany",
     "flag": "🇩🇪",
     "regionLabel": "States",
@@ -236,6 +250,7 @@
   },
   {
     "id": "it",
+    "paywallCountryId": "it",
     "name": "Italy",
     "flag": "🇮🇹",
     "regionLabel": "Regions",
@@ -250,6 +265,7 @@
   },
   {
     "id": "es",
+    "paywallCountryId": "es",
     "name": "Spain",
     "flag": "🇪🇸",
     "regionLabel": "Communities",
@@ -264,6 +280,7 @@
   },
   {
     "id": "mx",
+    "paywallCountryId": "mx",
     "name": "Mexico",
     "flag": "🇲🇽",
     "regionLabel": "States",
@@ -278,6 +295,7 @@
   },
   {
     "id": "gb",
+    "paywallCountryId": "gb",
     "name": "United Kingdom",
     "flag": "🇬🇧",
     "regionLabel": "Countries",
@@ -292,6 +310,7 @@
   },
   {
     "id": "in",
+    "paywallCountryId": "in",
     "name": "India",
     "flag": "🇮🇳",
     "regionLabel": "States & UTs",
@@ -306,6 +325,7 @@
   },
   {
     "id": "nz",
+    "paywallCountryId": "nz",
     "name": "New Zealand",
     "flag": "🇳🇿",
     "regionLabel": "Regions",
@@ -320,6 +340,7 @@
   },
   {
     "id": "ar",
+    "paywallCountryId": "ar",
     "name": "Argentina",
     "flag": "🇦🇷",
     "regionLabel": "Provinces",
@@ -334,6 +355,7 @@
   },
   {
     "id": "gr",
+    "paywallCountryId": "gr",
     "name": "Greece",
     "flag": "🇬🇷",
     "regionLabel": "Regions",

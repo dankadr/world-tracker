@@ -147,12 +147,14 @@ def entitlement_payload(plan, selected_countries, plan_expires_at=None, now=None
 
 # Canonical tracker -> country mapping. A city/region tracker inside one
 # country shares that country's slot: marking NYC neighborhoods or US
-# national parks is marking in the US, not a separate "country", and a
-# future city tracker (e.g. Paris -> fr) must be added here before it
-# launches or it will consume its own slot (fail-closed, never exempt by
-# accident). Only genuinely cross-country collections are exempt: gating
-# them would charge a whole country slot for e.g. UNESCO sites worldwide.
-TRACKER_COUNTRY_MAP = {"nyc": "us", "usparks": "us"}
+# national parks is marking in the US, and Tel Aviv neighborhoods are
+# marking in Israel, not separate "countries". Every registry tracker
+# declares paywallCountryId in src/config/countries.json; backend and
+# frontend parity tests fail if a future city tracker (e.g. Paris -> fr)
+# is added without classifying it here and in the client mirror. Only
+# genuinely cross-country collections are exempt: gating them would
+# charge a whole country slot for e.g. UNESCO sites worldwide.
+TRACKER_COUNTRY_MAP = {"nyc": "us", "usparks": "us", "telaviv": "il"}
 EXEMPT_TRACKER_IDS = {"capitals", "unesco", "peaks"}
 
 

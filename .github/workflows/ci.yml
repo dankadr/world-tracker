@@ -31,6 +31,24 @@ jobs:
   backend:
     name: Backend Tests
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: paywall_test
+          POSTGRES_PASSWORD: paywall_test
+          POSTGRES_DB: paywall_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U paywall_test -d paywall_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Throwaway CI-only database so the two-session paywall race
+      # regression runs instead of being skipped.
+      PAYWALL_TEST_DATABASE_URL: postgresql+asyncpg://paywall_test:paywall_test@localhost:5432/paywall_test
     steps:
       - uses: actions/checkout@v7
 
