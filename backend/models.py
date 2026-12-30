@@ -41,6 +41,9 @@ class User(Base):
     plan = Column(String(20), nullable=False, server_default="free", default="free")
     free_countries = Column(JSONB, nullable=False, server_default="[]", default=list)
     plan_expires_at = Column(DateTime(timezone=True), nullable=True)
+    # Set once by grandfather backfill (#316); plan=free + this set =
+    # frozen selection (no spare slots, gate must not auto-select).
+    grandfathered_at = Column(DateTime(timezone=True), nullable=True)
 
     visited_regions = relationship("VisitedRegions", back_populates="user", cascade="all, delete-orphan")
     visited_world = relationship("VisitedWorld", back_populates="user", cascade="all, delete-orphan", uselist=False)

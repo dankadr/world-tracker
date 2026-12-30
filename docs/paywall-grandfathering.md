@@ -15,7 +15,7 @@ the gate.
 - `backend/grandfather.py`: pure dry-run report + backfill planning
   for two policies.
 - `backend/scripts/grandfather_existing_users.py`: dry-run by default;
-  `--apply` additionally requires `GRANDFATHER_APPLY_CONFIRMED=yes`.
+  `--policy` and timezone-aware `--cutoff` are always required. Dry run prints a plan digest; `--apply` requires `--expected-digest` and `GRANDFATHER_APPLY_CONFIRMED=<digest>`, locks rows FOR UPDATE, recomputes and aborts on mismatch. `grandfathered_at` marker makes reruns idempotent; frozen = free+marker, fixed selection even if <5, apply blocked until gate frozen integration confirmed (`GRANDFATHER_FROZEN_GATE_READY=yes`). Decrypted marks validated canonical/fail-closed, aggregate report only.
 
 ## Policies (Dan decides)
 
