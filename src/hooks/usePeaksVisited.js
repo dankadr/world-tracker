@@ -30,9 +30,11 @@ function saveLocal(set, userId) {
 // Pending per-account mutations: id -> { on, version }. Persisted so a
 // debounced change that has not reached the server yet (logout, page
 // close, failed PATCH) is reconciled on the next login GET instead of
-// being overwritten by a stale remote set. An entry is cleared only
-// when a PATCH carrying that exact version succeeds, or when a GET shows
-// the remote set already satisfies it.
+// being overwritten by a stale remote set. An entry is cleared ONLY
+// when a PATCH carrying that exact version succeeds — never because a
+// GET snapshot appears to satisfy it: an older contradictory PATCH may
+// still be in flight and commit after that GET, so clearing on GET
+// satisfaction can irreversibly lose the newer intent (PR #312).
 function pendingKey(userId) {
   return storagePrefix(userId) + 'visited-' + TRACKER_ID + '-pending';
 }
@@ -212,6 +214,11 @@ function scheduleSave(_set, userId, token) {
       store.writesInFlight.set(key, (store.writesInFlight.get(key) || 0) + 1);
       try {
         for (const [id, entry] of batch) {
+          // Re-read at execution time: a queued entry superseded by a
+          // newer toggle (or already cleared by its own PATCH) must
+          // not be sent; the newer intent has its own scheduled batch.
+          const current = loadPending(userId).get(id);
+          if (!current || current.version !== entry.version || current.on !== entry.on) continue;
           const ok = await patchVisitedRemote(id, entry.on, pendingSave.token);
           if (ok) {
             const carried = new Map([[id, entry]]);
@@ -277,19 +284,16 @@ function startSync(userId, token) {
         if (entry.on) merged.add(id); else merged.delete(id);
       }
     }
-    // Satisfaction is judged against the effective server state
-    // (snapshot + post-watermark acknowledgements), not the raw
-    // snapshot: a pending removal is not done just because a stale
-    // snapshot lacks an id an acknowledged PATCH has since added.
-    const effectiveRemote = new Set(merged);
-    const satisfied = new Map();
-    let hasUnsatisfiedPending = false;
+    // Never clear a receipt from GET satisfaction: the snapshot may
+    // predate a contradictory older PATCH still in flight (add held,
+    // newer remove pending, re-login GET still empty). Clearing the
+    // remove there loses it when the add commits. Receipts clear only
+    // on their own PATCH success; idempotent re-PATCH of an already
+    // satisfied intent is harmless.
     for (const [id, entry] of pending) {
-      if (effectiveRemote.has(id) === entry.on) satisfied.set(id, entry);
-      else hasUnsatisfiedPending = true;
       if (entry.on) merged.add(id); else merged.delete(id);
     }
-    if (satisfied.size > 0) clearPendingCarried(userId, satisfied);
+    const hasUnsatisfiedPending = pending.size > 0;
 
     // Always persist the owner's reconciled set, even if they logged
     // out during the fetch: the migration/mutations belong to them.
@@ -301,8 +305,8 @@ function startSync(userId, token) {
     if (store.identity === userId && store.sessionGeneration === sync.sessionGeneration) {
       setVisited(merged);
     }
-    // Only unsatisfied pending mutations need PATCHes; acknowledged
-    // intent is already on the server.
+    // Any retained receipt gets its (idempotent) PATCH scheduled;
+    // acknowledged intent with no receipt needs nothing.
     if (hasUnsatisfiedPending) {
       scheduleSave(merged, userId, sync.token);
     }
@@ -399,27 +403,9 @@ function togglePeakShared(peakId) {
   emitVisitedChange();
 }
 
-// Flush pending intents on page close as per-ID PATCHes. If a batch is
-// already in flight, do not race it; receipts reconcile on next login.
-if (typeof window !== 'undefined' && !window.__peaksFlushRegistered) {
-  window.__peaksFlushRegistered = true;
-  window.addEventListener('beforeunload', () => {
-    for (const [key, pending] of store.pendingSaves) {
-      clearTimeout(pending.timer);
-      if (!store.writesInFlight.get(key)) {
-        for (const [id, entry] of loadPending(pending.userId)) {
-          fetch(`/api/visited/${TRACKER_ID}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${pending.token}` },
-            body: JSON.stringify({ region: id, action: entry.on ? 'add' : 'remove' }),
-            keepalive: true,
-          });
-        }
-      }
-      store.pendingSaves.delete(key);
-    }
-  });
-}
+// No beforeunload flush: dispatching parallel per-ID PATCHes on page
+// close races the backend's non-atomic read-modify-write. Durable
+// pending receipts reconcile on the next login instead.
 
 export default function usePeaksVisited() {
   const { token, isLoggedIn, user } = useAuth();

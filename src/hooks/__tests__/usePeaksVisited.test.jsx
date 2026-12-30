@@ -433,4 +433,83 @@ describe('usePeaksVisited shared store', () => {
     expect([...result.current.visitedPeaks].sort()).toEqual(['everest', 'k2']);
   });
 
+  it('re-login GET never clears a remove receipt while older add PATCH is in flight', async () => {
+    vi.useFakeTimers();
+    let server = [];
+    let resolveAdd;
+    global.fetch = vi.fn((url, options = {}) => {
+      if ((options.method || 'GET') === 'GET') {
+        return Promise.resolve({ ok: true, json: async () => ({ regions: [...server] }) });
+      }
+      const body = JSON.parse(options.body);
+      if (body.action === 'add') {
+        // Held in flight; commits only when resolved below.
+        return new Promise((resolve) => {
+          resolveAdd = () => {
+            if (!server.includes(body.region)) server.push(body.region);
+            resolve({ ok: true, json: async () => ({}) });
+          };
+        });
+      }
+      server = server.filter((id) => id !== body.region);
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+    const fetchMock = global.fetch;
+    authState = asUser(1);
+    const { result, rerender } = renderHook(() => usePeaksVisited());
+    await act(async () => {}); // login GET []
+    act(() => result.current.togglePeak('everest'));
+    await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+    expect(patchBodies(fetchMock)).toEqual([['everest', 'add']]); // in flight
+    act(() => result.current.togglePeak('everest')); // newer remove intent
+    expect(pendingIds(1)).toEqual(['everest']);
+    authState = guest;
+    rerender();
+    authState = asUser(1);
+    rerender(); // re-login GET still [] (add not committed)
+    await act(async () => {});
+    // GET must not clear the remove receipt.
+    expect(pendingIds(1)).toEqual(['everest']);
+    await act(async () => { resolveAdd(); }); // old add commits
+    expect(server).toEqual(['everest']);
+    expect(pendingIds(1)).toEqual(['everest']); // remove receipt survives
+    await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+    expect(patchBodies(fetchMock)).toEqual([['everest', 'add'], ['everest', 'remove']]);
+    expect(server).toEqual([]);
+    expect(pendingIds(1)).toEqual([]);
+    expect(putCount(fetchMock)).toBe(0);
+  });
+
+  it('queued batch skips an entry superseded before execution', async () => {
+    vi.useFakeTimers();
+    let resolveFirst;
+    let first = true;
+    global.fetch = vi.fn((url, options = {}) => {
+      if ((options.method || 'GET') === 'GET') {
+        return Promise.resolve({ ok: true, json: async () => ({ regions: [] }) });
+      }
+      if (first) {
+        first = false;
+        return new Promise((resolve) => {
+          resolveFirst = () => resolve({ ok: true, json: async () => ({}) });
+        });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+    const fetchMock = global.fetch;
+    authState = asUser(1);
+    const { result } = renderHook(() => usePeaksVisited());
+    await act(async () => {});
+    act(() => result.current.togglePeak('everest'));
+    await act(async () => { await vi.advanceTimersByTimeAsync(800); }); // add held
+    act(() => result.current.togglePeak('k2'));
+    await act(async () => { await vi.advanceTimersByTimeAsync(800); }); // batch queued
+    act(() => result.current.togglePeak('k2')); // supersede with remove
+    await act(async () => { resolveFirst(); }); // queued [k2 add] must skip
+    expect(patchBodies(fetchMock)).toEqual([['everest', 'add']]);
+    await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+    expect(patchBodies(fetchMock)).toEqual([['everest', 'add'], ['k2', 'remove']]);
+    expect(pendingIds(1)).toEqual([]);
+  });
+
 });
