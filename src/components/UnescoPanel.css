@@ -372,8 +372,12 @@
     border-radius: 16px 16px 0 0;
     top: auto;
     bottom: 0;
-    max-height: 88vh;
-    height: 88vh;
+    max-height: 88dvh;
+    height: 88dvh;
+    /* Above the mobile bottom sheet (2000) and floating Ko-fi button
+       (2100): this panel is a modal opened from that sheet, so the
+       sheet must not paint over its list. Toasts/modals stay above. */
+    z-index: 2200;
     animation: slideUp 0.25s ease-out;
   }
 
