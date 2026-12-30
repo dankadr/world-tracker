@@ -1,0 +1,212 @@
+{
+  "geos": "3.13.1",
+  "transform": "axis order change (2D) + JGD2011 to WGS 84 (1) + Popular Visualisation Pseudo-Mercator",
+  "accuracyMeters": 1,
+  "original": {
+    "41": {
+      "parts": 296,
+      "positions": 54259,
+      "holes": 49
+    },
+    "42": {
+      "parts": 9193,
+      "positions": 991539,
+      "holes": 0
+    }
+  },
+  "sourceHolesProjectedM2": 0.00008499534873400915,
+  "originalCoverage": false,
+  "review": {
+    "41": {
+      "prior": {
+        "parts": 1,
+        "positions": 136,
+        "holes": 0
+      },
+      "osm": {
+        "parts": 12,
+        "positions": 20539,
+        "holes": 0
+      },
+      "mlit": {
+        "parts": 296,
+        "positions": 54259,
+        "holes": 49
+      },
+      "footprintDiffPct": 10.4969,
+      "largestGainProbe": [
+        130.396086,
+        33.412319
+      ],
+      "largestLossProbe": [
+        130.004526,
+        33.018223
+      ],
+      "previousOtherIdProbe": [
+        129.779799,
+        33.314057
+      ],
+      "previousOtherIdPct": 0.4891
+    },
+    "42": {
+      "prior": {
+        "parts": 12,
+        "positions": 734,
+        "holes": 0
+      },
+      "osm": {
+        "parts": 77,
+        "positions": 258565,
+        "holes": 0
+      },
+      "mlit": {
+        "parts": 9193,
+        "positions": 991539,
+        "holes": 0
+      },
+      "footprintDiffPct": 16.7014,
+      "largestGainProbe": [
+        130.003962,
+        33.018525
+      ],
+      "largestLossProbe": [
+        129.784966,
+        33.320081
+      ],
+      "previousOtherIdProbe": [
+        130.003962,
+        33.018525
+      ],
+      "previousOtherIdPct": 2.18178
+    }
+  },
+  "views": {
+    "bay": {
+      "samples": 166494,
+      "firstPilot": [
+        2.9726,
+        41.2186,
+        134.5292
+      ],
+      "osm": [
+        0.0946,
+        6.4358,
+        65.1095
+      ],
+      "full": [
+        0,
+        0,
+        0.0005
+      ],
+      "lean": [
+        0.0119,
+        0.0634,
+        1.0466
+      ]
+    },
+    "islands": {
+      "samples": 58751,
+      "firstPilot": [
+        19.1947,
+        79.6383,
+        157.6366
+      ],
+      "osm": [
+        5.9371,
+        35.2305,
+        84.0455
+      ],
+      "full": [
+        0.0001,
+        0.0002,
+        0.0002
+      ],
+      "lean": [
+        0.0082,
+        0.0504,
+        0.3283
+      ]
+    },
+    "border": {
+      "samples": 2375,
+      "firstPilot": [
+        14.78,
+        66.2203,
+        78.4009
+      ],
+      "osm": [
+        0.0874,
+        1.6555,
+        8.5406
+      ],
+      "full": [
+        0.0001,
+        0.0002,
+        0.0002
+      ],
+      "lean": [
+        0.0002,
+        0.0441,
+        0.1406
+      ]
+    },
+    "port": {
+      "samples": 741,
+      "firstPilot": [
+        104.1114,
+        302.7757,
+        326.3263
+      ],
+      "osm": [
+        0.2712,
+        18.1983,
+        27.4624
+      ],
+      "full": [
+        0.0003,
+        0.0007,
+        0.0008
+      ],
+      "lean": [
+        0.0003,
+        0.0259,
+        0.0963
+      ]
+    }
+  },
+  "tiles": 254,
+  "seams": 428,
+  "otherProductionIDs": {
+    "41": [
+      {
+        "productionId": "40",
+        "productionName": "Fukuoka",
+        "shareOfNewPct": 3.3159691,
+        "probeLonLat": [
+          130.340724,
+          33.438633
+        ]
+      },
+      {
+        "productionId": "42",
+        "productionName": "Nagasaki",
+        "shareOfNewPct": 0.5250544,
+        "probeLonLat": [
+          129.778834,
+          33.311772
+        ]
+      }
+    ],
+    "42": [
+      {
+        "productionId": "41",
+        "productionName": "Saga",
+        "shareOfNewPct": 2.0190655,
+        "probeLonLat": [
+          129.999937,
+          33.020737
+        ]
+      }
+    ]
+  }
+}

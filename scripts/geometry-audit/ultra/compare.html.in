@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Tracker · נגסאקי מקרוב</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f3;color:#162f35;font:16px/1.45 Arial,sans-serif}
+main{max-width:880px;margin:clamp(8px,4vw,44px) auto;padding:0 16px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ccdad9;font-size:13px;padding-bottom:12px;color:#356060}
+header strong{letter-spacing:2px}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.1;margin:24px 0 8px;letter-spacing:-.8px}
+p{margin:0 0 12px}
+nav{display:flex;gap:5px;margin:18px 0 12px;flex-wrap:wrap}
+button{font:inherit;font-size:15px;cursor:pointer;background:#e1eae5;color:#264849;border:0;border-radius:7px;padding:9px 14px}
+button[aria-pressed=true]{background:#075f5d;color:white}
+#compare{position:relative;aspect-ratio:524/332;overflow:hidden;border-radius:14px;background:#ddd;--cut:45%;direction:ltr;isolation:isolate}
+img{width:100%;height:100%;position:absolute;inset:0;display:block}
+#first{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#bar{position:absolute;top:0;bottom:0;left:var(--cut);width:3px;background:#fff;filter:drop-shadow(0 1px 3px #142a3b77)}
+#bar::after{content:'↔';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;color:#16393a;border-radius:50%;width:40px;text-align:center;line-height:40px;font-size:24px}
+input{position:absolute;inset:0;margin:0;width:100%;height:100%;cursor:ew-resize;opacity:0;touch-action:pan-y}
+#compare:focus-within{outline:3px solid #ba6011;outline-offset:2px}
+.labels{display:flex;justify-content:space-between;margin:0 0 8px;color:#075f5d;font-size:14px;font-weight:bold}
+.labels span:last-child{color:#425668}
+#caption{margin:12px 0;color:#334e52}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #cbd9d6;padding:14px 0;gap:6px;font-size:14px}
+#stats b{display:block;font-size:clamp(18px,4vw,25px);font-variant-numeric:tabular-nums}
+#note{margin-top:12px;font-size:14px;color:#385556}
+footer{font-size:11px;line-height:1.5;color:#5e7273;margin:18px 0}
+a{color:inherit}
+@media(max-width:560px){button{font-size:14px;padding:8px}main{padding:0 10px}#stats{font-size:12px}}
+</style>
+<main>
+<header><strong dir="ltr">WORLD TRACKER</strong><span>יפן · ניסוי מפות 02</span></header>
+<h1>נגסאקי מקרוב</h1>
+<p>גררו את הקו כדי להשוות בין שתי גרסאות הסימון על אותה מפה.</p>
+<nav aria-label="בחירת אזור"></nav>
+<div class="labels"><span>Ultra · נתוני יפן 2026</span><span>הפיילוט הראשון</span></div>
+<div id="compare"><img id="second" alt="שכבה מפורטת"><img id="first" alt="שכבת הפיילוט הראשון"><div id="bar"></div><input aria-label="מיקום קו ההשוואה" type="range" min="0" max="100" value="45"></div>
+<p id="caption" aria-live="polite"></p>
+<div id="stats"></div>
+<p id="note">המספרים מתייחסים לטעינה הראשונה של שכבת Ultra בהדמיית מובייל. זמני הטעינה אינם כוללים את מפת הרקע. הצילומים נועדו להשוואה בלבד. הבדלי שיוך בין מחוזות עדיין בבדיקה.</p>
+<footer dir="ltr">Modified boundary data · <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html">MLIT Japan, National Land Numerical Information, Administrative Areas 2026</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Natural Earth.<br>
+Streets · Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, © OpenStreetMap contributors, GIS User Community.</footer>
+</main>
+<script>
+const data=/*EVIDENCE*/[];
+const labels={
+  islands:['האיים','בפיילוט הראשון קו החוף חוצה את היבשה. בגרסת Ultra הסימון מקיף גם איים קטנים ומשאיר את המים ביניהם גלויים.'],
+  port:['הנמל','שימו לב לרציפים. בפיילוט הראשון הסימון מכסה את מי הנמל כמעט לגמרי.'],
+  bay:['המפרץ','אפשר לראות את השינוי לאורך המפרצונים ובאיים שממערב לחצי האי. התצוגה הרחבה דורשת יותר נתונים.'],
+  border:['גבול המחוזות','כאן עובר הגבול עם סאגה. ההבדל בין הקווים משפיע על שיוך של שטח למחוז ולכן מחייב בדיקה.']
+};
+const q=selector=>document.querySelector(selector);
+function show(id){
+  const view=data.find(x=>x.id===id);
+  for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b.id===id);
+  q('#first').src=view.a;q('#second').src=view.b;
+  q('#caption').textContent=labels[id][1];
+  q('#stats').innerHTML='<div>רמת זום<b>'+view.z+'</b></div><div>נפח הורדה<b dir="ltr" style="text-align:right">'+view.kb+' KB</b></div><div>זמן טעינה<b dir="ltr" style="text-align:right">'+view.ms+' ms</b></div>';
+}
+for(const [id,[label]] of Object.entries(labels)){
+  const b=document.createElement('button');b.id=id;b.textContent=label;b.onclick=()=>show(id);q('nav').append(b);
+}
+q('input').oninput=e=>q('#compare').style.setProperty('--cut',e.target.value+'%');
+show('islands');
+</script></html>

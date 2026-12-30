@@ -1,0 +1,6 @@
+[
+  {"id":"bay","title":"Ōmura Bay","lat":32.89,"lng":129.8,"z":10},
+  {"id":"islands","title":"Kujūkushima Islands","lat":33.17,"lng":129.665,"z":12},
+  {"id":"port","title":"Nagasaki Harbor","lat":32.735,"lng":129.866,"z":14},
+  {"id":"border","title":"Nagasaki and Saga","lat":33.09,"lng":129.924,"z":12}
+]
