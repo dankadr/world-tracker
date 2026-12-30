@@ -50,3 +50,35 @@ that country into the selection. A 6th country returns
 - Can a free user swap a chosen country, and how often?
 - Price, and one-time unlock vs subscription?
 - Grandfather policy: unlimited forever vs frozen at current countries?
+
+## Gate enforcement (#309)
+
+Server enforcement lives in `backend/main.py` (`_enforce_paywall_gate`)
+on top of `evaluate_country_additions` in `backend/entitlement.py`, and
+only runs when `PAYWALL_ENABLED` is on — flag off is byte-for-byte the
+old behaviour (no extra DB query).
+
+- Adding a genuinely new mark outside a free user's 5 chosen countries
+  returns HTTP 402 with detail
+  `{code: "paywall_country_limit", blocked_country_id,
+  selected_countries, free_country_limit, remaining_slots}`.
+- Gated paths: `PUT/PATCH /api/visited/{country_id}`,
+  `PUT/PATCH /api/visited-world`, `POST /api/batch`
+  (`region_toggle` / `world_toggle` adds). Removing marks, re-adding an
+  existing mark, reading, and wishlist changes are never gated.
+- Bulk `PUT` (guest-login sync / import) is all-or-nothing: any blocked
+  new country rejects the write and existing data is untouched.
+  Re-PUTting an over-limit imported set unchanged is allowed — that
+  data stays visible/read-only, never deleted.
+- Batch is per-action: a blocked action returns
+  `{ok: false, status: 402, error: {...}}` and the other actions apply.
+  Gate state evolves within the batch, so it cannot smuggle a 6th
+  country; auto-selected countries persist to `users.free_countries`.
+- Cross-country trackers (`unesco`, `peaks`, `capitals`, `usparks`,
+  `nyc`) are exempt — they are not a country. Assumption flagged for
+  Dan/Sulley review before the flag ever turns on.
+- Client mirror: `evaluateCountryAdditions` / `isPaywallLimitError` in
+  `src/utils/entitlement.js` for pre-checks and optimistic-toggle
+  rollback on 402; the upgrade prompt itself is #311 and hook wiring
+  follows the selection UX (#302), since entitlement state is not yet
+  loaded client-side.

@@ -113,3 +113,69 @@ export function canMarkInCountry({
   }
   return { ...base, reason: 'country_limit_reached' };
 }
+
+// Cross-country collections are not "a country" (mirror of backend).
+export const EXEMPT_TRACKER_IDS = new Set(['usparks', 'nyc', 'capitals', 'unesco', 'peaks']);
+
+export function isGatedCountryId(value) {
+  const normalized = normalizeCountryId(value);
+  return normalized !== null && !EXEMPT_TRACKER_IDS.has(normalized);
+}
+
+/**
+ * Client pre-check mirror of evaluate_country_additions: evaluate adding
+ * marks in `targetCountryIds` in order. When `allowed` is false the caller
+ * should not apply the optimistic toggle (or roll it back) and show the
+ * upgrade prompt (#311). Server remains the source of truth (HTTP 402).
+ */
+export function evaluateCountryAdditions({
+  plan,
+  selectedCountries = [],
+  targetCountryIds = [],
+  planExpiresAt = null,
+  now = new Date(),
+  paywallEnabled = true,
+  limit = FREE_COUNTRY_LIMIT,
+} = {}) {
+  let selected = normalizeSelection(selectedCountries);
+  const autoSelected = [];
+  for (const target of targetCountryIds) {
+    if (!isGatedCountryId(target)) continue;
+    const decision = canMarkInCountry({
+      plan, selectedCountries: selected, countryId: target,
+      planExpiresAt, now, paywallEnabled, limit,
+    });
+    if (!decision.allowed) {
+      return {
+        allowed: false,
+        reason: decision.reason,
+        blockedCountryId: decision.countryId,
+        selectedCountries: selected,
+        autoSelected,
+        freeCountryLimit: limit,
+        remainingSlots: remainingSlots(plan, selected, planExpiresAt, now, limit),
+      };
+    }
+    if (decision.autoSelect) {
+      selected = [...selected, decision.countryId];
+      autoSelected.push(decision.countryId);
+    }
+  }
+  return {
+    allowed: true,
+    reason: 'allowed',
+    blockedCountryId: null,
+    selectedCountries: selected,
+    autoSelected,
+    freeCountryLimit: limit,
+    remainingSlots: remainingSlots(plan, selected, planExpiresAt, now, limit),
+  };
+}
+
+/** True for a server 402 paywall response: roll back the optimistic toggle. */
+export function isPaywallLimitError(status, body) {
+  if (status !== 402) return false;
+  const detail = body && typeof body === 'object' ? body.detail : null;
+  return Boolean(detail && typeof detail === 'object'
+    && detail.code === 'paywall_country_limit');
+}

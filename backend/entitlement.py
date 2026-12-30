@@ -139,3 +139,80 @@ def entitlement_payload(plan, selected_countries, plan_expires_at=None, now=None
         "remaining_slots": remaining_slots(plan, selected, plan_expires_at, now, limit),
         "plan_expires_at": plan_expires_at.isoformat() if isinstance(plan_expires_at, datetime) else None,
     }
+
+
+# Cross-country collections are not "a country": gating them would charge a
+# free user a whole country slot for e.g. UNESCO sites or peaks worldwide.
+# Assumption for #309, flagged for Dan/Sulley review; flag stays off.
+EXEMPT_TRACKER_IDS = {"usparks", "nyc", "capitals", "unesco", "peaks"}
+
+
+def is_gated_country_id(value):
+    """True when marking under this tracker/country id counts vs the limit."""
+    normalized = normalize_country_id(value)
+    return normalized is not None and normalized not in EXEMPT_TRACKER_IDS
+
+
+def evaluate_country_additions(plan, selected_countries, target_country_ids,
+                               plan_expires_at=None, now=None,
+                               paywall_enabled=True,
+                               limit=FREE_COUNTRY_LIMIT):
+    """Evaluate adding marks in one or more countries, in order.
+
+    Used all-or-nothing by bulk PUT/sync paths (any blocked target rejects
+    the whole write, existing data untouched) and one target at a time by
+    the batch endpoint (per-action result). Auto-selected countries are
+    folded into ``selected_countries`` so later targets in the same call
+    see the slots they consumed. Exempt trackers never consume a slot.
+    Removing marks / re-adding an existing mark is the caller's concern:
+    only pass targets that are genuinely new marks.
+    """
+    selected = normalize_selection(selected_countries)
+    auto_selected = []
+    for target in target_country_ids or []:
+        if not is_gated_country_id(target):
+            continue
+        decision = can_mark_in_country(
+            plan, selected, target, plan_expires_at=plan_expires_at, now=now,
+            paywall_enabled=paywall_enabled, limit=limit,
+        )
+        if not decision["allowed"]:
+            return {
+                "allowed": False,
+                "reason": decision["reason"],
+                "blocked_country_id": decision["country_id"],
+                "selected_countries": selected,
+                "auto_selected": auto_selected,
+                "free_country_limit": limit,
+                "remaining_slots": remaining_slots(
+                    plan, selected, plan_expires_at, now, limit),
+            }
+        if decision["auto_select"]:
+            selected = selected + [decision["country_id"]]
+            auto_selected.append(decision["country_id"])
+    return {
+        "allowed": True,
+        "reason": "allowed",
+        "blocked_country_id": None,
+        "selected_countries": selected,
+        "auto_selected": auto_selected,
+        "free_country_limit": limit,
+        "remaining_slots": remaining_slots(
+            plan, selected, plan_expires_at, now, limit),
+    }
+
+
+def paywall_error_detail(evaluation):
+    """Machine-readable HTTP 402 detail for a blocked evaluation."""
+    return {
+        "code": "paywall_country_limit",
+        "message": (
+            "Free plan covers marking in "
+            f"{evaluation['free_country_limit']} chosen countries; "
+            "upgrade to mark in more."
+        ),
+        "blocked_country_id": evaluation.get("blocked_country_id"),
+        "selected_countries": evaluation.get("selected_countries", []),
+        "free_country_limit": evaluation["free_country_limit"],
+        "remaining_slots": evaluation.get("remaining_slots", 0),
+    }
