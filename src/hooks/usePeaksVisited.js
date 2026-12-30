@@ -168,6 +168,13 @@ const store = {
   // re-applies them instead of letting the stale snapshot erase them.
   ackSequence: 0,
   acknowledged: new Map(),
+  // identityKeys with an established server baseline for the current
+  // login session (a successful GET). A full-set PUT from an optimistic
+  // local view before that baseline exists can delete server records
+  // the client has never seen (empty cache, delayed/failed login GET),
+  // so writes are gated on this; pending receipts retain the intent
+  // until the GET lands and the merged set can be PUT safely.
+  baselineKnown: new Set(),
 };
 
 function identityKey(userId) {
@@ -223,6 +230,10 @@ function recordAcknowledged(userId, carried) {
 function scheduleSave(set, userId, token) {
   if (!token || !userId) return;
   const key = identityKey(userId);
+  // No server baseline yet this session: never send an incomplete
+  // full replacement. The pending receipts keep the intent; the login
+  // GET (or its retry) reconciles and schedules the merged set.
+  if (!store.baselineKnown.has(key)) return;
   const existing = store.pendingSaves.get(key);
   if (existing) clearTimeout(existing.timer);
   const pendingSave = { timer: null, set, token, userId, carried: snapshotCarried(set, userId) };
@@ -230,6 +241,10 @@ function scheduleSave(set, userId, token) {
     store.pendingSaves.delete(key);
     const chain = store.writeChains.get(key) || Promise.resolve();
     const next = chain.then(async () => {
+      // Baseline may have been invalidated (logout/login) while this
+      // PUT was debounced/queued; skip it and keep the receipts for
+      // the fresh GET reconciliation instead of writing blind.
+      if (!store.baselineKnown.has(key)) return;
       store.writesInFlight.set(key, (store.writesInFlight.get(key) || 0) + 1);
       try {
         const ok = await saveVisitedRemote(set, pendingSave.token);
@@ -275,11 +290,14 @@ function startSync(userId, token) {
   fetchVisitedRemote(token).then((remote) => {
     if (store.syncing.get(key) === sync) store.syncing.delete(key);
     if (!remote) {
-      // Keep the optimistic local set. Pending mutations stay recorded,
-      // so the next login/token-ready sync reconciles them; a toggle
-      // meanwhile PUTs the full local set as before.
+      // No baseline was established: keep the optimistic local set and
+      // the pending receipts, and keep full-set PUTs gated. A toggle
+      // retries the GET; the next successful sync reconciles and PUTs
+      // the merged set, so server records are never overwritten blind.
+      store.baselineKnown.delete(key);
       return;
     }
+    store.baselineKnown.add(key);
     store.syncedSession.set(key, sync.sessionGeneration);
 
     // Reconcile: remote set, then mutations acknowledged after this
@@ -360,6 +378,9 @@ function syncIdentity(userId, token, isLoggedIn) {
   const prevIdentity = store.identity;
   store.sessionGeneration += 1;
   if (!effectiveUserId) store.guestGeneration += 1;
+  // A new login session must re-establish its server baseline before
+  // any full-set PUT, even if a previous session synced successfully.
+  if (effectiveUserId) store.baselineKnown.delete(identityKey(effectiveUserId));
 
   // Claim guest summits synchronously for the first logging-in
   // identity, BEFORE switching keys and before any async GET. This
@@ -416,7 +437,16 @@ function togglePeakShared(peakId) {
   saveLocal(next, userId);
   if (userId) {
     recordPending(userId, id, next.has(id));
-    if (store.token) scheduleSave(next, userId, store.token);
+    if (store.token) {
+      if (store.baselineKnown.has(identityKey(userId))) {
+        scheduleSave(next, userId, store.token);
+      } else if (!store.syncing.has(identityKey(userId))) {
+        // Baseline GET failed earlier (or token arrived without one):
+        // retry the read instead of PUTting an incomplete full set.
+        // Its completion reconciles the receipts and schedules the PUT.
+        startSync(userId, store.token);
+      }
+    }
   }
   emitVisitedChange();
 }
@@ -430,7 +460,7 @@ if (typeof window !== 'undefined' && !window.__peaksFlushRegistered) {
   window.addEventListener('beforeunload', () => {
     for (const [key, pending] of store.pendingSaves) {
       clearTimeout(pending.timer);
-      if (!store.writesInFlight.get(key)) {
+      if (!store.writesInFlight.get(key) && store.baselineKnown.has(key)) {
         fetch(`/api/visited/${TRACKER_ID}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${pending.token}` },
@@ -478,4 +508,5 @@ export function __resetPeaksStoreForTests() {
   store.syncedSession.clear();
   store.ackSequence = 0;
   store.acknowledged.clear();
+  store.baselineKnown.clear();
 }

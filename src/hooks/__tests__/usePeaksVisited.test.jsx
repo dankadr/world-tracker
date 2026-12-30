@@ -30,10 +30,13 @@ function mockFetch(remoteRegions) {
   return global.fetch;
 }
 
-function putBodies(fetchMock) {
+function patchBodies(fetchMock) {
   return fetchMock.mock.calls
-    .filter(([, options]) => options?.method === 'PUT')
-    .map(([, options]) => JSON.parse(options.body).regions.sort());
+    .filter(([, options]) => options?.method === 'PATCH')
+    .map(([, options]) => { const b = JSON.parse(options.body); return [b.region, b.action]; });
+}
+function putCount(fetchMock) {
+  return fetchMock.mock.calls.filter(([, o]) => o?.method === 'PUT').length;
 }
 
 function pendingIds(userId) {
@@ -67,7 +70,7 @@ describe('usePeaksVisited shared store', () => {
       .toEqual(['everest', 'k2']);
   });
 
-  it('authenticated toggles from both surfaces persist in one final PUT set', async () => {
+  it('authenticated toggles from both surfaces persist as per-ID PATCHes', async () => {
     authState = asUser(1);
     const fetchMock = mockFetch([]);
     const map = renderHook(() => usePeaksVisited());
@@ -77,7 +80,7 @@ describe('usePeaksVisited shared store', () => {
     act(() => map.result.current.togglePeak('everest'));
     act(() => panel.result.current.togglePeak('k2'));
 
-    await waitFor(() => expect(putBodies(fetchMock)).toEqual([['everest', 'k2']]), {
+    await waitFor(() => expect(patchBodies(fetchMock)).toEqual([['everest', 'add'], ['k2', 'add']]), {
       timeout: 3000,
     });
   });
@@ -93,7 +96,7 @@ describe('usePeaksVisited shared store', () => {
     await waitFor(() =>
       expect([...result.current.visitedPeaks].sort()).toEqual(['everest', 'k2'])
     );
-    await waitFor(() => expect(putBodies(fetchMock)).toEqual([['everest', 'k2']]), {
+    await waitFor(() => expect(patchBodies(fetchMock)).toEqual([['everest', 'add']]), {
       timeout: 3000,
     });
     // Guest copy cleared so it cannot merge into another account later.
@@ -178,8 +181,8 @@ describe('usePeaksVisited shared store', () => {
       resolveGets[1]({ ok: true, json: async () => ({ regions: [] }) });
     });
 
-    // Everest goes to A only; B stays empty and sends no PUT with it.
-    await waitFor(() => expect(putBodies(fetchMock)).toEqual([['everest']]), {
+    // Everest goes to A only; B stays empty and sends no PATCH with it.
+    await waitFor(() => expect(patchBodies(fetchMock)).toEqual([['everest', 'add']]), {
       timeout: 3000,
     });
     expect(result.current.visitedPeaks.size).toBe(0);
@@ -210,7 +213,7 @@ describe('usePeaksVisited shared store', () => {
       resolveGet({ ok: true, json: async () => ({ regions: [] }) });
     });
 
-    await waitFor(() => expect(putBodies(fetchMock)).toEqual([['everest']]), {
+    await waitFor(() => expect(patchBodies(fetchMock)).toEqual([['everest', 'add']]), {
       timeout: 3000,
     });
     expect([...result.current.visitedPeaks]).toEqual(['k2']);
@@ -235,12 +238,12 @@ describe('usePeaksVisited shared store', () => {
     authState = asUser(1);
     const { result, rerender } = renderHook(() => usePeaksVisited());
     await waitFor(() => expect(getCount).toBe(1));
-    act(() => result.current.togglePeak('everest')); // debounced PUT pending
+    act(() => result.current.togglePeak('everest')); // debounced PATCH pending
 
     authState = guest;
     rerender();
     authState = asUser(1);
-    rerender(); // stale GET [] pending, PUT has not landed
+    rerender(); // stale GET [] pending, PATCH has not landed
     expect(getCount).toBe(2);
 
     await act(async () => {
@@ -248,7 +251,7 @@ describe('usePeaksVisited shared store', () => {
     });
 
     expect([...result.current.visitedPeaks]).toEqual(['everest']);
-    await waitFor(() => expect(putBodies(fetchMock)).toEqual([['everest']]), {
+    await waitFor(() => expect(patchBodies(fetchMock)).toEqual([['everest', 'add']]), {
       timeout: 3000,
     });
   });
@@ -266,7 +269,7 @@ describe('usePeaksVisited shared store', () => {
 
     authState = asUser(1);
     rerender();
-    await waitFor(() => expect(putBodies(fetchMock)).toEqual([['everest']]), {
+    await waitFor(() => expect(patchBodies(fetchMock)).toEqual([['everest', 'add']]), {
       timeout: 3000,
     });
     expect([...result.current.visitedPeaks]).toEqual(['everest']);
@@ -284,7 +287,7 @@ describe('usePeaksVisited shared store', () => {
     const fetchMock = mockFetch([]);
     const second = renderHook(() => usePeaksVisited());
     await waitFor(() => expect([...second.result.current.visitedPeaks]).toEqual(['everest']));
-    await waitFor(() => expect(putBodies(fetchMock)).toEqual([['everest']]), {
+    await waitFor(() => expect(patchBodies(fetchMock)).toEqual([['everest', 'add']]), {
       timeout: 3000,
     });
   });
@@ -304,14 +307,14 @@ describe('usePeaksVisited shared store', () => {
     const { result } = renderHook(() => usePeaksVisited());
     act(() => result.current.togglePeak('everest'));
 
-    // Debounced PUT lands and is acknowledged while the GET is pending;
+    // Debounced PATCH lands and is acknowledged while the GET is pending;
     // its pending receipt is cleared.
     await act(async () => { await vi.advanceTimersByTimeAsync(800); });
-    expect(putBodies(fetchMock)).toEqual([['everest']]);
+    expect(patchBodies(fetchMock)).toEqual([['everest', 'add']]);
     expect(pendingIds(1)).toEqual([]);
 
     // The older GET snapshot now resolves empty. It must not rewind
-    // visible or local state, and the next PUT must keep Everest.
+    // visible or local state, and the next PATCH must not remove Everest.
     await act(async () => {
       resolveGet({ ok: true, json: async () => ({ regions: [] }) });
     });
@@ -320,73 +323,80 @@ describe('usePeaksVisited shared store', () => {
 
     act(() => result.current.togglePeak('k2'));
     await act(async () => { await vi.advanceTimersByTimeAsync(800); });
-    expect(putBodies(fetchMock)).toEqual([['everest'], ['everest', 'k2']]);
+    expect(patchBodies(fetchMock)).toEqual([['everest', 'add'], ['k2', 'add']]);
   });
 
-  it('queued PUT does not acknowledge mutations absent from its body', async () => {
+  it('failed PATCH keeps its receipt and reload reconciles it', async () => {
     vi.useFakeTimers();
-    const resolvePuts = [];
     global.fetch = vi.fn((url, options = {}) => {
       if ((options.method || 'GET') === 'GET') {
-        return Promise.resolve({ ok: true, json: async () => ({ regions: [] }) });
+        return Promise.resolve({ ok: true, json: async () => ({ regions: ['k2'] }) });
       }
-      return new Promise((resolve) => { resolvePuts.push(resolve); });
+      return Promise.resolve({ ok: false, status: 500, json: async () => ({}) });
     });
-    const fetchMock = global.fetch;
-
     authState = asUser(1);
     const first = renderHook(() => usePeaksVisited());
     await act(async () => {});
-
     act(() => first.result.current.togglePeak('everest'));
     await act(async () => { await vi.advanceTimersByTimeAsync(800); });
-    expect(putBodies(fetchMock)).toEqual([['everest']]); // PUT1 in flight
-
-    act(() => first.result.current.togglePeak('k2'));
-    await act(async () => { await vi.advanceTimersByTimeAsync(800); });
-    act(() => first.result.current.togglePeak('annapurna'));
-    await act(async () => { await vi.advanceTimersByTimeAsync(800); });
-    // PUT2 [everest,k2] and PUT3 [everest,k2,annapurna] are queued
-    // behind PUT1; neither has executed yet.
-    expect(resolvePuts).toHaveLength(1);
-
-    await act(async () => {
-      resolvePuts[0]({ ok: true, json: async () => ({}) });
-    });
-    expect(putBodies(fetchMock)).toEqual([['everest'], ['everest', 'k2']]);
-
-    // PUT2 succeeds. Its body omits Annapurna, so Annapurna's receipt
-    // must survive even though it was recorded before PUT2 executed.
-    await act(async () => {
-      resolvePuts[1]({ ok: true, json: async () => ({}) });
-    });
-    expect(putBodies(fetchMock)).toEqual([
-      ['everest'],
-      ['everest', 'k2'],
-      ['annapurna', 'everest', 'k2'],
-    ]);
-    expect(pendingIds(1)).toEqual(['annapurna']);
-
-    // PUT3 fails; reload against server [everest,k2] must restore
-    // Annapurna from its surviving receipt, not lose it.
-    await act(async () => {
-      resolvePuts[2]({ ok: false, status: 500, json: async () => ({}) });
-    });
-    expect(pendingIds(1)).toEqual(['annapurna']);
+    expect(patchBodies(global.fetch)).toEqual([['everest', 'add']]);
+    expect(pendingIds(1)).toEqual(['everest']);
     first.unmount();
     __resetPeaksStoreForTests();
     vi.useRealTimers();
-
-    const reloadFetch = mockFetch(['everest', 'k2']);
+    const reloadFetch = mockFetch(['k2']);
     const second = renderHook(() => usePeaksVisited());
     await waitFor(() =>
-      expect([...second.result.current.visitedPeaks].sort())
-        .toEqual(['annapurna', 'everest', 'k2'])
+      expect([...second.result.current.visitedPeaks].sort()).toEqual(['everest', 'k2'])
     );
     await waitFor(
-      () => expect(putBodies(reloadFetch)).toEqual([['annapurna', 'everest', 'k2']]),
+      () => expect(patchBodies(reloadFetch)).toEqual([['everest', 'add']]),
       { timeout: 3000 }
     );
+    expect(putCount(reloadFetch)).toBe(0);
+  });
+
+  it('toggle before delayed login GET PATCHes only its ID, remote-only record survives', async () => {
+    vi.useFakeTimers();
+    let resolveGet;
+    global.fetch = vi.fn((url, options = {}) => {
+      if ((options.method || 'GET') === 'GET') {
+        return new Promise((resolve) => { resolveGet = resolve; });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+    const fetchMock = global.fetch;
+    authState = asUser(1);
+    const { result } = renderHook(() => usePeaksVisited());
+    act(() => result.current.togglePeak('everest')); // baseline unknown, server has k2
+    await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+    expect(patchBodies(fetchMock)).toEqual([['everest', 'add']]);
+    expect(putCount(fetchMock)).toBe(0);
+    await act(async () => {
+      resolveGet({ ok: true, json: async () => ({ regions: ['k2'] }) });
+    });
+    expect([...result.current.visitedPeaks].sort()).toEqual(['everest', 'k2']);
+    expect(JSON.parse(storage.get('swiss-tracker-u1-visited-peaks')).sort())
+      .toEqual(['everest', 'k2']);
+  });
+
+  it('toggle after failed login GET PATCHes only its ID', async () => {
+    vi.useFakeTimers();
+    global.fetch = vi.fn((url, options = {}) => {
+      if ((options.method || 'GET') === 'GET') {
+        return Promise.resolve({ ok: false, status: 503, json: async () => ({}) });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+    const fetchMock = global.fetch;
+    authState = asUser(1);
+    const { result } = renderHook(() => usePeaksVisited());
+    await act(async () => {});
+    act(() => result.current.togglePeak('everest'));
+    await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+    expect(patchBodies(fetchMock)).toEqual([['everest', 'add']]);
+    expect(putCount(fetchMock)).toBe(0);
+    expect(pendingIds(1)).toEqual([]);
   });
 
 });
