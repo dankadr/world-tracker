@@ -282,6 +282,80 @@
     "range": "Himalayas"
   },
   {
+    "country": "Pakistan",
+    "countryCode": "pk",
+    "elevationM": 8080,
+    "id": "gasherbrum-i",
+    "lat": 35.7244,
+    "lng": 76.6964,
+    "name": "Gasherbrum I",
+    "range": "Himalayas",
+    "subrange": "Karakoram"
+  },
+  {
+    "country": "Pakistan",
+    "countryCode": "pk",
+    "elevationM": 8051,
+    "id": "broad-peak",
+    "lat": 35.8106,
+    "lng": 76.5683,
+    "name": "Broad Peak",
+    "range": "Himalayas",
+    "subrange": "Karakoram"
+  },
+  {
+    "country": "Pakistan",
+    "countryCode": "pk",
+    "elevationM": 8035,
+    "id": "gasherbrum-ii",
+    "lat": 35.7578,
+    "lng": 76.6533,
+    "name": "Gasherbrum II",
+    "range": "Himalayas",
+    "subrange": "Karakoram"
+  },
+  {
+    "country": "China",
+    "countryCode": "cn",
+    "elevationM": 8027,
+    "id": "shishapangma",
+    "lat": 28.3533,
+    "lng": 85.7786,
+    "name": "Shishapangma",
+    "range": "Himalayas",
+    "subrange": "Jugal Himalaya"
+  },
+  {
+    "country": "Nepal",
+    "countryCode": "np",
+    "elevationM": 7861,
+    "id": "nuptse",
+    "lat": 27.9664,
+    "lng": 86.89,
+    "name": "Nuptse",
+    "range": "Himalayas"
+  },
+  {
+    "country": "Nepal",
+    "countryCode": "np",
+    "elevationM": 7161,
+    "id": "pumori",
+    "lat": 28.0158,
+    "lng": 86.8279,
+    "name": "Pumori",
+    "range": "Himalayas"
+  },
+  {
+    "country": "Nepal",
+    "countryCode": "np",
+    "elevationM": 6165,
+    "id": "imja-tse",
+    "lat": 27.9208,
+    "lng": 86.9352,
+    "name": "Imja Tse (Island Peak)",
+    "range": "Himalayas"
+  },
+  {
     "country": "Argentina",
     "countryCode": "ar",
     "elevationM": 6961,
