@@ -202,7 +202,7 @@ See [SECURITY.md](.github/SECURITY.md) to report security vulnerabilities privat
 - USA & Canada: publicly available GeoJSON boundary data
 - US National Parks: NPS boundary data
 - NYC Neighborhoods: NYC Planning / Pediacities
-- Rome Neighborhoods: Istat, Basi territoriali 2021 — Aree subcomunali (ASC) II livello, Comune di Roma (115 units; the toponymic zone 443 Maccarese Nord is not in the Istat 2021 layer), via the Istat geoportal MapServer (btviewer/webcensus2021 layer 22). Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) per Istat legal notes. Changes: geometry extracted from the official MapServer SVG export, topology-preserving simplification, ids/names mapped to the tracker scheme; rebuild with `scripts/build-rome-istat.py`
+- Rome Neighborhoods: Istat, [Basi territoriali 2021 — Aree subcomunali (ASC) II livello](https://www.istat.it/notizia/basi-territoriali-e-variabili-censuarie/), Comune di Roma (115 units; the toponymic zone 443 Maccarese Nord is not in the Istat 2021 layer), from the official `ASC_21.zip` archive (SHA-256 `7c3dfbaab24940b996978ecb237d820ae1da6cfa6b9c05f5d1d40db4170e47b9`, pinned in the build script). Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) per [Istat open-data terms](https://www.istat.it/dati/open-data/). Changes: filtered to Roma, reprojected EPSG:32632 → WGS84, topology-preserving simplification, ids/names mapped to the tracker scheme; rebuild with `scripts/build-rome-istat.py`
 - Japan, Australia, Philippines: public administrative boundary datasets
 - UNESCO points: [UNESCO World Heritage List](https://whc.unesco.org/)
 

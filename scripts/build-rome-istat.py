@@ -1,32 +1,54 @@
 #!/usr/bin/env python3
-"""Rebuild src/data/rome.json from Istat Basi territoriali 2021.
+"""Rebuild src/data/rome.json from the official Istat ASC_21 archive.
 
-Source: Istat geoportal MapServer btviewer/webcensus2021, layer 22
-"Aree subcomunali (ASC) II liv 2021", Comune di Roma (PRO_COM=58091).
-Licence: CC BY 4.0 (Istat legal notes). The layer query endpoint does not
-return geometry, so each unit's polygon is taken from the official
-MapServer SVG export (layerDefs filtered to one OBJECTID, tight bbox),
-converted back to lon/lat, then topology-preserving coverage
-simplification (tol 1e-4 deg) snapped to a 1e-6 grid and planarized so
-borders touch but never overlap. 115 units: toponymic zone 443
-(Maccarese Nord) is not present in the Istat 2021 ASC layer.
+Source (official downloadable spatial archive, not a live map service):
+  Istat, Basi territoriali 2021 - Aree subcomunali (ASC) II livello,
+  file ASC_21.zip, layer ASC_Liv_2_2021, Comune di Roma (PRO_COM=58091).
+  Download page: https://www.istat.it/notizia/basi-territoriali-e-variabili-censuarie/
+  Archive: https://www.istat.it/wp-content/uploads/2025/04/ASC_21.zip
+  Pinned SHA-256 (verified before use, fail closed on mismatch):
+    7c3dfbaab24940b996978ecb237d820ae1da6cfa6b9c05f5d1d40db4170e47b9
 
-Requires: shapely. Run from the repo root.
+Licence / attribution: Istat open-data terms
+(https://www.istat.it/dati/open-data/) release data published on the Istat
+website under Creative Commons 4.0 (CC BY 4.0): reproduce, distribute,
+transmit and adapt, including commercially, provided the source is cited.
+Attribution: "Istat, Basi territoriali 2021 - Aree subcomunali (ASC) II
+livello" (README Data Attribution + in-app Rome panel). Changes made here:
+filtered to Roma, reprojected EPSG:32632 -> WGS84, topology-preserving
+coverage simplification, ids/names mapped to the tracker scheme.
+
+Metadata verified from the archive itself: ASC_Liv_2_2021.prj declares
+WGS_1984_UTM_Zone_32N (EPSG:32632, central meridian 9E); the script refuses
+to run if that changes. Roma has 115 ASC level-2 units (22 Rione +
+35 Quartiere + 6 Suburbio + 52 Zona); toponymic zone 443 Maccarese Nord is
+not in the Istat 2021 layer, so id ZAR43a does not exist.
+
+Requires: shapely. Run from the repo root:
+  python3 scripts/build-rome-istat.py [--archive path/to/ASC_21.zip]
+Without --archive the pinned archive is downloaded and hash-verified.
 """
-import concurrent.futures
+import argparse
+import hashlib
+import io
 import json
+import math
 import pathlib
-import re
-import time
-import urllib.parse
+import struct
 import urllib.request
+import zipfile
 
 from shapely import coverage_simplify, make_valid, set_precision
 from shapely.geometry import Polygon, mapping, shape
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
-BASE = "https://geoportale.istat.it/server/rest/services/btviewer/webcensus2021/MapServer"
+ARCHIVE_URL = "https://www.istat.it/wp-content/uploads/2025/04/ASC_21.zip"
+ARCHIVE_SHA256 = "7c3dfbaab24940b996978ecb237d820ae1da6cfa6b9c05f5d1d40db4170e47b9"
+LAYER = "ASC_Liv_2_2021"
+PRO_COM_ROMA = 58091
+SIMPLIFY_TOL_DEG = 1e-4
+
 PROPS = {
     "101": {
         "id": "R01",
@@ -606,90 +628,129 @@ PROPS = {
 }
 
 
-def get_json(url):
-    return json.load(urllib.request.urlopen(url, timeout=90))
+def load_archive(path):
+    if path:
+        data = pathlib.Path(path).read_bytes()
+    else:
+        req = urllib.request.Request(ARCHIVE_URL, headers={"User-Agent": "world-tracker build-rome-istat"})
+        data = urllib.request.urlopen(req, timeout=300).read()
+    digest = hashlib.sha256(data).hexdigest()
+    if digest != ARCHIVE_SHA256:
+        raise SystemExit(
+            f"ASC_21.zip SHA-256 mismatch: got {digest}, pinned {ARCHIVE_SHA256}. "
+            "Refusing to build from an unverified archive; re-pin deliberately "
+            "only after checking the new archive on the Istat download page.")
+    return zipfile.ZipFile(io.BytesIO(data))
 
 
-def fetch_attributes():
-    q = urllib.parse.urlencode({
-        "where": "PRO_COM=58091", "outFields": "*", "returnGeometry": "false",
-        "f": "geojson", "resultRecordCount": "2000",
-    })
-    return get_json(f"{BASE}/22/query?{q}")["features"]
+def verify_prj(zf):
+    prj = zf.read(f"{LAYER}.prj").decode("utf-8", "replace")
+    for token in ("WGS_1984_UTM_Zone_32N", '"Central_Meridian",9.0',
+                  '"False_Easting",500000.0', '"Scale_Factor",0.9996'):
+        if token not in prj:
+            raise SystemExit(f"Unexpected .prj (expected EPSG:32632): missing {token!r}")
+    return prj
 
 
-def export_svg(oid, bbox, size):
-    p = {
-        "bbox": bbox, "bboxSR": "4326", "imageSR": "4326", "size": size,
-        "format": "svg", "layers": "show:22",
-        "layerDefs": json.dumps({"22": f"OBJECTID={oid}"}),
-        "transparent": "true", "f": "json",
-    }
-    for attempt in range(4):
-        try:
-            r = get_json(f"{BASE}/export?{urllib.parse.urlencode(p)}")
-            svg = urllib.request.urlopen(r["href"], timeout=90).read().decode()
-            return r, re.findall(r'<path d="([^"]+)"', svg)
-        except Exception:
-            if attempt == 3:
-                raise
-            time.sleep(2)
+def parse_dbf(data):
+    n_records, header_len, record_len = struct.unpack_from("<IHH", data, 4)
+    fields = []
+    offset = 32
+    while data[offset] != 0x0D:
+        name = data[offset:offset + 11].split(b"\x00")[0].decode("ascii")
+        fields.append((name, data[offset + 16]))
+        offset += 32
+    rows = []
+    for i in range(n_records):
+        start = header_len + i * record_len
+        record = data[start:start + record_len]
+        if record[0:1] == b"*":  # deleted
+            rows.append(None)
+            continue
+        row, pos = {}, 1
+        for name, length in fields:
+            raw = record[pos:pos + length]
+            pos += length
+            try:
+                row[name] = raw.decode("utf-8").strip()
+            except UnicodeDecodeError:
+                row[name] = raw.decode("cp1252").strip()
+        rows.append(row)
+    return rows
 
 
-def path_points(meta, paths):
-    pts = []
-    for p in paths:
-        nums = [float(x) for x in re.findall(r"-?\d+\.?\d*(?:e-?\d+)?", p)]
-        for x, y in zip(nums[::2], nums[1::2]):
-            X = x + 0.375 * meta["width"]
-            Y = -y + 0.375 * meta["height"]
-            e = meta["extent"]
-            lon = e["xmin"] + X / (0.75 * meta["width"]) * (e["xmax"] - e["xmin"])
-            lat = e["ymax"] - Y / (0.75 * meta["height"]) * (e["ymax"] - e["ymin"])
-            pts.append((lon, lat))
-    return pts
+def parse_shp_polygons(data):
+    """Return one list-of-rings (projected coords) per record, in DBF order."""
+    shape_type = struct.unpack_from("<i", data, 32)[0]
+    if shape_type != 5:
+        raise SystemExit(f"Expected polygon shapefile (type 5), got {shape_type}")
+    records, offset = [], 100
+    while offset < len(data):
+        _rec_no, content_words = struct.unpack_from(">ii", data, offset)
+        content = data[offset + 8: offset + 8 + content_words * 2]
+        offset += 8 + content_words * 2
+        rec_type = struct.unpack_from("<i", content, 0)[0]
+        if rec_type == 0:
+            records.append([])
+            continue
+        if rec_type != 5:
+            raise SystemExit(f"Unexpected record shape type {rec_type}")
+        num_parts, num_points = struct.unpack_from("<ii", content, 36)
+        parts = struct.unpack_from(f"<{num_parts}i", content, 44)
+        pts_at = 44 + 4 * num_parts
+        points = [struct.unpack_from("<dd", content, pts_at + 16 * i)
+                  for i in range(num_points)]
+        rings = []
+        for i, start in enumerate(parts):
+            end = parts[i + 1] if i + 1 < num_parts else num_points
+            rings.append(points[start:end])
+        records.append(rings)
+    return records
 
 
-def fetch_geometry(feature):
-    oid = feature["properties"]["OBJECTID"]
-    # Pass 1: whole-Rome frame to locate the unit; pass 2: tight frame.
-    meta, paths = export_svg(oid, "12.2,41.6,12.9,42.2", "4000,3429")
-    pts = path_points(meta, paths)
-    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
-    padx, pady = max((x1 - x0) * 0.15, 0.002), max((y1 - y0) * 0.15, 0.002)
-    w = 4000
-    h = max(400, min(4000, int(4000 * (y1 - y0 + 2 * pady) / (x1 - x0 + 2 * padx))))
-    if h == 4000:
-        w = max(400, int(4000 * (x1 - x0 + 2 * padx) / (y1 - y0 + 2 * pady)))
-    meta, paths = export_svg(
-        oid, f"{x0-padx},{y0-pady},{x1+padx},{y1+pady}", f"{w},{h}")
-    rings = []
-    for p in paths:
-        for sub in re.split(r"(?=[MZ])", p):
-            nums = [float(x) for x in re.findall(r"-?\d+\.?\d*(?:e-?\d+)?", sub)]
-            ring = []
-            for x, y in zip(nums[::2], nums[1::2]):
-                X = x + 0.375 * meta["width"]
-                Y = -y + 0.375 * meta["height"]
-                e = meta["extent"]
-                ring.append((
-                    e["xmin"] + X / (0.75 * meta["width"]) * (e["xmax"] - e["xmin"]),
-                    e["ymax"] - Y / (0.75 * meta["height"]) * (e["ymax"] - e["ymin"]),
-                ))
-            if len(ring) >= 3:
-                rings.append(ring)
+# --- EPSG:32632 (WGS84 / UTM zone 32N) inverse transverse Mercator, Snyder ---
+_A, _F, _K0, _LON0, _FE = 6378137.0, 1 / 298.257223563, 0.9996, math.radians(9.0), 500000.0
+_E2 = _F * (2 - _F)
+_EP2 = _E2 / (1 - _E2)
+
+
+def utm32n_to_lonlat(x, y):
+    m = y / _K0
+    mu = m / (_A * (1 - _E2 / 4 - 3 * _E2 ** 2 / 64 - 5 * _E2 ** 3 / 256))
+    e1 = (1 - math.sqrt(1 - _E2)) / (1 + math.sqrt(1 - _E2))
+    fp = (mu + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * math.sin(2 * mu)
+          + (21 * e1 ** 2 / 16 - 55 * e1 ** 4 / 32) * math.sin(4 * mu)
+          + (151 * e1 ** 3 / 96) * math.sin(6 * mu)
+          + (1097 * e1 ** 4 / 512) * math.sin(8 * mu))
+    sin_fp, cos_fp, tan_fp = math.sin(fp), math.cos(fp), math.tan(fp)
+    n1 = _A / math.sqrt(1 - _E2 * sin_fp ** 2)
+    r1 = _A * (1 - _E2) / (1 - _E2 * sin_fp ** 2) ** 1.5
+    t1, c1 = tan_fp ** 2, _EP2 * cos_fp ** 2
+    d = (x - _FE) / (n1 * _K0)
+    lat = fp - (n1 * tan_fp / r1) * (
+        d ** 2 / 2
+        - (5 + 3 * t1 + 10 * c1 - 4 * c1 ** 2 - 9 * _EP2) * d ** 4 / 24
+        + (61 + 90 * t1 + 298 * c1 + 45 * t1 ** 2 - 252 * _EP2 - 3 * c1 ** 2) * d ** 6 / 720)
+    lon = _LON0 + (d - (1 + 2 * t1 + c1) * d ** 3 / 6
+                   + (5 - 2 * c1 + 28 * t1 - 8 * c1 ** 2 + 8 * _EP2
+                      + 24 * t1 ** 2) * d ** 5 / 120) / cos_fp
+    return math.degrees(lon), math.degrees(lat)
+
+
+def rings_to_geom(rings):
+    """Even-odd ring assembly: holes subtract, disjoint parts add."""
     geom = None
-    for ring in rings:  # even-odd: holes subtract, parts add
-        pg = Polygon(ring)
+    for ring in rings:
+        pg = Polygon([utm32n_to_lonlat(x, y) for x, y in ring])
         if not pg.is_valid:
             pg = make_valid(pg)
         geom = pg if geom is None else geom.symmetric_difference(pg)
-    code = int(feature["properties"]["AREA_SUBCOM2"].split()[-1])
-    return code, set_precision(geom, grid_size=1e-6, mode="valid_output")
+    return poly_only(geom)
 
 
 def poly_only(g):
+    if g is None or g.is_empty:
+        return Polygon()
     if g.geom_type in ("Polygon", "MultiPolygon"):
         return g
     parts = [x for x in getattr(g, "geoms", [])
@@ -697,49 +758,112 @@ def poly_only(g):
     return unary_union(parts) if parts else Polygon()
 
 
-def planarize(geoms, props):
+def planarize(geoms):
     for _ in range(8):
         tree = STRtree(geoms)
         pairs = []
         for i, g in enumerate(geoms):
             for j in tree.query(g):
-                if j > i and g.intersection(geoms[j]).area > 0:
-                    pairs.append((g.intersection(geoms[j]).area, i, j))
+                if j > i:
+                    area = g.intersection(geoms[j]).area
+                    if area > 0:
+                        pairs.append((area, i, j))
         if not pairs:
             return geoms
         for _, i, j in sorted(pairs, reverse=True):
             inter = geoms[i].intersection(geoms[j])
             if inter.area == 0:
                 continue
-            v = i if geoms[i].area > geoms[j].area else j
-            geoms[v] = poly_only(set_precision(
-                make_valid(geoms[v].difference(inter)),
+            victim = i if geoms[i].area > geoms[j].area else j
+            geoms[victim] = poly_only(set_precision(
+                make_valid(geoms[victim].difference(inter)),
                 grid_size=1e-6, mode="valid_output"))
-    raise RuntimeError("overlaps remain")
+    raise RuntimeError("overlaps remain after planarization")
+
+
+def round_coords(obj):
+    if isinstance(obj, (list, tuple)):
+        if obj and isinstance(obj[0], (int, float)):
+            return [round(float(obj[0]), 6), round(float(obj[1]), 6)]
+        return [round_coords(o) for o in obj]
+    return obj
 
 
 def main():
-    attrs = fetch_attributes()
-    with concurrent.futures.ThreadPoolExecutor(8) as ex:
-        fetched = dict(ex.map(fetch_geometry, attrs))
-    codes = sorted(PROPS, key=lambda c: list(PROPS).index(c))
-    props = [PROPS[c] for c in codes]
-    geoms = planarize([poly_only(fetched[int(c)]) for c in codes], props)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--archive", help="local ASC_21.zip (hash still verified)")
+    ap.add_argument("--output", default="src/data/rome.json")
+    args = ap.parse_args()
+
+    zf = load_archive(args.archive)
+    verify_prj(zf)
+    rows = parse_dbf(zf.read(f"{LAYER}.dbf"))
+    shapes = parse_shp_polygons(zf.read(f"{LAYER}.shp"))
+    if len(rows) != len(shapes):
+        raise SystemExit(f"DBF/SHP record mismatch: {len(rows)} vs {len(shapes)}")
+
+    by_code = {}
+    for row, rings in zip(rows, shapes):
+        if row is None or int(row["PRO_COM"]) != PRO_COM_ROMA:
+            continue
+        code = str(int(row["COD_ASC2"]))
+        if code in by_code:
+            raise SystemExit(f"duplicate ASC code {code} for Roma")
+        by_code[code] = (row, rings)
+    if set(by_code) != set(PROPS):
+        raise SystemExit(
+            f"Roma ASC codes changed: extra={sorted(set(by_code) - set(PROPS))} "
+            f"missing={sorted(set(PROPS) - set(by_code))}")
+
+    codes = list(PROPS)  # tracker order, unchanged
+    props, geoms, source_area_km2 = [], [], 0.0
+    for code in codes:
+        row, rings = by_code[code]
+        prop = PROPS[code]
+        if row["TIPO_ASC2"] != "Zona Toponomastica":
+            raise SystemExit(f"{code}: unexpected TIPO_ASC2 {row['TIPO_ASC2']!r}")
+        if not row["DEN_ASC2"].startswith(prop["borough"] + " "):
+            raise SystemExit(f"{code}: DEN_ASC2 {row['DEN_ASC2']!r} != {prop['borough']}")
+        # Source area in projected metres, before any simplification.
+        src = None
+        for ring in rings:
+            pg = Polygon(ring)
+            if not pg.is_valid:
+                pg = make_valid(pg)
+            src = pg if src is None else src.symmetric_difference(pg)
+        source_area_km2 += poly_only(src).area / 1e6
+        props.append(prop)
+        geoms.append(set_precision(rings_to_geom(rings),
+                                   grid_size=1e-6, mode="valid_output"))
+
+    geoms = planarize(geoms)
     simp = [poly_only(set_precision(g, grid_size=1e-6, mode="valid_output"))
-            for g in coverage_simplify(geoms, tolerance=1e-4)]
-    simp = planarize([shape(mapping(g)) for g in simp], props)
-    features = []
-    for p, g in zip(props, simp):
-        m = mapping(g)
-        geom = {"type": m["type"], "coordinates": m["coordinates"]}
-        if geom["type"] == "MultiPolygon" and len(geom["coordinates"]) == 1:
-            geom = {"type": "Polygon", "coordinates": geom["coordinates"][0]}
-        features.append({"type": "Feature", "properties": p, "geometry": geom})
-    out = pathlib.Path("src/data/rome.json")
-    out.write_text(json.dumps(
-        {"type": "FeatureCollection", "features": features},
-        ensure_ascii=False, separators=(",", ":")))
-    print("features", len(features), "bytes", out.stat().st_size)
+            for g in coverage_simplify(geoms, tolerance=SIMPLIFY_TOL_DEG)]
+    simp = planarize([shape(mapping(g)) for g in simp])
+
+    features, points, components = [], 0, 0
+    for prop, geom in zip(props, simp):
+        if geom.is_empty or not geom.is_valid:
+            raise SystemExit(f"{prop['id']}: empty/invalid output geometry")
+        components += len(geom.geoms) if geom.geom_type == "MultiPolygon" else 1
+        m = mapping(geom)
+        geometry = {"type": m["type"], "coordinates": round_coords(m["coordinates"])}
+        if geometry["type"] == "MultiPolygon" and len(geometry["coordinates"]) == 1:
+            geometry = {"type": "Polygon", "coordinates": geometry["coordinates"][0]}
+        points += sum(len(ring) for poly in
+                      (geometry["coordinates"] if geometry["type"] == "MultiPolygon"
+                       else [geometry["coordinates"]]) for ring in poly)
+        features.append({"type": "Feature", "properties": prop, "geometry": geometry})
+
+    out = pathlib.Path(args.output)
+    out.write_text(json.dumps({"type": "FeatureCollection", "features": features},
+                              ensure_ascii=False, separators=(",", ":")))
+    bounds = unary_union(simp).bounds
+    print(f"archive sha256 verified: {ARCHIVE_SHA256}")
+    print(f"features {len(features)} components {components} points {points} "
+          f"bytes {out.stat().st_size}")
+    print(f"source area (EPSG:32632, pre-simplification): {source_area_km2:.2f} km2")
+    print(f"bounds lon {bounds[0]:.4f}..{bounds[2]:.4f} lat {bounds[1]:.4f}..{bounds[3]:.4f}")
 
 
 if __name__ == "__main__":

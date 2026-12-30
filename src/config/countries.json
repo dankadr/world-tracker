@@ -83,7 +83,13 @@
     "minZoom": 2,
     "maxZoom": 18,
     "visitedColor": "#b03a2e",
-    "visitedHover": "#922b21"
+    "visitedHover": "#922b21",
+    "attribution": {
+      "label": "Istat, Basi territoriali 2021 — Aree subcomunali (ASC) II livello",
+      "url": "https://www.istat.it/notizia/basi-territoriali-e-variabili-censuarie/",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    }
   },
   {
     "id": "no",

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import countriesConfig from '../countries.json';
 import achievements from '../achievements.json';
 import rome from '../../data/rome.json';
@@ -184,6 +185,56 @@ describe('Rome neighborhoods', () => {
       });
     });
     expect(contained).toEqual([]);
+  });
+
+  it('carries in-app Istat CC BY attribution', () => {
+    const rom = countriesConfig.find((c) => c.id === 'rome');
+    expect(rom.attribution.label).toContain('Istat');
+    expect(rom.attribution.label).toContain('ASC');
+    expect(rom.attribution.url).toBe(
+      'https://www.istat.it/notizia/basi-territoriali-e-variabili-censuarie/',
+    );
+    expect(rom.attribution.license).toBe('CC BY 4.0');
+    expect(rom.attribution.licenseUrl).toBe(
+      'https://creativecommons.org/licenses/by/4.0/',
+    );
+  });
+
+  it('is built from the pinned official ASC_21 archive, not a live service', () => {
+    const script = readFileSync('scripts/build-rome-istat.py', 'utf8');
+    expect(script).toContain('ASC_21.zip');
+    expect(script).toContain(
+      '7c3dfbaab24940b996978ecb237d820ae1da6cfa6b9c05f5d1d40db4170e47b9',
+    );
+    expect(script).not.toContain('MapServer');
+    expect(script).not.toContain('geoportale');
+  });
+
+  it('covers the full comune and has no ZAR43a (absent from Istat ASC)', () => {
+    const ids = rome.features.map((f) => f.properties.id);
+    expect(ids).not.toContain('ZAR43a');
+    expect(ids).toContain('S07');
+    // Planar degree^2 area of all 115 units: the ASC layer partitions the
+    // whole comune (~1,288 km2 at Rome latitude), not just the built-up
+    // toponymic area. Guards against a truncated/partial source extract.
+    let area = 0;
+    for (const f of rome.features) {
+      const polys =
+        f.geometry.type === 'MultiPolygon'
+          ? f.geometry.coordinates
+          : [f.geometry.coordinates];
+      for (const poly of polys) {
+        poly.forEach((ring, ri) => {
+          let a = 0;
+          for (let i = 0; i < ring.length - 1; i++) {
+            a += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+          }
+          area += (ri === 0 ? 1 : -1) * Math.abs(a / 2);
+        });
+      }
+    }
+    expect(area).toBeGreaterThan(0.13);
+    expect(area).toBeLessThan(0.15);
   });
 
   it('has achievements scaled to 115 neighborhoods', () => {

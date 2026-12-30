@@ -670,6 +670,16 @@ body {
   font-weight: 600;
 }
 
+.tracker-attribution {
+  margin: 12px 16px 20px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted, #6b7280);
+}
+.tracker-attribution a {
+  color: inherit;
+  text-decoration: underline;
+}
 .canton-list ul {
   list-style: none;
 }

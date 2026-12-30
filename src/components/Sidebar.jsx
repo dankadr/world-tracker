@@ -393,6 +393,18 @@ export default function Sidebar({
         ) : (
           <ul>{regionList.map((r) => renderRegionItem(r))}</ul>
         )}
+        {country.attribution && (
+          <p className="tracker-attribution">
+            Data:{' '}
+            <a href={country.attribution.url} target="_blank" rel="noopener noreferrer">
+              {country.attribution.label}
+            </a>
+            {' · '}
+            <a href={country.attribution.licenseUrl} target="_blank" rel="noopener noreferrer">
+              {country.attribution.license}
+            </a>
+          </p>
+        )}
       </div>
 
       {!isMobile && !readOnly && (
