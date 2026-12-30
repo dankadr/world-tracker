@@ -24,6 +24,7 @@ Current in-repo datasets and counts:
 | USA states/territories (incl. DC, PR) | 52 | `src/data/usa.json` |
 | US National Parks | 63 | `src/data/us-parks.json` |
 | NYC neighborhoods | 197 | `src/data/nyc.json` |
+| Barcelona neighborhoods | 73 | `src/data/barcelona.json` |
 | Norway counties + Svalbard | 16 | `src/data/norway.json` |
 | Canada provinces/territories | 13 | `src/data/canada.json` |
 | Japan prefectures | 47 | `src/data/japan.json` |
