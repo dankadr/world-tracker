@@ -6,6 +6,7 @@ import MapLayerControl, { LAYERS } from './MapLayerControl';
 import FriendOverlayLegend from './FriendOverlayLegend';
 import ComparisonLegend from './ComparisonLegend';
 import UnescoLayer from './UnescoLayer';
+import PeaksLayer from './PeaksLayer';
 import MapSearch from './MapSearch';
 import worldData from '../data/world.json';
 import { applyEasterEggModifications, isGreaterIsraelEnabled } from '../utils/easterEggs';
@@ -369,6 +370,7 @@ export default function WorldMap({ visited, onToggle, onExploreCountry, friendsA
   const wishlistActiveRef = useRef(wishlistActive);
   useEffect(() => { wishlistActiveRef.current = wishlistActive; }, [wishlistActive]);
   const [unescoActive, setUnescoActive] = useState(false);
+  const [peaksActive, setPeaksActive] = useState(false);
   const [greaterIsraelEnabled, setGreaterIsraelEnabled] = useState(() => isGreaterIsraelEnabled());
 
   // Listen for easter egg toggles
@@ -666,6 +668,8 @@ export default function WorldMap({ visited, onToggle, onExploreCountry, friendsA
           wishlistActive={wishlistActive}
           onUnescoToggle={setUnescoActive}
           unescoActive={unescoActive}
+          onPeaksToggle={setPeaksActive}
+          peaksActive={peaksActive}
         />}
         {/* Vector UNESCO sites must be above country polygons, otherwise
             the latter intercept real pointer input on land. Keep this pane
@@ -673,6 +677,9 @@ export default function WorldMap({ visited, onToggle, onExploreCountry, friendsA
         <Pane name="unescoSitesPane" style={{ zIndex: 460 }}>
           {unescoActive && <UnescoLayer />}
         </Pane>
+        {/* Peak markers are DivIcons in the markerPane (above country
+            polygons), so no dedicated pane is needed; see PeaksLayer. */}
+        {peaksActive && <PeaksLayer />}
         {flyToTarget && <FlyToTarget target={flyToTarget} geoJsonRef={geoJsonRef} onDone={onFlyToDone} />}
         {!gameMode && <MapSearch geoJsonRef={geoJsonRef} searchWorldData={modifiedWorldData} />}
         {!gameMode && visited.size > 0 && <FitVisited visited={visited} geoJsonRef={geoJsonRef} />}

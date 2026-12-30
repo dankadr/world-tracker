@@ -12,6 +12,8 @@ export default function MapLayerControl({
   wishlistActive,
   onUnescoToggle,
   unescoActive,
+  onPeaksToggle,
+  peaksActive,
 }) {
   const [active, setActive] = useState('streets');
   const [open, setOpen] = useState(false);
@@ -68,11 +70,13 @@ export default function MapLayerControl({
               friends: onFriendsToggle,
               wishlist: onWishlistToggle,
               unesco: onUnescoToggle,
+              peaks: onPeaksToggle,
             };
             const states = {
               friends: friendsActive,
               wishlist: wishlistActive,
               unesco: unescoActive,
+              peaks: peaksActive,
             };
             const handler = handlers[l.id];
             if (!handler) return null;

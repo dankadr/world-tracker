@@ -14,6 +14,7 @@ vi.mock('../MapLayerControl', () => ({
   LAYERS: [{ id: 'clean', light: 'light-0', dark: 'dark-0' }, { id: 'labels', light: 'light-1', dark: 'dark-1', lightOverlay: 'labels-overlay-light', darkOverlay: 'labels-overlay-dark' }, { id: 'streets', light: 'light-streets', dark: 'dark-streets' }],
 }));
 vi.mock('../UnescoLayer', () => ({ default: () => null }));
+vi.mock('../PeaksLayer', () => ({ default: () => null }));
 vi.mock('../FriendOverlayLegend', () => ({ default: () => null }));
 vi.mock('../ComparisonLegend', () => ({ default: () => null }));
 vi.mock('../../utils/easterEggs', () => ({

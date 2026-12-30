@@ -28,6 +28,13 @@ class User(Base):
     friend_code = Column(String(8), unique=True, nullable=True, index=True)
     xp = Column(Integer, nullable=False, server_default="0", default=0)
     level = Column(Integer, nullable=False, server_default="1", default=1)
+    # Paywall entitlement (see backend/entitlement.py). server_default is
+    # required so the lightweight auto-migrator in database.py can ADD these
+    # columns to the existing users table. Existing users default to 'free',
+    # so they must be grandfathered before PAYWALL_ENABLED is turned on.
+    plan = Column(String(20), nullable=False, server_default="free", default="free")
+    free_countries = Column(JSONB, nullable=False, server_default="[]", default=list)
+    plan_expires_at = Column(DateTime(timezone=True), nullable=True)
 
     visited_regions = relationship("VisitedRegions", back_populates="user", cascade="all, delete-orphan")
     visited_world = relationship("VisitedWorld", back_populates="user", cascade="all, delete-orphan", uselist=False)
@@ -185,3 +192,4 @@ class ChallengeParticipant(Base):
         UniqueConstraint("challenge_id", "user_id", name="uq_challenge_participant"),
         {'extend_existing': True},
     )
+

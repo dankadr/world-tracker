@@ -167,7 +167,7 @@ describe('AuthProvider', () => {
     await waitFor(() => expect(screen.getByTestId('logged-in')).toHaveTextContent('true'));
     await waitFor(() => expect(screen.getByTestId('syncing')).toHaveTextContent('false'));
     await waitFor(() => expect(screen.getByTestId('loading')).toHaveTextContent('false'));
-    expect(setActiveKey).toHaveBeenCalled();
+    expect(setActiveKey).toHaveBeenCalledWith({ id: 'derived-key' }, 7);
     expect(warmCache).toHaveBeenCalledWith(7);
   });
 });
@@ -211,5 +211,31 @@ describe('AuthProvider cache readiness', () => {
     resolveWarm();
 
     await waitFor(() => expect(screen.getByText('ready')).toBeInTheDocument());
+    expect(setActiveKey).toHaveBeenCalledWith('derived-key', 1);
+  });
+
+  it('cacheReady stays false and guest sync is skipped when key derivation fails', async () => {
+    const validToken = makeJwt({ sub: 'google-1', exp: Math.floor(Date.now() / 1000) + 3600 });
+    storeAuth(validToken);
+    deriveKey.mockRejectedValue(new Error('derive failed'));
+    syncLocalDataToServer.mockResolvedValue(false);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    function Probe() {
+      const { cacheReady } = useAuth();
+      return <div>{cacheReady ? 'ready' : 'warming'}</div>;
+    }
+    render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>
+    );
+
+    await waitFor(() => expect(deriveKey).toHaveBeenCalled());
+    // Give the mount effect a chance to (wrongly) flip readiness.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByText('warming')).toBeInTheDocument();
+    expect(setActiveKey).not.toHaveBeenCalled();
+    expect(syncLocalDataToServer).not.toHaveBeenCalled();
   });
 });

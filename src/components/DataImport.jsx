@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import './DataImport.css';
 import { emitVisitedChange } from '../utils/events';
 
-const VALID_TRACKER_IDS = new Set(['ch', 'us', 'usparks', 'nyc', 'london', 'no', 'ca', 'capitals', 'jp', 'au', 'unesco']);
+const VALID_TRACKER_IDS = new Set(['ch', 'us', 'usparks', 'nyc', 'telaviv', 'london', 'no', 'ca', 'capitals', 'jp', 'au', 'unesco']);
 
 function validateExport(data) {
   if (!data || typeof data !== 'object') return 'Invalid file format.';
