@@ -181,13 +181,28 @@ describe('usePeaksVisited shared store', () => {
       resolveGets[1]({ ok: true, json: async () => ({ regions: [] }) });
     });
 
-    // Everest goes to A only; B stays empty and sends no PATCH with it.
+    // Everest is claimed by A only; B stays empty. A's late GET lands
+    // under B's session, so it must not persist or PATCH anything —
+    // the receipt is retained for A's next login.
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    expect(patchBodies(fetchMock)).toEqual([]);
+    expect(result.current.visitedPeaks.size).toBe(0);
+    expect(JSON.parse(storage.get('swiss-tracker-u1-visited-peaks'))).toEqual(['everest']);
+    expect(pendingIds(1)).toEqual(['everest']);
+    expect(JSON.parse(storage.get('swiss-tracker-visited-peaks'))).toEqual([]);
+
+    // A logs back in: fresh GET reconciles and replays the receipt.
+    authState = asUser(1);
+    rerender();
+    expect(resolveGets).toHaveLength(3);
+    await act(async () => {
+      resolveGets[2]({ ok: true, json: async () => ({ regions: [] }) });
+    });
     await waitFor(() => expect(patchBodies(fetchMock)).toEqual([['everest', 'add']]), {
       timeout: 3000,
     });
-    expect(result.current.visitedPeaks.size).toBe(0);
-    expect(JSON.parse(storage.get('swiss-tracker-u1-visited-peaks'))).toEqual(['everest']);
-    expect(JSON.parse(storage.get('swiss-tracker-visited-peaks'))).toEqual([]);
+    expect([...result.current.visitedPeaks]).toEqual(['everest']);
+    expect(pendingIds(1)).toEqual([]);
   });
 
   it('late A GET does not erase guest marks made after logout', async () => {
@@ -213,9 +228,11 @@ describe('usePeaksVisited shared store', () => {
       resolveGet({ ok: true, json: async () => ({ regions: [] }) });
     });
 
-    await waitFor(() => expect(patchBodies(fetchMock)).toEqual([['everest', 'add']]), {
-      timeout: 3000,
-    });
+    // Late A GET after logout writes nothing and sends no PATCH;
+    // A's receipt is retained for its next login.
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    expect(patchBodies(fetchMock)).toEqual([]);
+    expect(pendingIds(1)).toEqual(['everest']);
     expect([...result.current.visitedPeaks]).toEqual(['k2']);
     expect(JSON.parse(storage.get('swiss-tracker-visited-peaks'))).toEqual(['k2']);
   });
@@ -509,6 +526,81 @@ describe('usePeaksVisited shared store', () => {
     expect(patchBodies(fetchMock)).toEqual([['everest', 'add']]);
     await act(async () => { await vi.advanceTimersByTimeAsync(800); });
     expect(patchBodies(fetchMock)).toEqual([['everest', 'add'], ['k2', 'remove']]);
+    expect(pendingIds(1)).toEqual([]);
+  });
+
+  it('late GET after logout does not overwrite account storage; re-login replays', async () => {
+    vi.useFakeTimers();
+    let resolveGet;
+    let getCount = 0;
+    global.fetch = vi.fn((url, options = {}) => {
+      if ((options.method || 'GET') === 'GET') {
+        getCount += 1;
+        if (getCount === 1) {
+          return new Promise((resolve) => { resolveGet = resolve; });
+        }
+        return Promise.resolve({ ok: true, json: async () => ({ regions: ['k2'] }) });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+    const fetchMock = global.fetch;
+    storage.set('swiss-tracker-u1-visited-peaks', JSON.stringify(['everest']));
+    authState = asUser(1);
+    const { result, rerender } = renderHook(() => usePeaksVisited());
+    act(() => result.current.togglePeak('annapurna')); // receipt + debounce
+    authState = guest;
+    rerender(); // logout cancels debounce, drops encryption key
+    await act(async () => {
+      resolveGet({ ok: true, json: async () => ({ regions: ['k2'] }) });
+    });
+    await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+    // Nothing persisted under no key, nothing sent, receipt retained.
+    expect(JSON.parse(storage.get('swiss-tracker-u1-visited-peaks')).sort())
+      .toEqual(['annapurna', 'everest']);
+    expect(patchBodies(fetchMock)).toEqual([]);
+    expect(pendingIds(1)).toEqual(['annapurna']);
+    // Same account returns: GET reconciles, receipt replays and clears.
+    authState = asUser(1);
+    rerender();
+    await act(async () => {});
+    expect([...result.current.visitedPeaks].sort()).toEqual(['annapurna', 'k2']);
+    await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+    expect(patchBodies(fetchMock)).toEqual([['annapurna', 'add']]);
+    expect(pendingIds(1)).toEqual([]);
+  });
+
+  it('PATCH completing after logout keeps its receipt for next login', async () => {
+    vi.useFakeTimers();
+    let resolvePatch;
+    let patchCount = 0;
+    global.fetch = vi.fn((url, options = {}) => {
+      if ((options.method || 'GET') === 'GET') {
+        return Promise.resolve({ ok: true, json: async () => ({ regions: [] }) });
+      }
+      patchCount += 1;
+      if (patchCount === 1) {
+        return new Promise((resolve) => {
+          resolvePatch = () => resolve({ ok: true, json: async () => ({}) });
+        });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+    const fetchMock = global.fetch;
+    authState = asUser(1);
+    const { result, rerender } = renderHook(() => usePeaksVisited());
+    await act(async () => {});
+    act(() => result.current.togglePeak('everest'));
+    await act(async () => { await vi.advanceTimersByTimeAsync(800); }); // PATCH held
+    authState = guest;
+    rerender();
+    await act(async () => { resolvePatch(); }); // succeeds after logout
+    // Receipt not cleared under a missing/foreign key.
+    expect(pendingIds(1)).toEqual(['everest']);
+    authState = asUser(1);
+    rerender();
+    await act(async () => {});
+    await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+    expect(patchBodies(fetchMock)).toEqual([['everest', 'add'], ['everest', 'add']]);
     expect(pendingIds(1)).toEqual([]);
   });
 

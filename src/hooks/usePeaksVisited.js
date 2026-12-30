@@ -204,9 +204,20 @@ function scheduleSave(_set, userId, token) {
   const key = identityKey(userId);
   const existing = store.pendingSaves.get(key);
   if (existing) clearTimeout(existing.timer);
-  const pendingSave = { timer: null, token, userId };
+  // Bind queued writes to the exact auth generation that scheduled
+  // them. secureStorage encrypts with whichever account key is active
+  // when a write lands, so a batch firing after logout would persist
+  // this account's data in plaintext, and after an account switch
+  // under the other account's key (PR #312 review). Cancelled/held
+  // batches keep their durable receipts; the next login of the same
+  // account replays them after warmCache.
+  const generation = store.sessionGeneration;
+  const isCurrentGeneration = () =>
+    store.identity === userId && store.sessionGeneration === generation;
+  const pendingSave = { timer: null, token, userId, generation };
   pendingSave.timer = setTimeout(() => {
     store.pendingSaves.delete(key);
+    if (!isCurrentGeneration()) return;
     const batch = loadPending(userId);
     if (batch.size === 0) return;
     const chain = store.writeChains.get(key) || Promise.resolve();
@@ -214,6 +225,9 @@ function scheduleSave(_set, userId, token) {
       store.writesInFlight.set(key, (store.writesInFlight.get(key) || 0) + 1);
       try {
         for (const [id, entry] of batch) {
+          // Logout/switch while queued: send nothing and keep every
+          // receipt for the next same-account login to replay.
+          if (!isCurrentGeneration()) break;
           // Re-read at execution time: a queued entry superseded by a
           // newer toggle (or already cleared by its own PATCH) must
           // not be sent; the newer intent has its own scheduled batch.
@@ -223,7 +237,11 @@ function scheduleSave(_set, userId, token) {
           if (ok) {
             const carried = new Map([[id, entry]]);
             recordAcknowledged(userId, carried);
-            clearPendingCarried(userId, carried);
+            // Clearing a receipt writes user-scoped storage; only do
+            // it under the same auth generation/key. If the session
+            // changed mid-flight, keep the receipt — replaying the
+            // idempotent PATCH next login clears it safely.
+            if (isCurrentGeneration()) clearPendingCarried(userId, carried);
             invalidateBulkCache(pendingSave.token);
           }
         }
@@ -267,6 +285,18 @@ function startSync(userId, token) {
       // meanwhile PATCHes only its own intent.
       return;
     }
+    // Auth-generation gate: if this account logged out or another
+    // account took over while the GET was in flight, secureStorage no
+    // longer holds this account's key — persisting the reconciled set
+    // now would write it in plaintext (logout) or under the other
+    // account's key (switch), and reading pending receipts would miss
+    // the encrypted cache. Drop the late result entirely; durable
+    // receipts survive and the next same-account login re-GETs and
+    // replays them after warmCache. (A -> guest -> A reuses this sync
+    // and updates its sessionGeneration, so that path still lands.)
+    if (store.identity !== userId || store.sessionGeneration !== sync.sessionGeneration) {
+      return;
+    }
     store.syncedSession.set(key, sync.sessionGeneration);
 
     // Reconcile: remote set, then mutations acknowledged after this
@@ -295,16 +325,8 @@ function startSync(userId, token) {
     }
     const hasUnsatisfiedPending = pending.size > 0;
 
-    // Always persist the owner's reconciled set, even if they logged
-    // out during the fetch: the migration/mutations belong to them.
     saveLocal(merged, userId);
-    // Visible state only for the exact session that asked: a logout or
-    // account switch during the fetch must not leak or clobber data,
-    // and a stale GET from an older session of the same account must
-    // not overwrite the newer session's view.
-    if (store.identity === userId && store.sessionGeneration === sync.sessionGeneration) {
-      setVisited(merged);
-    }
+    setVisited(merged);
     // Any retained receipt gets its (idempotent) PATCH scheduled;
     // acknowledged intent with no receipt needs nothing.
     if (hasUnsatisfiedPending) {
@@ -340,6 +362,16 @@ function syncIdentity(userId, token, isLoggedIn) {
   }
 
   const prevIdentity = store.identity;
+  // Cancel the previous account's debounced batch on logout/switch:
+  // its receipts stay durable for that account's next login, and no
+  // queued write can land under a missing or foreign encryption key.
+  if (prevIdentity) {
+    const prevSave = store.pendingSaves.get(identityKey(prevIdentity));
+    if (prevSave) {
+      clearTimeout(prevSave.timer);
+      store.pendingSaves.delete(identityKey(prevIdentity));
+    }
+  }
   store.sessionGeneration += 1;
   if (!effectiveUserId) store.guestGeneration += 1;
 
