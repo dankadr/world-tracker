@@ -9,6 +9,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { XpProvider } from './hooks/useXp';
 import { NavigationProvider } from './context/NavigationContext';
 import { registerServiceWorker } from './pwa/registerServiceWorker';
+import 'leaflet/dist/leaflet.css';
 import './App.css';
 
 Sentry.init({
