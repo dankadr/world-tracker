@@ -182,6 +182,10 @@
   { "id": "gr-9", "icon": "🫒", "title": "Olive Trail", "desc": "Visit 9 Greek regions", "category": "Greece", "rule": { "type": "countryVisited", "country": "gr", "min": 9 } },
   { "id": "gr-complete", "icon": "🇬🇷", "title": "Greece Complete", "desc": "Visit all 13 Greek regions", "category": "Greece", "rule": { "type": "countryComplete", "country": "gr" } },
 
+  {"id": "za-3", "icon": "🇿🇦", "title": "South Africa: 3 regions", "desc": "Visit 3 South Africa provinces", "category": "South Africa", "rule": {"type": "countryVisited", "country": "za", "min": 3}},
+  {"id": "za-6", "icon": "🇿🇦", "title": "South Africa: 6 regions", "desc": "Visit 6 South Africa provinces", "category": "South Africa", "rule": {"type": "countryVisited", "country": "za", "min": 6}},
+  {"id": "za-complete", "icon": "🇿🇦", "title": "South Africa Complete", "desc": "Visit all South Africa provinces", "category": "South Africa", "rule": {"type": "countryComplete", "country": "za"}},
+
   { "id": "country-specialist-triple", "icon": "🧳", "title": "Triple Specialist", "desc": "Fully complete 3 country maps", "category": "Country Specialist", "rule": { "type": "countriesComplete", "min": 3 } },
   { "id": "country-specialist-legend", "icon": "🗺️", "title": "Country Specialist Legend", "desc": "Fully complete 6 country maps", "category": "Country Specialist", "rule": { "type": "countriesComplete", "min": 6 } },
 

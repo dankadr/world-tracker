@@ -345,5 +345,22 @@
     "maxZoom": 18,
     "visitedColor": "#0d5eaf",
     "visitedHover": "#0a4a8a"
+  },
+  {
+    "id": "za",
+    "name": "South Africa",
+    "flag": "🇿🇦",
+    "regionLabel": "Provinces",
+    "regionLabelSingular": "province",
+    "geoFile": "south-africa.json",
+    "center": [
+      -29.0,
+      24.7
+    ],
+    "zoom": 5,
+    "minZoom": 2,
+    "maxZoom": 18,
+    "visitedColor": "#c48d22",
+    "visitedHover": "#987019"
   }
 ]

@@ -131,7 +131,7 @@ ALLOWED_ORIGINS = _parse_allowed_origins(os.getenv("ALLOWED_ORIGINS", ""), FRONT
 
 VALID_COUNTRIES = {
     "ch", "us", "usparks", "nyc", "telaviv", "no", "ca", "capitals", "jp", "au", "unesco", "peaks",
-    "ph", "br", "fr", "de", "it", "es", "mx", "gb", "in", "nz", "ar", "gr",
+    "ph", "br", "fr", "de", "it", "es", "mx", "gb", "in", "nz", "ar", "gr", "za",
 }
 
 

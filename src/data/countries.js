@@ -24,8 +24,11 @@ import newZealandData from './new-zealand.json';
 import argentinaData from './argentina.json';
 import greeceData from './greece.json';
 
+import zaData from './south-africa.json';
+
 // Map geoFile names to imported data
 const geoMap = {
+  'south-africa.json': zaData,
   'cantons.json': cantonsData,
   'usa.json': usaData,
   'us-parks.json': usParksData,
