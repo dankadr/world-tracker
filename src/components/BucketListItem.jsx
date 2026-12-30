@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { validTarget } from './bucketDates';
 
 const PRIORITY_LABELS = { high: '🔴', medium: '🟡', low: '🟢' };
 const CATEGORY_LABELS = { solo: '🧑', friends: '👥', family: '👨‍👩‍👧', work: '💼' };
@@ -7,10 +8,9 @@ const CATEGORY_NAMES = { solo: 'Solo', friends: 'Friends', family: 'Family', wor
 function relativeTime(dateStr) {
   if (!dateStr) return null;
   const [year, month] = dateStr.split('-').map(Number);
-  const target = new Date(year, month - 1);
+  if (dateStr.length === 10) return dateStr;
   const now = new Date();
-  const diffMs = target - now;
-  const diffMonths = Math.round(diffMs / (1000 * 60 * 60 * 24 * 30.44));
+  const diffMonths = (year - now.getFullYear()) * 12 + month - now.getMonth() - 1;
   if (diffMonths < 0) return `${Math.abs(diffMonths)}mo ago`;
   if (diffMonths === 0) return 'this month';
   if (diffMonths === 1) return 'next month';
@@ -23,6 +23,7 @@ function relativeTime(dateStr) {
 
 export default function BucketListItem({
   item,
+  normalizedTarget,
   regionName,
   trackerFlag,
   onUpdate,
@@ -31,30 +32,40 @@ export default function BucketListItem({
 }) {
   const [editing, setEditing] = useState(false);
   const [editPriority, setEditPriority] = useState(item.priority);
-  const [editDate, setEditDate] = useState(item.target_date || '');
+  const [editDate, setEditDate] = useState();
+  const originalDate = item.target_date ?? '';
+  const readOnly = originalDate !== '' && validTarget(originalDate).length !== 7;
+  // Native month inputs report an empty value for both partial input and a clear.
+  const invalidMonth = editDate === null || (editDate && validTarget(editDate).length !== 7);
   const [editNotes, setEditNotes] = useState(item.notes || '');
   const [editCategory, setEditCategory] = useState(item.category || 'solo');
   const [expanded, setExpanded] = useState(false);
 
   const handleSave = () => {
-    onUpdate(item.tracker_id, item.region_id, {
+    if (invalidMonth) return;
+    const updates = {
       priority: editPriority,
-      target_date: editDate || null,
       notes: editNotes || null,
       category: editCategory,
-    });
+    };
+    if (!readOnly && editDate !== undefined && editDate !== originalDate) {
+      // The existing PATCH endpoint treats null as omitted and empty string as clear.
+      updates.target_date = editDate;
+    }
+    onUpdate(item.tracker_id, item.region_id, updates);
+    setEditDate(undefined);
     setEditing(false);
   };
 
   const handleCancel = () => {
     setEditPriority(item.priority);
-    setEditDate(item.target_date || '');
+    setEditDate(undefined);
     setEditNotes(item.notes || '');
     setEditCategory(item.category || 'solo');
     setEditing(false);
   };
 
-  const rel = relativeTime(item.target_date);
+  const rel = relativeTime(normalizedTarget);
 
   if (editing) {
     return (
@@ -80,12 +91,18 @@ export default function BucketListItem({
           </div>
           <div className="bucket-edit-row">
             <label className="bucket-edit-label">Target date</label>
-            <input
-              type="month"
-              className="bucket-date-input"
-              value={editDate}
-              onChange={(e) => setEditDate(e.target.value)}
-            />
+            {readOnly ? (
+              <span>{normalizedTarget || 'Unscheduled'} (legacy date, read-only)</span>
+            ) : (
+              <input
+                aria-label="Target date"
+                type="month"
+                className="bucket-date-input"
+                value={editDate ?? originalDate}
+                onChange={(e) => setEditDate(e.target.validity.badInput ? null : e.target.value)}
+              />
+            )}
+            {invalidMonth && <span role="alert">Enter a month in YYYY-MM format.</span>}
           </div>
           <div className="bucket-edit-row">
             <label className="bucket-edit-label">Category</label>
@@ -104,6 +121,7 @@ export default function BucketListItem({
           <div className="bucket-edit-row">
             <label className="bucket-edit-label">Notes</label>
             <textarea
+              aria-label="Notes"
               className="bucket-notes-input"
               placeholder="Add travel notes..."
               value={editNotes}
@@ -122,16 +140,16 @@ export default function BucketListItem({
 
   return (
     <div className={`bucket-item bucket-priority-${item.priority}`}>
-      <div className="bucket-item-main" onClick={() => setExpanded(!expanded)}>
+      <button type="button" className="bucket-item-main" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
         <span className="bucket-item-priority">{PRIORITY_LABELS[item.priority]}</span>
-        <div className="bucket-item-info">
-          <div className="bucket-item-top">
+        <span className="bucket-item-info">
+          <span className="bucket-item-top">
             <span className="bucket-item-flag">{trackerFlag}</span>
             <span className="bucket-item-name">{regionName}</span>
-          </div>
-          <div className="bucket-item-meta">
-            {item.target_date && (
-              <span className="bucket-item-date" title={item.target_date}>
+          </span>
+          <span className="bucket-item-meta">
+            {normalizedTarget && (
+              <span className="bucket-item-date" title={normalizedTarget}>
                 📅 {rel}
               </span>
             )}
@@ -141,10 +159,10 @@ export default function BucketListItem({
               </span>
             )}
             {item.notes && <span className="bucket-item-has-notes">📝</span>}
-          </div>
-        </div>
-        <span className="bucket-item-expand">{expanded ? '▲' : '▼'}</span>
-      </div>
+          </span>
+        </span>
+        <span className="bucket-item-expand" aria-hidden="true">{expanded ? '▲' : '▼'}</span>
+      </button>
 
       {expanded && (
         <div className="bucket-item-details">

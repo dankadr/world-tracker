@@ -4025,8 +4025,30 @@ body {
   flex-wrap: wrap;
 }
 
+@media (pointer: coarse) {
+  .bucket-panel .bucket-tab,
+  .bucket-panel .bucket-search,
+  .bucket-panel .bucket-sort-select,
+  .bucket-panel .bucket-filter-select {
+    min-height: 44px;
+  }
+}
+
+.bucket-panel :is(button, input, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.bucket-search {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.bucket-search,
 .bucket-sort-select,
 .bucket-filter-select {
+  max-width: 100%;
+  min-height: 36px;
   border: 1px solid var(--glass-border-subtle);
   background: var(--glass-bg-heavy);
   color: var(--text-primary);
@@ -4096,6 +4118,12 @@ body {
 }
 
 .bucket-item-main {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
   display: flex;
   align-items: center;
   gap: 10px;
