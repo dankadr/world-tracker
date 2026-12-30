@@ -56,4 +56,40 @@ describe('Mountain peaks data', () => {
         expect(p.lng).toBeLessThan(36.5);
       });
   });
+
+  it('Andes includes the next-highest Puna and Peruvian summits (#307)', () => {
+    const andes = peaks.filter((p) => p.range === 'Andes');
+    expect(andes.length).toBeGreaterThanOrEqual(19);
+    const ids = andes.map((p) => p.id);
+    for (const id of ['monte-pissis', 'cerro-bonete', 'nevado-tres-cruces',
+      'llullaillaco', 'mercedario', 'yerupaja', 'coropuna', 'alpamayo']) {
+      expect(ids, id).toContain(id);
+    }
+    // Aconcagua stays the highest Andes entry; the top-8 are all >= 6700 m.
+    const sorted = [...andes].sort((a, b) => b.elevationM - a.elevationM);
+    expect(sorted[0].id).toBe('aconcagua');
+    expect(sorted[7].elevationM).toBeGreaterThanOrEqual(6700);
+    andes.forEach((p) => {
+      expect(p.lat, p.id).toBeLessThan(0);
+      expect(p.lat, p.id).toBeGreaterThan(-56);
+      expect(p.lng, p.id).toBeGreaterThan(-82);
+      expect(p.lng, p.id).toBeLessThan(-65);
+    });
+    // Source accuracy (Sulley CR): IGN / INAIGEM surveyed summits, each
+    // new record carries its source.
+    const byId = Object.fromEntries(andes.map((p) => [p.id, p]));
+    expect(byId['monte-pissis'].elevationM).toBe(6788);
+    expect(byId['cerro-bonete'].name).toBe('Cerro Bonete Chico');
+    expect(byId['nevado-tres-cruces'].elevationM).toBe(6749);
+    expect(byId['nevado-tres-cruces'].lat).toBeCloseTo(-27.098889, 6);
+    expect(byId['nevado-tres-cruces'].lng).toBeCloseTo(-68.777778, 6);
+    expect(byId['mercedario'].elevationM).toBe(6715);
+    expect(byId['coropuna'].elevationM).toBe(6424);
+    expect(byId['coropuna'].lat).toBeCloseTo(-15.546083, 6);
+    expect(byId['coropuna'].lng).toBeCloseTo(-72.660175, 6);
+    for (const id of ['monte-pissis', 'cerro-bonete', 'nevado-tres-cruces',
+      'llullaillaco', 'mercedario', 'yerupaja', 'coropuna', 'alpamayo']) {
+      expect(byId[id].source, id).toMatch(/^https:\/\//);
+    }
+  });
 });
