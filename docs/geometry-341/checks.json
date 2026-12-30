@@ -1,0 +1,4581 @@
+{
+  "baseline": {
+    "world": {
+      "cn": "Self-intersection[113.58365360457 23.0988934517558]",
+      "fr": "Self-intersection[-2.62033560614233 47.5270440172133]",
+      "br": "Self-intersection[-49.4522516394812 -1.85143267014658]",
+      "ru": "Self-intersection[166.006438741468 60.3920477972422]",
+      "de": "Self-intersection[12.7055619605563 54.3989262629638]",
+      "no": "Self-intersection[6.2367701376276 59.8310850929056]",
+      "fi": "Ring Self-intersection[21.517751 60.567328]",
+      "vn": "Self-intersection[106.752691801612 10.5625789020114]",
+      "ro": "Self-intersection[28.9025103825603 44.5853591411398]",
+      "ie": "Self-intersection[-9.79189379554026 53.6088645869543]",
+      "gb": "Ring Self-intersection[-7.277252 57.147935]",
+      "gr": "Self-intersection[26.293956 35.288032097488]",
+      "ci": "Self-intersection[-3.72873899767505 5.22521382185867]",
+      "sn": "Self-intersection[-16.6837410748921 14.0749199564183]",
+      "sa": "Self-intersection[48.5003934854733 28.3968334040264]",
+      "pk": "Self-intersection[67.4690908855252 24.0569793399889]",
+      "th": "Self-intersection[102.085481376024 12.5043662020468]",
+      "bd": "Self-intersection[90.4701406836699 23.0082579689031]",
+      "cu": "Self-intersection[-80.4092164931649 22.0776838027722]",
+      "co": "Self-intersection[-77.673217741419 2.86507557124868]",
+      "us": "Self-intersection[-73.3027251170683 40.6296824825944]",
+      "ca": "Self-intersection[-92.1803845639567 69.6348377966928]",
+      "pa": "Self-intersection[-77.8443551640228 8.20075457785483]",
+      "eg": "Self-intersection[35.212088 22.786263]",
+      "gm": "Self-intersection[-16.2008117824344 13.2631791166596]",
+      "gl": "Self-intersection[-42.4707772521237 61.440150933797]",
+      "mg": "Self-intersection[49.576443999293 -12.5309768188294]",
+      "cn-tw": "Self-intersection[120.330153639372 22.5348479688635]",
+      "jp": "Nested shells[144.448253 43.942206]",
+      "is": "Self-intersection[-15.3990207971453 64.3779476850915]",
+      "fj": "Self-intersection[-178.587917255111 -19.1236492159121]",
+      "bs": "Ring Self-intersection[-73.879709 22.67182]",
+      "pf": "Self-intersection[-138.544894788472 -20.7847155408771]",
+      "ki": "Self-intersection[173.031511780245 1.7359277359692]",
+      "mh": "Self-intersection[168.121480905225 5.60107224014955]",
+      "bm": "Self-intersection[-64.8587203568435 32.2573605236329]",
+      "fo": "Self-intersection[-6.53900420936614 62.3687802706228]",
+      "ck": "Self-intersection[-159.770527713793 -18.8397761079783]"
+    },
+    "ch": {},
+    "us": {},
+    "nyc": {
+      "5": "Ring Self-intersection[-73.9056 40.8398]",
+      "7": "Ring Self-intersection[-73.9094 40.8341]",
+      "8": "Self-intersection[-73.8876 40.8225]",
+      "12": "Ring Self-intersection[-73.8917 40.8051]",
+      "14": "Ring Self-intersection[-73.9129 40.8748]",
+      "20": "Ring Self-intersection[-73.9094 40.8341]",
+      "24": "Ring Self-intersection[-73.7916 40.8579]",
+      "27": "Ring Self-intersection[-73.9183 40.8758]",
+      "29": "Ring Self-intersection[-73.85 40.8087]",
+      "30": "Self-intersection[-73.8256 40.8112]",
+      "32": "Ring Self-intersection[-73.9147 40.8619]",
+      "35": "Ring Self-intersection[-73.8703 40.8466]",
+      "36": "Ring Self-intersection[-73.8395 40.8347]",
+      "49": "Ring Self-intersection[-73.8866 40.6443]",
+      "50": "Self-intersection[-74.0069 40.6661]",
+      "52": "Self-intersection[-73.9974 40.5701]",
+      "56": "Self-intersection[-73.9947 40.704]",
+      "63": "Ring Self-intersection[-73.863 40.6565]",
+      "65": "Ring Self-intersection[-73.9293 40.7274]",
+      "77": "Self-intersection[-73.9178333333333 40.6093]",
+      "83": "Self-intersection[-73.9446 40.5752]",
+      "85": "Ring Self-intersection[-73.8786 40.6391]",
+      "88": "Ring Self-intersection[-74.0285 40.6442]",
+      "91": "Ring Self-intersection[-74.0088 40.7524]",
+      "93": "Ring Self-intersection[-73.9299 40.795]",
+      "96": "Ring Self-intersection[-73.9664 40.7192]",
+      "97": "Self-intersection[-74.0178 40.7039]",
+      "101": "Ring Self-intersection[-73.9345 40.8359]",
+      "103": "Ring Self-intersection[-73.9958 40.7714]",
+      "104": "Ring Self-intersection[-73.9213 40.8588]",
+      "106": "Ring Self-intersection[-73.9591 40.8212]",
+      "110": "Ring Self-intersection[-73.973 40.7351]",
+      "112": "Ring Self-intersection[-73.9716 40.7276]",
+      "113": "Ring Self-intersection[-74.0131 40.7215]",
+      "116": "Ring Self-intersection[-73.9423 40.7772]",
+      "117": "Ring Self-intersection[-73.988 40.7816]",
+      "120": "Self-intersection[-73.9321 40.8697666666667]",
+      "121": "Self-intersection[-73.9465 40.8459]",
+      "122": "Ring Self-intersection[-74.0122 40.7407]",
+      "125": "Ring Self-intersection[-73.8914 40.776]",
+      "128": "Ring Self-intersection[-73.7682 40.7794]",
+      "131": "Ring Self-intersection[-73.8847 40.5683]",
+      "133": "Self-intersection[-73.8593 40.785]",
+      "135": "Ring Self-intersection[-73.7551 40.7717]",
+      "139": "Self-intersection[-73.7435 40.5946]",
+      "146": "Ring Self-intersection[-73.8604 40.6578]",
+      "150": "Ring Self-intersection[-73.8195 40.7085]",
+      "151": "Ring Self-intersection[-73.8195 40.7085]",
+      "154": "Ring Self-intersection[-73.9544 40.748]",
+      "155": "Ring Self-intersection[-73.9234 40.7181]",
+      "161": "Self-intersection[-73.8404 40.6686]",
+      "170": "Ring Self-intersection[-73.8033 40.5952]",
+      "171": "Ring Self-intersection[-73.7415 40.6349]",
+      "178": "Ring Self-intersection[-73.9458 40.7375]",
+      "179": "Ring Self-intersection[-73.7965 40.7956]",
+      "180": "Ring Self-intersection[-73.8545 40.7006]",
+      "182": "Ring Self-intersection[-74.2093 40.5105]",
+      "184": "Ring Self-intersection[-74.0736 40.5784]",
+      "185": "Ring Self-intersection[-74.1503 40.5329]",
+      "186": "Ring Self-intersection[-74.1548 40.6377]",
+      "187": "Ring Self-intersection[-74.0764 40.578]",
+      "188": "Ring Self-intersection[-74.202 40.5918]",
+      "190": "Ring Self-intersection[-74.1212 40.6414]",
+      "191": "Ring Self-intersection[-74.06 40.6128]",
+      "192": "Self-intersection[-74.0729 40.6384]",
+      "195": "Self-intersection[-74.2428 40.528]",
+      "196": "Self-intersection[-74.1162 40.6423]"
+    },
+    "no": {
+      "34": "Self-intersection[9.7445 62.2697]",
+      "42": "Self-intersection[7.0103 59.1927]",
+      "46": "Self-intersection[7.3798 60.6776]",
+      "50": "Self-intersection[10.8443 63.4294]"
+    },
+    "ca": {},
+    "jp": {
+      "38": "Self-intersection[132.427180049875 33.0487042394015]",
+      "34": "Self-intersection[132.267154113557 34.2524588644264]",
+      "01": "Self-intersection[144.449 43.942]",
+      "47": "Too few points in geometry component[123.62 25.774]"
+    },
+    "au": {
+      "NT": "Self-intersection[132.415564356436 -12.2840495049505]",
+      "TAS": "Self-intersection[148.106 -40.53]"
+    },
+    "ph": {
+      "PH-01": "Ring Self-intersection[119.924377441407 15.8066396713257]"
+    },
+    "br": {
+      "CE": "Ring Self-intersection[-39.99941 -2.842737]",
+      "MA": "Ring Self-intersection[-44.909326 -1.325444]",
+      "MT": "Ring Self-intersection[-53.87182 -17.921417]",
+      "PA": "Ring Self-intersection[-46.147327 -1.125001]",
+      "RJ": "Ring Self-intersection[-43.168507 -22.915481]",
+      "RO": "Ring Self-intersection[-60.360833 -13.299324]",
+      "RR": "Ring Self-intersection[-59.912557 3.147637]",
+      "RS": "Ring Self-intersection[-51.812406 -31.816772]",
+      "SC": "Ring Self-intersection[-53.720454 -26.559912]",
+      "SP": "Ring Self-intersection[-46.133267 -23.856877]",
+      "TO": "Ring Self-intersection[-47.031021 -8.98549]"
+    },
+    "fr": {
+      "HDF": "Self-intersection[1.856213 49.701407]",
+      "GES": "Self-intersection[3.537802 48.61342]",
+      "PAC": "Self-intersection[5.725818 43.536978]",
+      "ARA": "Self-intersection[3.165827 45.289781]",
+      "NAQ": "Self-intersection[0.10675 46.195384]",
+      "OCC": "Self-intersection[1.902268 44.361721]",
+      "BFC": "Self-intersection[4.362173 47.065138]",
+      "PDL": "Self-intersection[-0.184377 47.70529]",
+      "BRE": "Self-intersection[-2.943857 48.171593]",
+      "NOR": "Self-intersection[0.55029 48.867303]",
+      "COR": "Self-intersection[9.227424 41.855498]",
+      "CVL": "Self-intersection[2.424184 47.608698]",
+      "IDF": "Self-intersection[2.598977 48.748288]"
+    },
+    "de": {},
+    "it": {
+      "21": "Self-intersection[8.164123 45.167371]",
+      "25": "Self-intersection[9.333574 45.292681]",
+      "32": "Self-intersection[11.201162 46.347028]",
+      "42": "Self-intersection[8.630561 44.381895]",
+      "45": "Self-intersection[10.808445 44.130503]",
+      "57": "Self-intersection[13.853485 43.067357]",
+      "34": "Self-intersection[11.330999 45.469715]",
+      "36": "Self-intersection[13.588514 45.806482]",
+      "65": "Self-intersection[14.08158 42.00522]",
+      "67": "Self-intersection[14.501851 41.593892]",
+      "75": "Self-intersection[17.448406 40.554904]",
+      "77": "Self-intersection[15.939801 40.638091]",
+      "78": "Self-intersection[16.384666 38.568026]",
+      "72": "Self-intersection[14.707405 41.006332]",
+      "62": "Self-intersection[13.158069 41.617644]",
+      "52": "Self-intersection[11.186924 44.054071]",
+      "82": "Self-intersection[14.730652 37.748743]",
+      "88": "Self-intersection[9.493557 39.622208]",
+      "55": "Self-intersection[12.442771 42.689679]"
+    },
+    "es": {
+      "PV": "Self-intersection[-2.895385 43.047482]",
+      "AR": "Self-intersection[-1.258345 41.060923]",
+      "CT": "Self-intersection[1.392678 41.575028]",
+      "EX": "Self-intersection[-5.346127 39.237028]",
+      "AN": "Self-intersection[-5.152548 37.661918]",
+      "GA": "Self-intersection[-8.333431 42.801421]",
+      "CL": "Self-intersection[-4.47033 41.302633]",
+      "VC": "Self-intersection[-0.897906 38.770043]",
+      "CM": "Self-intersection[-4.766148 39.434353]"
+    },
+    "mx": {},
+    "gb": {
+      "NIR": "Self-intersection[-6.506936 54.916028]",
+      "WLS": "Self-intersection[-3.088669 51.687646]",
+      "ENG": "Self-intersection[-2.034358 52.585871]",
+      "SCT": "Self-intersection[-4.250975 55.685955]"
+    },
+    "in": {},
+    "nz": {},
+    "ar": {}
+  },
+  "pilot": {
+    "world": {
+      "current": {
+        "invalid": {
+          "no": "Self-intersection[6.2367701376276 59.8310850929056]",
+          "us": "Self-intersection[-73.3027251170683 40.6296824825944]",
+          "jp": "Nested shells[144.448253 43.942206]"
+        },
+        "overlap": [],
+        "voids": 5,
+        "differences": [
+          {
+            "id": "ar",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "il",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "no",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "us",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "ph",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "jp",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [
+              [
+                144.450328,
+                43.942124
+              ]
+            ],
+            "extraWitnesses": [
+              [
+                144.450328,
+                43.942124
+              ]
+            ]
+          }
+        ]
+      },
+      "maximum": {
+        "invalid": {},
+        "overlap": [],
+        "voids": 0,
+        "differences": [
+          {
+            "id": "ar",
+            "areaDiffPct": 0.11624,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "il",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "no",
+            "areaDiffPct": 1.32334,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "us",
+            "areaDiffPct": 0.18267,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [
+              [
+                -81.773457,
+                24.564032
+              ],
+              [
+                -89.175896,
+                29.493049
+              ],
+              [
+                -169.873699,
+                63.101895
+              ],
+              [
+                -170.888745,
+                63.419868
+              ],
+              [
+                -82.114249,
+                24.575304
+              ],
+              [
+                -81.491227,
+                24.661953
+              ],
+              [
+                -81.54688,
+                25.871893
+              ],
+              [
+                -118.245814,
+                33.73798
+              ],
+              [
+                -75.872569,
+                37.202881
+              ],
+              [
+                -166.527228,
+                66.126065
+              ],
+              [
+                -165.119808,
+                66.473804
+              ]
+            ],
+            "extraWitnesses": [
+              [
+                -81.554127,
+                24.638374
+              ],
+              [
+                -82.245508,
+                26.662584
+              ],
+              [
+                -88.664299,
+                30.235989
+              ],
+              [
+                -72.966775,
+                40.701678
+              ],
+              [
+                -170.873451,
+                63.419318
+              ],
+              [
+                -82.112701,
+                24.580186
+              ],
+              [
+                -81.540796,
+                25.875698
+              ],
+              [
+                -90.710376,
+                29.055081
+              ],
+              [
+                -90.44742,
+                29.24492
+              ],
+              [
+                -89.928963,
+                29.280911
+              ],
+              [
+                -167.025789,
+                65.979112
+              ],
+              [
+                -166.542054,
+                66.127631
+              ]
+            ]
+          },
+          {
+            "id": "ph",
+            "areaDiffPct": 1.45017,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": [
+              [
+                121.240786,
+                9.612189
+              ]
+            ]
+          },
+          {
+            "id": "jp",
+            "areaDiffPct": 0.88901,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": [
+              [
+                144.450328,
+                43.942124
+              ]
+            ]
+          }
+        ]
+      },
+      "optimized-roundtrip": {
+        "invalid": {},
+        "overlap": [],
+        "voids": 0,
+        "differences": [
+          {
+            "id": "ar",
+            "areaDiffPct": 0.11594,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "il",
+            "areaDiffPct": 0.00025,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "no",
+            "areaDiffPct": 1.32043,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "us",
+            "areaDiffPct": 0.18195,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [
+              [
+                -81.773457,
+                24.564032
+              ],
+              [
+                -89.175896,
+                29.493049
+              ],
+              [
+                -169.873699,
+                63.101895
+              ],
+              [
+                -170.888745,
+                63.419868
+              ],
+              [
+                -82.114249,
+                24.575304
+              ],
+              [
+                -81.491227,
+                24.661953
+              ],
+              [
+                -81.54688,
+                25.871893
+              ],
+              [
+                -118.245814,
+                33.73798
+              ],
+              [
+                -75.872569,
+                37.202881
+              ],
+              [
+                -166.527228,
+                66.126065
+              ],
+              [
+                -165.119808,
+                66.473804
+              ]
+            ],
+            "extraWitnesses": [
+              [
+                -81.554128,
+                24.638374
+              ],
+              [
+                -82.245507,
+                26.662584
+              ],
+              [
+                -88.664298,
+                30.235988
+              ],
+              [
+                -72.966832,
+                40.701678
+              ],
+              [
+                -170.87345,
+                63.419318
+              ],
+              [
+                -82.112701,
+                24.580187
+              ],
+              [
+                -81.540959,
+                25.875698
+              ],
+              [
+                -90.710376,
+                29.055081
+              ],
+              [
+                -90.445206,
+                29.248623
+              ],
+              [
+                -89.928964,
+                29.28091
+              ],
+              [
+                -167.026002,
+                65.979112
+              ],
+              [
+                -166.542054,
+                66.127631
+              ]
+            ]
+          },
+          {
+            "id": "ph",
+            "areaDiffPct": 1.44489,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": [
+              [
+                121.240786,
+                9.612189
+              ]
+            ]
+          },
+          {
+            "id": "jp",
+            "areaDiffPct": 0.88527,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": [
+              [
+                144.450327,
+                43.942125
+              ]
+            ]
+          }
+        ]
+      },
+      "vw-roundtrip": {
+        "invalid": {},
+        "overlap": [],
+        "voids": 0,
+        "differences": [
+          {
+            "id": "ar",
+            "areaDiffPct": 0.11624,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "il",
+            "areaDiffPct": 0.00025,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "no",
+            "areaDiffPct": 1.32339,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "us",
+            "areaDiffPct": 0.18268,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [
+              [
+                -81.773457,
+                24.564032
+              ],
+              [
+                -89.175896,
+                29.493049
+              ],
+              [
+                -169.873699,
+                63.101895
+              ],
+              [
+                -170.888745,
+                63.419868
+              ],
+              [
+                -82.114249,
+                24.575304
+              ],
+              [
+                -81.491227,
+                24.661953
+              ],
+              [
+                -81.54688,
+                25.871893
+              ],
+              [
+                -118.245814,
+                33.73798
+              ],
+              [
+                -75.872569,
+                37.202881
+              ],
+              [
+                -166.527228,
+                66.126065
+              ],
+              [
+                -165.119808,
+                66.473804
+              ]
+            ],
+            "extraWitnesses": [
+              [
+                -81.554128,
+                24.638374
+              ],
+              [
+                -82.245507,
+                26.662584
+              ],
+              [
+                -88.664298,
+                30.235988
+              ],
+              [
+                -72.966774,
+                40.701678
+              ],
+              [
+                -170.87345,
+                63.419318
+              ],
+              [
+                -82.112701,
+                24.580187
+              ],
+              [
+                -81.540797,
+                25.875698
+              ],
+              [
+                -90.710376,
+                29.055081
+              ],
+              [
+                -90.447421,
+                29.24492
+              ],
+              [
+                -89.928964,
+                29.28091
+              ],
+              [
+                -167.025789,
+                65.979112
+              ],
+              [
+                -166.542054,
+                66.127631
+              ]
+            ]
+          },
+          {
+            "id": "ph",
+            "areaDiffPct": 1.4502,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": [
+              [
+                121.240786,
+                9.612189
+              ]
+            ]
+          },
+          {
+            "id": "jp",
+            "areaDiffPct": 0.889,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": [
+              [
+                144.450327,
+                43.942125
+              ]
+            ]
+          }
+        ]
+      },
+      "overview-roundtrip": {
+        "invalid": {
+          "no": "Self-intersection[5.12298454875658 61.9486179999832]",
+          "us": "Self-intersection[-171.007416197274 63.4307946609827]",
+          "jp": "Nested shells[144.448251807283 43.9422062815242]"
+        },
+        "overlap": [],
+        "voids": 1,
+        "differences": [
+          {
+            "id": "ar",
+            "areaDiffPct": 0.07332,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "il",
+            "areaDiffPct": 0.00025,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "no",
+            "areaDiffPct": 0.8743,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [
+              [
+                18.317624,
+                69.707404
+              ]
+            ],
+            "extraWitnesses": []
+          },
+          {
+            "id": "us",
+            "areaDiffPct": 0.11643,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [
+              [
+                -81.773457,
+                24.564032
+              ],
+              [
+                -89.175896,
+                29.493049
+              ],
+              [
+                -169.510041,
+                63.373562
+              ],
+              [
+                -81.491227,
+                24.661953
+              ],
+              [
+                -90.441691,
+                29.249783
+              ],
+              [
+                -89.071918,
+                29.544481
+              ],
+              [
+                -118.245814,
+                33.73798
+              ],
+              [
+                -166.527228,
+                66.126065
+              ],
+              [
+                -165.119808,
+                66.473804
+              ]
+            ],
+            "extraWitnesses": [
+              [
+                -80.640665,
+                28.201891
+              ],
+              [
+                -88.630584,
+                30.232449
+              ],
+              [
+                -72.946546,
+                40.708198
+              ],
+              [
+                -169.501825,
+                63.375596
+              ],
+              [
+                -82.112549,
+                24.575303
+              ],
+              [
+                -90.724573,
+                29.052172
+              ],
+              [
+                -90.44592,
+                29.247707
+              ],
+              [
+                -167.122319,
+                65.946397
+              ],
+              [
+                -166.612279,
+                66.108547
+              ]
+            ]
+          },
+          {
+            "id": "ph",
+            "areaDiffPct": 0.86207,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": [
+              [
+                121.241094,
+                9.615078
+              ]
+            ]
+          },
+          {
+            "id": "jp",
+            "areaDiffPct": 0.57416,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [
+              [
+                144.450328,
+                43.942124
+              ]
+            ],
+            "extraWitnesses": [
+              [
+                144.450327,
+                43.942125
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "japan": {
+      "current": {
+        "invalid": {
+          "38": "Self-intersection[132.427180049875 33.0487042394015]",
+          "34": "Self-intersection[132.267154113557 34.2524588644264]",
+          "01": "Self-intersection[144.449 43.942]",
+          "47": "Too few points in geometry component[123.62 25.774]"
+        },
+        "overlap": [
+          [
+            "46",
+            "45"
+          ],
+          [
+            "44",
+            "40"
+          ],
+          [
+            "44",
+            "43"
+          ],
+          [
+            "40",
+            "41"
+          ],
+          [
+            "40",
+            "43"
+          ],
+          [
+            "41",
+            "42"
+          ],
+          [
+            "43",
+            "45"
+          ],
+          [
+            "36",
+            "37"
+          ],
+          [
+            "36",
+            "39"
+          ],
+          [
+            "38",
+            "39"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "32",
+            "31"
+          ],
+          [
+            "32",
+            "34"
+          ],
+          [
+            "35",
+            "34"
+          ],
+          [
+            "31",
+            "28"
+          ],
+          [
+            "28",
+            "26"
+          ],
+          [
+            "28",
+            "27"
+          ],
+          [
+            "26",
+            "18"
+          ],
+          [
+            "26",
+            "27"
+          ],
+          [
+            "26",
+            "25"
+          ],
+          [
+            "26",
+            "29"
+          ],
+          [
+            "18",
+            "17"
+          ],
+          [
+            "18",
+            "21"
+          ],
+          [
+            "18",
+            "25"
+          ],
+          [
+            "17",
+            "16"
+          ],
+          [
+            "17",
+            "21"
+          ],
+          [
+            "16",
+            "15"
+          ],
+          [
+            "16",
+            "20"
+          ],
+          [
+            "16",
+            "21"
+          ],
+          [
+            "15",
+            "10"
+          ],
+          [
+            "06",
+            "05"
+          ],
+          [
+            "06",
+            "04"
+          ],
+          [
+            "06",
+            "07"
+          ],
+          [
+            "05",
+            "02"
+          ],
+          [
+            "05",
+            "03"
+          ],
+          [
+            "02",
+            "03"
+          ],
+          [
+            "04",
+            "07"
+          ],
+          [
+            "07",
+            "08"
+          ],
+          [
+            "07",
+            "10"
+          ],
+          [
+            "07",
+            "09"
+          ],
+          [
+            "08",
+            "12"
+          ],
+          [
+            "08",
+            "11"
+          ],
+          [
+            "12",
+            "13"
+          ],
+          [
+            "12",
+            "11"
+          ],
+          [
+            "13",
+            "14"
+          ],
+          [
+            "13",
+            "11"
+          ],
+          [
+            "13",
+            "19"
+          ],
+          [
+            "14",
+            "22"
+          ],
+          [
+            "14",
+            "19"
+          ],
+          [
+            "22",
+            "23"
+          ],
+          [
+            "22",
+            "19"
+          ],
+          [
+            "23",
+            "20"
+          ],
+          [
+            "24",
+            "21"
+          ],
+          [
+            "24",
+            "25"
+          ],
+          [
+            "24",
+            "29"
+          ],
+          [
+            "30",
+            "27"
+          ],
+          [
+            "30",
+            "29"
+          ],
+          [
+            "27",
+            "29"
+          ],
+          [
+            "33",
+            "34"
+          ],
+          [
+            "10",
+            "09"
+          ],
+          [
+            "10",
+            "11"
+          ],
+          [
+            "20",
+            "21"
+          ],
+          [
+            "20",
+            "19"
+          ],
+          [
+            "21",
+            "25"
+          ],
+          [
+            "11",
+            "19"
+          ]
+        ],
+        "voids": 422,
+        "differences": [
+          {
+            "id": "46",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "44",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "40",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "41",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "42",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "43",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "45",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "36",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "37",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "38",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "39",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "32",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "35",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "31",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "28",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "26",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "18",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "17",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "16",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "15",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "06",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "05",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "02",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "03",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "04",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "07",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "08",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "12",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "13",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "14",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "22",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "23",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "24",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "30",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "27",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "33",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "34",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "01",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [
+              [
+                144.448,
+                43.942
+              ]
+            ],
+            "extraWitnesses": [
+              [
+                144.448,
+                43.942
+              ]
+            ]
+          },
+          {
+            "id": "47",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [
+              [
+                123.62,
+                25.774
+              ]
+            ],
+            "extraWitnesses": [
+              [
+                123.62,
+                25.774
+              ]
+            ]
+          },
+          {
+            "id": "10",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "20",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "09",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "21",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "25",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "11",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "19",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "29",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          }
+        ]
+      },
+      "maximum": {
+        "invalid": {},
+        "overlap": [],
+        "voids": 0,
+        "differences": [
+          {
+            "id": "46",
+            "areaDiffPct": 4.79748,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "44",
+            "areaDiffPct": 3.77979,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "40",
+            "areaDiffPct": 3.35256,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "41",
+            "areaDiffPct": 2.34625,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "42",
+            "areaDiffPct": 6.3308,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "43",
+            "areaDiffPct": 2.2666,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "45",
+            "areaDiffPct": 1.76338,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "36",
+            "areaDiffPct": 3.86096,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "37",
+            "areaDiffPct": 2.84583,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "38",
+            "areaDiffPct": 4.60813,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "39",
+            "areaDiffPct": 3.8836,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "32",
+            "areaDiffPct": 2.25524,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "35",
+            "areaDiffPct": 4.34148,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "31",
+            "areaDiffPct": 5.42616,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "28",
+            "areaDiffPct": 2.28853,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "26",
+            "areaDiffPct": 4.2499,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "18",
+            "areaDiffPct": 5.73619,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "17",
+            "areaDiffPct": 5.85269,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "16",
+            "areaDiffPct": 1.48215,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "15",
+            "areaDiffPct": 2.64767,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "06",
+            "areaDiffPct": 1.49968,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "05",
+            "areaDiffPct": 2.04378,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "02",
+            "areaDiffPct": 3.161,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "03",
+            "areaDiffPct": 1.65577,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "04",
+            "areaDiffPct": 2.7051,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "07",
+            "areaDiffPct": 1.67779,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "08",
+            "areaDiffPct": 1.74758,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "12",
+            "areaDiffPct": 6.14693,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "13",
+            "areaDiffPct": 3.45199,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "14",
+            "areaDiffPct": 5.52405,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "22",
+            "areaDiffPct": 3.5928,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "23",
+            "areaDiffPct": 4.29424,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "24",
+            "areaDiffPct": 4.83151,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "30",
+            "areaDiffPct": 3.88983,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "27",
+            "areaDiffPct": 0.27727,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "33",
+            "areaDiffPct": 2.38508,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "34",
+            "areaDiffPct": 3.21727,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "01",
+            "areaDiffPct": 1.74471,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [
+              [
+                144.448,
+                43.942
+              ]
+            ],
+            "extraWitnesses": [
+              [
+                144.450328,
+                43.942124
+              ]
+            ]
+          },
+          {
+            "id": "47",
+            "areaDiffPct": 4.27821,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": [
+              [
+                123.619843,
+                25.774034
+              ]
+            ]
+          },
+          {
+            "id": "10",
+            "areaDiffPct": 2.65653,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "20",
+            "areaDiffPct": 1.73155,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "09",
+            "areaDiffPct": 0.72071,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "21",
+            "areaDiffPct": 2.16476,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "25",
+            "areaDiffPct": 1.27816,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "11",
+            "areaDiffPct": 0.13974,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "19",
+            "areaDiffPct": 1.27751,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "29",
+            "areaDiffPct": 2.55758,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          }
+        ]
+      },
+      "optimized-roundtrip": {
+        "invalid": {},
+        "overlap": [],
+        "voids": 0,
+        "differences": [
+          {
+            "id": "46",
+            "areaDiffPct": 4.79922,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "44",
+            "areaDiffPct": 3.77563,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "40",
+            "areaDiffPct": 3.35441,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "41",
+            "areaDiffPct": 2.34447,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "42",
+            "areaDiffPct": 6.33726,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "43",
+            "areaDiffPct": 2.26705,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "45",
+            "areaDiffPct": 1.76247,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "36",
+            "areaDiffPct": 3.86139,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "37",
+            "areaDiffPct": 2.84648,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "38",
+            "areaDiffPct": 4.60632,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "39",
+            "areaDiffPct": 3.88252,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "32",
+            "areaDiffPct": 2.25012,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "35",
+            "areaDiffPct": 4.34034,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "31",
+            "areaDiffPct": 5.42414,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "28",
+            "areaDiffPct": 2.29056,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "26",
+            "areaDiffPct": 4.24575,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "18",
+            "areaDiffPct": 5.73783,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "17",
+            "areaDiffPct": 5.84787,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "16",
+            "areaDiffPct": 1.48202,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "15",
+            "areaDiffPct": 2.64533,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "06",
+            "areaDiffPct": 1.49929,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "05",
+            "areaDiffPct": 2.04458,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "02",
+            "areaDiffPct": 3.1591,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "03",
+            "areaDiffPct": 1.65517,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "04",
+            "areaDiffPct": 2.70366,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "07",
+            "areaDiffPct": 1.6775,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "08",
+            "areaDiffPct": 1.74771,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "12",
+            "areaDiffPct": 6.14721,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "13",
+            "areaDiffPct": 3.44358,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "14",
+            "areaDiffPct": 5.51821,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "22",
+            "areaDiffPct": 3.5916,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "23",
+            "areaDiffPct": 4.29051,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "24",
+            "areaDiffPct": 4.83234,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "30",
+            "areaDiffPct": 3.88886,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "27",
+            "areaDiffPct": 0.27327,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "33",
+            "areaDiffPct": 2.38382,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "34",
+            "areaDiffPct": 3.21812,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "01",
+            "areaDiffPct": 1.74474,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [
+              [
+                144.448,
+                43.942
+              ]
+            ],
+            "extraWitnesses": [
+              [
+                144.450329,
+                43.942125
+              ]
+            ]
+          },
+          {
+            "id": "47",
+            "areaDiffPct": 4.2797,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": [
+              [
+                123.619844,
+                25.774034
+              ]
+            ]
+          },
+          {
+            "id": "10",
+            "areaDiffPct": 2.65599,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "20",
+            "areaDiffPct": 1.73051,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "09",
+            "areaDiffPct": 0.72075,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "21",
+            "areaDiffPct": 2.16476,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "25",
+            "areaDiffPct": 1.27825,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "11",
+            "areaDiffPct": 0.14006,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "19",
+            "areaDiffPct": 1.27743,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "29",
+            "areaDiffPct": 2.5576,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          }
+        ]
+      },
+      "vw-roundtrip": {
+        "invalid": {},
+        "overlap": [],
+        "voids": 0,
+        "differences": [
+          {
+            "id": "46",
+            "areaDiffPct": 4.79743,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "44",
+            "areaDiffPct": 3.77969,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "40",
+            "areaDiffPct": 3.35254,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "41",
+            "areaDiffPct": 2.3462,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "42",
+            "areaDiffPct": 6.33072,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "43",
+            "areaDiffPct": 2.26663,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "45",
+            "areaDiffPct": 1.7633,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "36",
+            "areaDiffPct": 3.86094,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "37",
+            "areaDiffPct": 2.8457,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "38",
+            "areaDiffPct": 4.6082,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "39",
+            "areaDiffPct": 3.88355,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "32",
+            "areaDiffPct": 2.2552,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "35",
+            "areaDiffPct": 4.34148,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "31",
+            "areaDiffPct": 5.42605,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "28",
+            "areaDiffPct": 2.28852,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "26",
+            "areaDiffPct": 4.2499,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "18",
+            "areaDiffPct": 5.73606,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "17",
+            "areaDiffPct": 5.85266,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "16",
+            "areaDiffPct": 1.48219,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "15",
+            "areaDiffPct": 2.64771,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "06",
+            "areaDiffPct": 1.4997,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "05",
+            "areaDiffPct": 2.0438,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "02",
+            "areaDiffPct": 3.16102,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "03",
+            "areaDiffPct": 1.65577,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "04",
+            "areaDiffPct": 2.7051,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "07",
+            "areaDiffPct": 1.67782,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "08",
+            "areaDiffPct": 1.74757,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "12",
+            "areaDiffPct": 6.14693,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "13",
+            "areaDiffPct": 3.45196,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "14",
+            "areaDiffPct": 5.52401,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "22",
+            "areaDiffPct": 3.59281,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "23",
+            "areaDiffPct": 4.29423,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "24",
+            "areaDiffPct": 4.83152,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "30",
+            "areaDiffPct": 3.88981,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "27",
+            "areaDiffPct": 0.27722,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "33",
+            "areaDiffPct": 2.38507,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "34",
+            "areaDiffPct": 3.21733,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "01",
+            "areaDiffPct": 1.74469,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [
+              [
+                144.448,
+                43.942
+              ]
+            ],
+            "extraWitnesses": [
+              [
+                144.450329,
+                43.942125
+              ]
+            ]
+          },
+          {
+            "id": "47",
+            "areaDiffPct": 4.27804,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": [
+              [
+                123.619844,
+                25.774034
+              ]
+            ]
+          },
+          {
+            "id": "10",
+            "areaDiffPct": 2.65659,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "20",
+            "areaDiffPct": 1.73155,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "09",
+            "areaDiffPct": 0.72072,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "21",
+            "areaDiffPct": 2.16478,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "25",
+            "areaDiffPct": 1.27825,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "11",
+            "areaDiffPct": 0.13978,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "19",
+            "areaDiffPct": 1.27754,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "29",
+            "areaDiffPct": 2.5576,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          }
+        ]
+      },
+      "overview-roundtrip": {
+        "invalid": {},
+        "overlap": [],
+        "voids": 0,
+        "differences": [
+          {
+            "id": "46",
+            "areaDiffPct": 4.94629,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "44",
+            "areaDiffPct": 3.67904,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "40",
+            "areaDiffPct": 3.27789,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "41",
+            "areaDiffPct": 2.29577,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "42",
+            "areaDiffPct": 6.83104,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "43",
+            "areaDiffPct": 2.32509,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "45",
+            "areaDiffPct": 1.62067,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "36",
+            "areaDiffPct": 3.84636,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "37",
+            "areaDiffPct": 2.95325,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "38",
+            "areaDiffPct": 4.63964,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "39",
+            "areaDiffPct": 3.76323,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "32",
+            "areaDiffPct": 2.25544,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "35",
+            "areaDiffPct": 4.26393,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "31",
+            "areaDiffPct": 5.22469,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "28",
+            "areaDiffPct": 2.30194,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "26",
+            "areaDiffPct": 4.07266,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "18",
+            "areaDiffPct": 5.63095,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "17",
+            "areaDiffPct": 5.66399,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "16",
+            "areaDiffPct": 1.45903,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "15",
+            "areaDiffPct": 2.62029,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "06",
+            "areaDiffPct": 1.40568,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "05",
+            "areaDiffPct": 1.97923,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "02",
+            "areaDiffPct": 3.11612,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "03",
+            "areaDiffPct": 1.63262,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "04",
+            "areaDiffPct": 2.64906,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "07",
+            "areaDiffPct": 1.65816,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "08",
+            "areaDiffPct": 1.71194,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "12",
+            "areaDiffPct": 6.17758,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "13",
+            "areaDiffPct": 3.7302,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "14",
+            "areaDiffPct": 5.43214,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "22",
+            "areaDiffPct": 3.52116,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "23",
+            "areaDiffPct": 4.10244,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "24",
+            "areaDiffPct": 4.78977,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "30",
+            "areaDiffPct": 3.92318,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "27",
+            "areaDiffPct": 0.97153,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "33",
+            "areaDiffPct": 2.26992,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "34",
+            "areaDiffPct": 3.17038,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "01",
+            "areaDiffPct": 1.72953,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [
+              [
+                144.448,
+                43.942
+              ]
+            ],
+            "extraWitnesses": [
+              [
+                144.450329,
+                43.942125
+              ]
+            ]
+          },
+          {
+            "id": "47",
+            "areaDiffPct": 4.70884,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": [
+              [
+                123.619844,
+                25.774034
+              ]
+            ]
+          },
+          {
+            "id": "10",
+            "areaDiffPct": 2.64785,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "20",
+            "areaDiffPct": 1.67263,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "09",
+            "areaDiffPct": 0.65297,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "21",
+            "areaDiffPct": 2.05682,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "25",
+            "areaDiffPct": 1.24491,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "11",
+            "areaDiffPct": 0.32845,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "19",
+            "areaDiffPct": 1.20358,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "29",
+            "areaDiffPct": 2.46067,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          }
+        ]
+      }
+    },
+    "argentina": {
+      "current": {
+        "invalid": {},
+        "overlap": [
+          [
+            "B",
+            "C"
+          ],
+          [
+            "B",
+            "X"
+          ],
+          [
+            "B",
+            "E"
+          ],
+          [
+            "B",
+            "L"
+          ],
+          [
+            "K",
+            "F"
+          ],
+          [
+            "K",
+            "A"
+          ],
+          [
+            "K",
+            "T"
+          ],
+          [
+            "H",
+            "W"
+          ],
+          [
+            "H",
+            "P"
+          ],
+          [
+            "H",
+            "G"
+          ],
+          [
+            "U",
+            "R"
+          ],
+          [
+            "X",
+            "S"
+          ],
+          [
+            "X",
+            "G"
+          ],
+          [
+            "E",
+            "S"
+          ],
+          [
+            "Y",
+            "A"
+          ],
+          [
+            "L",
+            "D"
+          ],
+          [
+            "F",
+            "J"
+          ],
+          [
+            "F",
+            "D"
+          ],
+          [
+            "M",
+            "Q"
+          ],
+          [
+            "M",
+            "J"
+          ],
+          [
+            "Q",
+            "R"
+          ],
+          [
+            "A",
+            "G"
+          ],
+          [
+            "A",
+            "T"
+          ],
+          [
+            "J",
+            "D"
+          ],
+          [
+            "S",
+            "G"
+          ],
+          [
+            "G",
+            "T"
+          ]
+        ],
+        "voids": 484,
+        "differences": [
+          {
+            "id": "B",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "K",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "H",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "U",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "C",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "W",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "X",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "E",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "P",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "Y",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "L",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "F",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "M",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "N",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "Q",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "R",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "A",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "J",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "D",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "Z",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "S",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "G",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "V",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "T",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          }
+        ]
+      },
+      "maximum": {
+        "invalid": {},
+        "overlap": [],
+        "voids": 0,
+        "differences": [
+          {
+            "id": "B",
+            "areaDiffPct": 0.58215,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "K",
+            "areaDiffPct": 2.32263,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "H",
+            "areaDiffPct": 12.61495,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "U",
+            "areaDiffPct": 0.49316,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "C",
+            "areaDiffPct": 0.38522,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "W",
+            "areaDiffPct": 0.87955,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "X",
+            "areaDiffPct": 4.48034,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "E",
+            "areaDiffPct": 0.82411,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "P",
+            "areaDiffPct": 0.70609,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "Y",
+            "areaDiffPct": 1.45468,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "L",
+            "areaDiffPct": 6.06089,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "F",
+            "areaDiffPct": 1.55417,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "M",
+            "areaDiffPct": 1.19648,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "N",
+            "areaDiffPct": 1.37846,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "Q",
+            "areaDiffPct": 0.80189,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "R",
+            "areaDiffPct": 0.80691,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "A",
+            "areaDiffPct": 2.35887,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "J",
+            "areaDiffPct": 0.85596,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "D",
+            "areaDiffPct": 0.45353,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "Z",
+            "areaDiffPct": 0.68011,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "S",
+            "areaDiffPct": 5.46104,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "G",
+            "areaDiffPct": 4.18834,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "V",
+            "areaDiffPct": 2.18083,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "T",
+            "areaDiffPct": 1.16712,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          }
+        ]
+      },
+      "optimized-roundtrip": {
+        "invalid": {},
+        "overlap": [],
+        "voids": 0,
+        "differences": [
+          {
+            "id": "B",
+            "areaDiffPct": 0.58235,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "K",
+            "areaDiffPct": 2.32033,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "H",
+            "areaDiffPct": 12.61459,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "U",
+            "areaDiffPct": 0.49362,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "C",
+            "areaDiffPct": 0.3851,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "W",
+            "areaDiffPct": 0.8795,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "X",
+            "areaDiffPct": 4.4813,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "E",
+            "areaDiffPct": 0.82436,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "P",
+            "areaDiffPct": 0.70589,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "Y",
+            "areaDiffPct": 1.45382,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "L",
+            "areaDiffPct": 6.06392,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "F",
+            "areaDiffPct": 1.55376,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "M",
+            "areaDiffPct": 1.19758,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "N",
+            "areaDiffPct": 1.37911,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "Q",
+            "areaDiffPct": 0.79984,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "R",
+            "areaDiffPct": 0.80476,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "A",
+            "areaDiffPct": 2.35755,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "J",
+            "areaDiffPct": 0.85543,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "D",
+            "areaDiffPct": 0.45326,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "Z",
+            "areaDiffPct": 0.67999,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "S",
+            "areaDiffPct": 5.45857,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "G",
+            "areaDiffPct": 4.186,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "V",
+            "areaDiffPct": 2.18091,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "T",
+            "areaDiffPct": 1.16586,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          }
+        ]
+      },
+      "vw-roundtrip": {
+        "invalid": {},
+        "overlap": [],
+        "voids": 0,
+        "differences": [
+          {
+            "id": "B",
+            "areaDiffPct": 0.58215,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "K",
+            "areaDiffPct": 2.32264,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "H",
+            "areaDiffPct": 12.61499,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "U",
+            "areaDiffPct": 0.49316,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "C",
+            "areaDiffPct": 0.3851,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "W",
+            "areaDiffPct": 0.87956,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "X",
+            "areaDiffPct": 4.48035,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "E",
+            "areaDiffPct": 0.82412,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "P",
+            "areaDiffPct": 0.70607,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "Y",
+            "areaDiffPct": 1.45466,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "L",
+            "areaDiffPct": 6.06091,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "F",
+            "areaDiffPct": 1.55417,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "M",
+            "areaDiffPct": 1.19649,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "N",
+            "areaDiffPct": 1.37847,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "Q",
+            "areaDiffPct": 0.80187,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "R",
+            "areaDiffPct": 0.8069,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "A",
+            "areaDiffPct": 2.35884,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "J",
+            "areaDiffPct": 0.85597,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "D",
+            "areaDiffPct": 0.45354,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "Z",
+            "areaDiffPct": 0.68011,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "S",
+            "areaDiffPct": 5.46103,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "G",
+            "areaDiffPct": 4.18834,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "V",
+            "areaDiffPct": 2.18085,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "T",
+            "areaDiffPct": 1.16716,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          }
+        ]
+      },
+      "overview-roundtrip": {
+        "invalid": {},
+        "overlap": [],
+        "voids": 0,
+        "differences": [
+          {
+            "id": "B",
+            "areaDiffPct": 0.57813,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "K",
+            "areaDiffPct": 2.29484,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "H",
+            "areaDiffPct": 12.60773,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "U",
+            "areaDiffPct": 0.48791,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "C",
+            "areaDiffPct": 0.67748,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "W",
+            "areaDiffPct": 0.85479,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "X",
+            "areaDiffPct": 4.46155,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "E",
+            "areaDiffPct": 0.80467,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "P",
+            "areaDiffPct": 0.67428,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "Y",
+            "areaDiffPct": 1.4258,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "L",
+            "areaDiffPct": 6.05883,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "F",
+            "areaDiffPct": 1.5303,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "M",
+            "areaDiffPct": 1.18835,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "N",
+            "areaDiffPct": 1.31947,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "Q",
+            "areaDiffPct": 0.77801,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "R",
+            "areaDiffPct": 0.79819,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "A",
+            "areaDiffPct": 2.33594,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "J",
+            "areaDiffPct": 0.83249,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "D",
+            "areaDiffPct": 0.44893,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "Z",
+            "areaDiffPct": 0.67335,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "S",
+            "areaDiffPct": 5.43814,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "G",
+            "areaDiffPct": 4.16857,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "V",
+            "areaDiffPct": 2.19103,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          },
+          {
+            "id": "T",
+            "areaDiffPct": 1.10815,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          }
+        ]
+      }
+    },
+    "nyc": {
+      "current": {
+        "invalid": {
+          "97": "Self-intersection[-74.0178 40.7039]"
+        },
+        "overlap": [],
+        "voids": 0,
+        "differences": [
+          {
+            "id": "97",
+            "areaDiffPct": 0.0,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          }
+        ]
+      },
+      "maximum": {
+        "invalid": {},
+        "overlap": [],
+        "voids": 0,
+        "differences": [
+          {
+            "id": "97",
+            "areaDiffPct": 1.41279,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          }
+        ]
+      },
+      "optimized-roundtrip": {
+        "invalid": {},
+        "overlap": [],
+        "voids": 0,
+        "differences": [
+          {
+            "id": "97",
+            "areaDiffPct": 1.4101,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          }
+        ]
+      },
+      "vw-roundtrip": {
+        "invalid": {},
+        "overlap": [],
+        "voids": 0,
+        "differences": [
+          {
+            "id": "97",
+            "areaDiffPct": 1.41241,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          }
+        ]
+      },
+      "overview-roundtrip": {
+        "invalid": {},
+        "overlap": [],
+        "voids": 0,
+        "differences": [
+          {
+            "id": "97",
+            "areaDiffPct": 1.51272,
+            "partsDelta": 0,
+            "holesDelta": 0,
+            "missingWitnesses": [],
+            "extraWitnesses": []
+          }
+        ]
+      }
+    }
+  },
+  "views": {
+    "fjords": {
+      "samples": 699,
+      "current": [
+        0.484,
+        2.446,
+        3.296
+      ],
+      "optimized-roundtrip": [
+        0.0,
+        0.131,
+        0.336
+      ],
+      "overview-roundtrip": [
+        0.031,
+        1.373,
+        2.186
+      ],
+      "vw-roundtrip": [
+        0.0,
+        0.0,
+        0.054
+      ]
+    },
+    "maine": {
+      "samples": 445,
+      "current": [
+        0.536,
+        3.637,
+        4.91
+      ],
+      "optimized-roundtrip": [
+        0.0,
+        0.243,
+        0.481
+      ],
+      "overview-roundtrip": [
+        0.001,
+        1.972,
+        2.757
+      ],
+      "vw-roundtrip": [
+        0.0,
+        0.001,
+        0.001
+      ]
+    },
+    "visayas": {
+      "samples": 185,
+      "current": [
+        0.383,
+        2.169,
+        3.58
+      ],
+      "optimized-roundtrip": [
+        0.0,
+        0.155,
+        0.34
+      ],
+      "overview-roundtrip": [
+        0.174,
+        1.727,
+        2.161
+      ],
+      "vw-roundtrip": [
+        0.0,
+        0.001,
+        0.001
+      ]
+    },
+    "haifa": {
+      "samples": 112,
+      "current": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "optimized-roundtrip": [
+        0.0,
+        0.001,
+        0.001
+      ],
+      "overview-roundtrip": [
+        0.0,
+        0.001,
+        0.001
+      ],
+      "vw-roundtrip": [
+        0.0,
+        0.001,
+        0.001
+      ]
+    },
+    "nagasaki": {
+      "samples": 125,
+      "current": [
+        1.759,
+        13.057,
+        17.92
+      ],
+      "optimized-roundtrip": [
+        0.0,
+        0.001,
+        0.377
+      ],
+      "overview-roundtrip": [
+        0.001,
+        1.836,
+        2.48
+      ],
+      "vw-roundtrip": [
+        0.0,
+        0.001,
+        0.001
+      ]
+    },
+    "nagasaki-OSM-reference": {
+      "samples": 31008,
+      "current": [
+        5.83,
+        46.239,
+        64.201
+      ],
+      "optimized-roundtrip": [
+        2.891,
+        45.854,
+        65.849
+      ],
+      "maximum": [
+        2.892,
+        45.853,
+        65.848
+      ]
+    },
+    "hokkaido": {
+      "samples": 8,
+      "current": [
+        0.624,
+        17.19,
+        20.112
+      ],
+      "optimized-roundtrip": [
+        0.001,
+        0.002,
+        0.002
+      ],
+      "overview-roundtrip": [
+        0.001,
+        1.556,
+        2.393
+      ],
+      "vw-roundtrip": [
+        0.001,
+        0.002,
+        0.002
+      ]
+    },
+    "santa-cruz": {
+      "samples": 30,
+      "current": [
+        4.192,
+        15.762,
+        17.973
+      ],
+      "optimized-roundtrip": [
+        0.001,
+        0.002,
+        0.322
+      ],
+      "overview-roundtrip": [
+        0.001,
+        2.22,
+        2.885
+      ],
+      "vw-roundtrip": [
+        0.001,
+        0.001,
+        0.002
+      ]
+    },
+    "parana": {
+      "samples": 29,
+      "current": [
+        1.346,
+        3.381,
+        5.287
+      ],
+      "optimized-roundtrip": [
+        0.0,
+        0.072,
+        0.131
+      ],
+      "overview-roundtrip": [
+        0.778,
+        2.268,
+        2.328
+      ],
+      "vw-roundtrip": [
+        0.0,
+        0.001,
+        0.001
+      ]
+    },
+    "manhattan": {
+      "samples": 460,
+      "current": [
+        0.546,
+        1.284,
+        2.172
+      ],
+      "optimized-roundtrip": [
+        0.005,
+        0.201,
+        0.303
+      ],
+      "overview-roundtrip": [
+        0.169,
+        0.996,
+        1.565
+      ],
+      "vw-roundtrip": [
+        0.0,
+        0.045,
+        0.187
+      ]
+    }
+  },
+  "osmDPValidity": "Self-intersection[129.239088872281 33.0001589044878]"
+}

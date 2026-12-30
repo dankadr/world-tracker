@@ -1,0 +1,335 @@
+{
+  "sourceCount": 47,
+  "duplicateISO": 0,
+  "rows": [
+    {
+      "id": "46",
+      "matches": 1,
+      "nePoints": 497,
+      "osmPoints": 194350,
+      "disagreementPct": 20.276
+    },
+    {
+      "id": "44",
+      "matches": 1,
+      "nePoints": 246,
+      "osmPoints": 46530,
+      "disagreementPct": 6.844
+    },
+    {
+      "id": "40",
+      "matches": 1,
+      "nePoints": 277,
+      "osmPoints": 27455,
+      "disagreementPct": 7.732
+    },
+    {
+      "id": "41",
+      "matches": 1,
+      "nePoints": 141,
+      "osmPoints": 20539,
+      "disagreementPct": 10.508
+    },
+    {
+      "id": "42",
+      "matches": 1,
+      "nePoints": 778,
+      "osmPoints": 258565,
+      "disagreementPct": 15.791
+    },
+    {
+      "id": "43",
+      "matches": 1,
+      "nePoints": 363,
+      "osmPoints": 58351,
+      "disagreementPct": 9.575
+    },
+    {
+      "id": "45",
+      "matches": 1,
+      "nePoints": 248,
+      "osmPoints": 34386,
+      "disagreementPct": 5.801
+    },
+    {
+      "id": "36",
+      "matches": 1,
+      "nePoints": 155,
+      "osmPoints": 28235,
+      "disagreementPct": 6.673
+    },
+    {
+      "id": "37",
+      "matches": 1,
+      "nePoints": 177,
+      "osmPoints": 42537,
+      "disagreementPct": 15.208
+    },
+    {
+      "id": "38",
+      "matches": 1,
+      "nePoints": 348,
+      "osmPoints": 91286,
+      "disagreementPct": 10.606
+    },
+    {
+      "id": "39",
+      "matches": 1,
+      "nePoints": 256,
+      "osmPoints": 57079,
+      "disagreementPct": 8.142
+    },
+    {
+      "id": "32",
+      "matches": 1,
+      "nePoints": 356,
+      "osmPoints": 72940,
+      "disagreementPct": 6.821
+    },
+    {
+      "id": "35",
+      "matches": 1,
+      "nePoints": 389,
+      "osmPoints": 70212,
+      "disagreementPct": 9.143
+    },
+    {
+      "id": "31",
+      "matches": 1,
+      "nePoints": 165,
+      "osmPoints": 22939,
+      "disagreementPct": 9.817
+    },
+    {
+      "id": "28",
+      "matches": 1,
+      "nePoints": 270,
+      "osmPoints": 48591,
+      "disagreementPct": 5.529
+    },
+    {
+      "id": "26",
+      "matches": 1,
+      "nePoints": 250,
+      "osmPoints": 36699,
+      "disagreementPct": 11.923
+    },
+    {
+      "id": "18",
+      "matches": 1,
+      "nePoints": 254,
+      "osmPoints": 38902,
+      "disagreementPct": 12.826
+    },
+    {
+      "id": "17",
+      "matches": 1,
+      "nePoints": 222,
+      "osmPoints": 33644,
+      "disagreementPct": 9.102
+    },
+    {
+      "id": "16",
+      "matches": 1,
+      "nePoints": 145,
+      "osmPoints": 17342,
+      "disagreementPct": 9.085
+    },
+    {
+      "id": "15",
+      "matches": 1,
+      "nePoints": 317,
+      "osmPoints": 54273,
+      "disagreementPct": 5.791
+    },
+    {
+      "id": "06",
+      "matches": 1,
+      "nePoints": 187,
+      "osmPoints": 21358,
+      "disagreementPct": 4.607
+    },
+    {
+      "id": "05",
+      "matches": 1,
+      "nePoints": 239,
+      "osmPoints": 23682,
+      "disagreementPct": 3.841
+    },
+    {
+      "id": "02",
+      "matches": 1,
+      "nePoints": 370,
+      "osmPoints": 42300,
+      "disagreementPct": 3.263
+    },
+    {
+      "id": "03",
+      "matches": 1,
+      "nePoints": 341,
+      "osmPoints": 63032,
+      "disagreementPct": 2.738
+    },
+    {
+      "id": "04",
+      "matches": 1,
+      "nePoints": 301,
+      "osmPoints": 63749,
+      "disagreementPct": 6.611
+    },
+    {
+      "id": "07",
+      "matches": 1,
+      "nePoints": 237,
+      "osmPoints": 37739,
+      "disagreementPct": 3.953
+    },
+    {
+      "id": "08",
+      "matches": 1,
+      "nePoints": 132,
+      "osmPoints": 14806,
+      "disagreementPct": 7.141
+    },
+    {
+      "id": "12",
+      "matches": 1,
+      "nePoints": 173,
+      "osmPoints": 25858,
+      "disagreementPct": 7.136
+    },
+    {
+      "id": "13",
+      "matches": 1,
+      "nePoints": 310,
+      "osmPoints": 71485,
+      "disagreementPct": 26.464
+    },
+    {
+      "id": "14",
+      "matches": 1,
+      "nePoints": 151,
+      "osmPoints": 24874,
+      "disagreementPct": 13.221
+    },
+    {
+      "id": "22",
+      "matches": 1,
+      "nePoints": 269,
+      "osmPoints": 44445,
+      "disagreementPct": 6.648
+    },
+    {
+      "id": "23",
+      "matches": 1,
+      "nePoints": 214,
+      "osmPoints": 20233,
+      "disagreementPct": 7.555
+    },
+    {
+      "id": "24",
+      "matches": 1,
+      "nePoints": 312,
+      "osmPoints": 67251,
+      "disagreementPct": 9.2
+    },
+    {
+      "id": "30",
+      "matches": 1,
+      "nePoints": 164,
+      "osmPoints": 41976,
+      "disagreementPct": 9.475
+    },
+    {
+      "id": "27",
+      "matches": 1,
+      "nePoints": 98,
+      "osmPoints": 13605,
+      "disagreementPct": 16.846
+    },
+    {
+      "id": "33",
+      "matches": 1,
+      "nePoints": 212,
+      "osmPoints": 36928,
+      "disagreementPct": 6.937
+    },
+    {
+      "id": "34",
+      "matches": 1,
+      "nePoints": 299,
+      "osmPoints": 55070,
+      "disagreementPct": 7.783
+    },
+    {
+      "id": "01",
+      "matches": 1,
+      "nePoints": 747,
+      "osmPoints": 123893,
+      "disagreementPct": 2.374
+    },
+    {
+      "id": "47",
+      "matches": 1,
+      "nePoints": 645,
+      "osmPoints": 94914,
+      "disagreementPct": 48.367
+    },
+    {
+      "id": "10",
+      "matches": 1,
+      "nePoints": 215,
+      "osmPoints": 19693,
+      "disagreementPct": 8.869
+    },
+    {
+      "id": "20",
+      "matches": 1,
+      "nePoints": 322,
+      "osmPoints": 37329,
+      "disagreementPct": 6.774
+    },
+    {
+      "id": "09",
+      "matches": 1,
+      "nePoints": 138,
+      "osmPoints": 17742,
+      "disagreementPct": 6.101
+    },
+    {
+      "id": "21",
+      "matches": 1,
+      "nePoints": 254,
+      "osmPoints": 30275,
+      "disagreementPct": 8.536
+    },
+    {
+      "id": "25",
+      "matches": 1,
+      "nePoints": 118,
+      "osmPoints": 17561,
+      "disagreementPct": 9.575
+    },
+    {
+      "id": "11",
+      "matches": 1,
+      "nePoints": 89,
+      "osmPoints": 10829,
+      "disagreementPct": 10.623
+    },
+    {
+      "id": "19",
+      "matches": 1,
+      "nePoints": 127,
+      "osmPoints": 19864,
+      "disagreementPct": 9.774
+    },
+    {
+      "id": "29",
+      "matches": 1,
+      "nePoints": 151,
+      "osmPoints": 12867,
+      "disagreementPct": 11.485
+    }
+  ]
+}

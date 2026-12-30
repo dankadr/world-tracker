@@ -1,0 +1,290 @@
+{
+  "world": {
+    "current": {
+      "threshold": 0,
+      "points": 25426,
+      "geo": {
+        "raw": 583705,
+        "gzip": 213590,
+        "br": 201795
+      },
+      "topo": {
+        "raw": 371979,
+        "gzip": 151144,
+        "br": 145852
+      }
+    },
+    "maximum": {
+      "threshold": 0,
+      "points": 71203,
+      "geo": {
+        "raw": 1631025,
+        "gzip": 572170,
+        "br": 545935
+      },
+      "topo": {
+        "raw": 949823,
+        "gzip": 364039,
+        "br": 355463
+      }
+    },
+    "optimized": {
+      "threshold": 0.001,
+      "points": 64263,
+      "geo": {
+        "raw": 2536620,
+        "gzip": 1026291,
+        "br": 995650
+      },
+      "topo": {
+        "raw": 865520,
+        "gzip": 333657,
+        "br": 326148
+      }
+    },
+    "vw": {
+      "threshold": 0.001,
+      "points": 70197,
+      "geo": {
+        "raw": 2771041,
+        "gzip": 1121864,
+        "br": 1087652
+      },
+      "topo": {
+        "raw": 938308,
+        "gzip": 360439,
+        "br": 351900
+      }
+    },
+    "overview": {
+      "threshold": 0.006,
+      "points": 34030,
+      "geo": {
+        "raw": 1343991,
+        "gzip": 544662,
+        "br": 527555
+      },
+      "topo": {
+        "raw": 485384,
+        "gzip": 193978,
+        "br": 187895
+      }
+    }
+  },
+  "japan": {
+    "current": {
+      "threshold": 0,
+      "points": 6054,
+      "geo": {
+        "raw": 107257,
+        "gzip": 30556,
+        "br": 29326
+      },
+      "topo": {
+        "raw": 93548,
+        "gzip": 29344,
+        "br": 27769
+      }
+    },
+    "maximum": {
+      "threshold": 0,
+      "points": 12669,
+      "geo": {
+        "raw": 294418,
+        "gzip": 97549,
+        "br": 88080
+      },
+      "topo": {
+        "raw": 136529,
+        "gzip": 54671,
+        "br": 54067
+      }
+    },
+    "optimized": {
+      "threshold": 0.0005,
+      "points": 12284,
+      "geo": {
+        "raw": 460550,
+        "gzip": 171922,
+        "br": 154990
+      },
+      "topo": {
+        "raw": 132917,
+        "gzip": 53287,
+        "br": 52705
+      }
+    },
+    "vw": {
+      "threshold": 0.0005,
+      "points": 12631,
+      "geo": {
+        "raw": 473412,
+        "gzip": 176666,
+        "br": 159262
+      },
+      "topo": {
+        "raw": 136277,
+        "gzip": 54576,
+        "br": 53980
+      }
+    },
+    "overview": {
+      "threshold": 0.003,
+      "points": 7832,
+      "geo": {
+        "raw": 295731,
+        "gzip": 110903,
+        "br": 101816
+      },
+      "topo": {
+        "raw": 92892,
+        "gzip": 38263,
+        "br": 37713
+      }
+    }
+  },
+  "argentina": {
+    "current": {
+      "threshold": 0,
+      "points": 3695,
+      "geo": {
+        "raw": 68308,
+        "gzip": 20469,
+        "br": 19592
+      },
+      "topo": {
+        "raw": 52516,
+        "gzip": 17360,
+        "br": 16721
+      }
+    },
+    "maximum": {
+      "threshold": 0,
+      "points": 10735,
+      "geo": {
+        "raw": 257868,
+        "gzip": 90460,
+        "br": 73738
+      },
+      "topo": {
+        "raw": 105159,
+        "gzip": 42393,
+        "br": 41822
+      }
+    },
+    "optimized": {
+      "threshold": 0.0005,
+      "points": 10151,
+      "geo": {
+        "raw": 390312,
+        "gzip": 154265,
+        "br": 125516
+      },
+      "topo": {
+        "raw": 100764,
+        "gzip": 40753,
+        "br": 40136
+      }
+    },
+    "vw": {
+      "threshold": 0.0005,
+      "points": 10669,
+      "geo": {
+        "raw": 410043,
+        "gzip": 161746,
+        "br": 130766
+      },
+      "topo": {
+        "raw": 104474,
+        "gzip": 42118,
+        "br": 41540
+      }
+    },
+    "overview": {
+      "threshold": 0.003,
+      "points": 6177,
+      "geo": {
+        "raw": 238562,
+        "gzip": 95794,
+        "br": 79561
+      },
+      "topo": {
+        "raw": 67156,
+        "gzip": 28252,
+        "br": 27647
+      }
+    }
+  },
+  "nyc": {
+    "current": {
+      "threshold": 0,
+      "points": 329,
+      "geo": {
+        "raw": 6409,
+        "gzip": 1291,
+        "br": 1215
+      },
+      "topo": {
+        "raw": 4959,
+        "gzip": 1121,
+        "br": 1084
+      }
+    },
+    "maximum": {
+      "threshold": 0,
+      "points": 724,
+      "geo": {
+        "raw": 28519,
+        "gzip": 11036,
+        "br": 10567
+      },
+      "topo": {
+        "raw": 10922,
+        "gzip": 5149,
+        "br": 4942
+      }
+    },
+    "optimized": {
+      "threshold": 1e-05,
+      "points": 344,
+      "geo": {
+        "raw": 13676,
+        "gzip": 5408,
+        "br": 5118
+      },
+      "topo": {
+        "raw": 5717,
+        "gzip": 2835,
+        "br": 2703
+      }
+    },
+    "vw": {
+      "threshold": 1e-05,
+      "points": 559,
+      "geo": {
+        "raw": 22099,
+        "gzip": 8613,
+        "br": 8217
+      },
+      "topo": {
+        "raw": 8738,
+        "gzip": 4202,
+        "br": 4040
+      }
+    },
+    "overview": {
+      "threshold": 6.000000000000001e-05,
+      "points": 178,
+      "geo": {
+        "raw": 7190,
+        "gzip": 2928,
+        "br": 2753
+      },
+      "topo": {
+        "raw": 3348,
+        "gzip": 1734,
+        "br": 1653
+      }
+    }
+  }
+}
