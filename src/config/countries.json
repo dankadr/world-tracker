@@ -83,7 +83,8 @@
     "minZoom": 2,
     "maxZoom": 18,
     "visitedColor": "#0055A4",
-    "visitedHover": "#003d75"
+    "visitedHover": "#003d75",
+    "dataAttribution": "Contains information from <a href=\"https://opendata.paris.fr/explore/dataset/quartier_paris/\">Quartiers administratifs</a> (Ville de Paris), made available under the <a href=\"https://opendatacommons.org/licenses/odbl/1-0/\">Open Database License (ODbL)</a>; <a href=\"https://github.com/dankadr/world-tracker/blob/main/src/data/paris.json\">derivative database</a>"
   },
   {
     "id": "no",
