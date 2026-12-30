@@ -29,9 +29,9 @@ function saveLocal(set, userId) {
 
 // Pending per-account mutations: id -> { on, version }. Persisted so a
 // debounced change that has not reached the server yet (logout, page
-// close, failed PUT) is reconciled on the next login GET instead of
+// close, failed PATCH) is reconciled on the next login GET instead of
 // being overwritten by a stale remote set. An entry is cleared only
-// when a PUT carrying that exact version succeeds, or when a GET shows
+// when a PATCH carrying that exact version succeeds, or when a GET shows
 // the remote set already satisfies it.
 function pendingKey(userId) {
   return storagePrefix(userId) + 'visited-' + TRACKER_ID + '-pending';
@@ -73,8 +73,8 @@ function recordPending(userId, id, on) {
   savePending(userId, pending);
 }
 
-// Clear entries a successful PUT carried, unless a newer mutation of
-// the same id replaced the entry while the PUT was in flight.
+// Clear entries a successful PATCH carried, unless a newer mutation of
+// the same id replaced the entry while the PATCH was in flight.
 function clearPendingCarried(userId, carried) {
   if (!userId || !carried || carried.size === 0) return;
   const pending = loadPending(userId);
@@ -101,35 +101,27 @@ async function fetchVisitedRemote(token) {
   } catch { return null; }
 }
 
-async function saveVisitedRemote(set, token) {
+async function patchVisitedRemote(id, on, token) {
   try {
     const res = await fetch(`/api/visited/${TRACKER_ID}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ regions: [...set] }),
-      // Let an in-flight write finish even if the page closes, so the
-      // beforeunload flush never has to race an older full-set PUT.
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      // Per-ID idempotent intent: never a full-set replacement, so a
+      // toggle before the login GET establishes the server baseline
+      // cannot delete remote-only records (PR #312 review).
+      body: JSON.stringify({ region: id, action: on ? 'add' : 'remove' }),
       keepalive: true,
     });
-    if (!res.ok) {
-      console.error(`saveVisitedRemote PUT failed: ${res.status}`);
-      return false;
-    }
+    if (!res.ok) { console.error(`patchVisitedRemote PATCH failed: ${res.status}`); return false; }
     return true;
-  } catch (err) {
-    console.error('saveVisitedRemote network error:', err);
-    return false;
-  }
+  } catch (err) { console.error('patchVisitedRemote network error:', err); return false; }
 }
 
 // --------------- shared store ---------------
 // PeaksLayer (map) and PeaksPanel (sidebar) both consume this hook. They
 // MUST share one state and one persistence owner: with per-component state,
 // a toggle on one surface was invisible to the other and its debounced
-// full-set PUT overwrote the first surface's summits (PR #312 review).
+// full-set write overwrote the first surface's summits (PR #312 review).
 // So the state lives in this module-level store; every hook instance
 // subscribes to the same snapshot, and writes are debounced + serialized
 // per identity here, not per component.
@@ -151,30 +143,23 @@ const store = {
   sessionGeneration: 0,
   guestGeneration: 0,
   migrationGeneration: 0,
-  // identityKey -> { timer, set, token, userId } pending debounced PUT
+  // identityKey -> { timer, set, token, userId } pending debounced PATCH
   pendingSaves: new Map(),
-  // identityKey -> Promise chain serializing PUTs for that identity
+  // identityKey -> Promise chain serializing PATCHes for that identity
   writeChains: new Map(),
-  // identityKey -> number of PUTs currently in flight
+  // identityKey -> number of PATCHes currently in flight
   writesInFlight: new Map(),
   // identityKey -> { sessionGeneration, migrationId, ackWatermark } login GET in flight
   syncing: new Map(),
   // identityKey -> sessionGeneration whose login GET already completed
   syncedSession: new Map(),
-  // Monotonic sequence stamped on every acknowledged PUT, and the latest
+  // Monotonic sequence stamped on every acknowledged PATCH, and the latest
   // acknowledged mutation per identity/id. A login GET captures the
   // sequence when it starts (its watermark); mutations acknowledged
   // after that point are newer than the GET snapshot, so reconciliation
   // re-applies them instead of letting the stale snapshot erase them.
   ackSequence: 0,
   acknowledged: new Map(),
-  // identityKeys with an established server baseline for the current
-  // login session (a successful GET). A full-set PUT from an optimistic
-  // local view before that baseline exists can delete server records
-  // the client has never seen (empty cache, delayed/failed login GET),
-  // so writes are gated on this; pending receipts retain the intent
-  // until the GET lands and the merged set can be PUT safely.
-  baselineKnown: new Set(),
 };
 
 function identityKey(userId) {
@@ -199,68 +184,48 @@ function getSnapshot() {
   return store.visited;
 }
 
-// Bind a PUT body to the exact pending-mutation versions it carries,
-// captured when the save is scheduled. Capturing at execution time is
-// wrong for a queued PUT: mutations recorded while it waited behind an
-// older PUT are not in its body, yet would be acknowledged (receipt
-// cleared) when it succeeds, then lost if their own PUT fails. The
-// consistency filter additionally drops any entry this body contradicts.
-function snapshotCarried(set, userId) {
-  const carried = new Map();
-  for (const [id, entry] of loadPending(userId)) {
-    if (entry.on === set.has(id)) carried.set(id, entry);
-  }
-  return carried;
-}
-
 function recordAcknowledged(userId, carried) {
   if (!carried || carried.size === 0) return;
   store.ackSequence += 1;
   const key = identityKey(userId);
   let byId = store.acknowledged.get(key);
-  if (!byId) {
-    byId = new Map();
-    store.acknowledged.set(key, byId);
-  }
-  for (const [id, entry] of carried) {
-    byId.set(id, { on: entry.on, seq: store.ackSequence });
-  }
+  if (!byId) { byId = new Map(); store.acknowledged.set(key, byId); }
+  for (const [id, entry] of carried) byId.set(id, { on: entry.on, seq: store.ackSequence });
 }
 
-function scheduleSave(set, userId, token) {
+// Debounce, then send one serialized PATCH per pending intent, captured
+// with exact versions when the batch fires. Each success clears only
+// that version's receipt; a toggle during the batch records a newer
+// version and schedules its own batch.
+function scheduleSave(_set, userId, token) {
   if (!token || !userId) return;
   const key = identityKey(userId);
-  // No server baseline yet this session: never send an incomplete
-  // full replacement. The pending receipts keep the intent; the login
-  // GET (or its retry) reconciles and schedules the merged set.
-  if (!store.baselineKnown.has(key)) return;
   const existing = store.pendingSaves.get(key);
   if (existing) clearTimeout(existing.timer);
-  const pendingSave = { timer: null, set, token, userId, carried: snapshotCarried(set, userId) };
-  const timer = setTimeout(() => {
+  const pendingSave = { timer: null, token, userId };
+  pendingSave.timer = setTimeout(() => {
     store.pendingSaves.delete(key);
+    const batch = loadPending(userId);
+    if (batch.size === 0) return;
     const chain = store.writeChains.get(key) || Promise.resolve();
     const next = chain.then(async () => {
-      // Baseline may have been invalidated (logout/login) while this
-      // PUT was debounced/queued; skip it and keep the receipts for
-      // the fresh GET reconciliation instead of writing blind.
-      if (!store.baselineKnown.has(key)) return;
       store.writesInFlight.set(key, (store.writesInFlight.get(key) || 0) + 1);
       try {
-        const ok = await saveVisitedRemote(set, pendingSave.token);
-        if (ok) {
-          recordAcknowledged(userId, pendingSave.carried);
-          clearPendingCarried(userId, pendingSave.carried);
-          invalidateBulkCache(pendingSave.token);
+        for (const [id, entry] of batch) {
+          const ok = await patchVisitedRemote(id, entry.on, pendingSave.token);
+          if (ok) {
+            const carried = new Map([[id, entry]]);
+            recordAcknowledged(userId, carried);
+            clearPendingCarried(userId, carried);
+            invalidateBulkCache(pendingSave.token);
+          }
         }
       } finally {
         store.writesInFlight.set(key, Math.max(0, (store.writesInFlight.get(key) || 1) - 1));
       }
     });
-    // Keep the chain alive even if one write fails.
     store.writeChains.set(key, next.catch(() => {}));
   }, DEBOUNCE_MS);
-  pendingSave.timer = timer;
   store.pendingSaves.set(key, pendingSave);
 }
 
@@ -280,7 +245,7 @@ function startSync(userId, token) {
   const sync = {
     sessionGeneration: store.sessionGeneration,
     migrationId: store.migrationGeneration,
-    // Watermark: PUTs acknowledged after this point postdate the GET
+    // Watermark: PATCHes acknowledged after this point postdate the GET
     // snapshot. Reusing an in-flight sync keeps the original watermark.
     ackWatermark: store.ackSequence,
     token,
@@ -290,18 +255,15 @@ function startSync(userId, token) {
   fetchVisitedRemote(token).then((remote) => {
     if (store.syncing.get(key) === sync) store.syncing.delete(key);
     if (!remote) {
-      // No baseline was established: keep the optimistic local set and
-      // the pending receipts, and keep full-set PUTs gated. A toggle
-      // retries the GET; the next successful sync reconciles and PUTs
-      // the merged set, so server records are never overwritten blind.
-      store.baselineKnown.delete(key);
+      // Keep the optimistic local set. Pending mutations stay recorded,
+      // so the next login/token-ready sync reconciles them; a toggle
+      // meanwhile PATCHes only its own intent.
       return;
     }
-    store.baselineKnown.add(key);
     store.syncedSession.set(key, sync.sessionGeneration);
 
     // Reconcile: remote set, then mutations acknowledged after this
-    // GET began (their PUT already succeeded, so the snapshot may
+    // GET began (their PATCH already succeeded, so the snapshot may
     // predate them and must not erase them), then this identity's
     // still-pending mutations (guest migration claim, pre-logout
     // debounced toggles, toggles during the fetch) on top. Pending
@@ -318,7 +280,7 @@ function startSync(userId, token) {
     // Satisfaction is judged against the effective server state
     // (snapshot + post-watermark acknowledgements), not the raw
     // snapshot: a pending removal is not done just because a stale
-    // snapshot lacks an id an acknowledged PUT has since added.
+    // snapshot lacks an id an acknowledged PATCH has since added.
     const effectiveRemote = new Set(merged);
     const satisfied = new Map();
     let hasUnsatisfiedPending = false;
@@ -339,10 +301,8 @@ function startSync(userId, token) {
     if (store.identity === userId && store.sessionGeneration === sync.sessionGeneration) {
       setVisited(merged);
     }
-    // Only unsatisfied pending mutations need a new PUT. A merged set
-    // that differs from the snapshot solely by already-acknowledged
-    // mutations is already on the server; re-PUTting the stale-based
-    // merge could overwrite newer remote state for no benefit.
+    // Only unsatisfied pending mutations need PATCHes; acknowledged
+    // intent is already on the server.
     if (hasUnsatisfiedPending) {
       scheduleSave(merged, userId, sync.token);
     }
@@ -360,7 +320,7 @@ function syncIdentity(userId, token, isLoggedIn) {
   if (store.identity === effectiveUserId) {
     store.token = token;
     if (effectiveUserId && token) {
-      // Keep a pending debounced PUT on the freshest token, and start
+      // Keep a pending debounced PATCH on the freshest token, and start
       // the login sync when the token becomes ready after the identity
       // transition (or retry it after a failed GET in this session).
       const key = identityKey(effectiveUserId);
@@ -378,9 +338,6 @@ function syncIdentity(userId, token, isLoggedIn) {
   const prevIdentity = store.identity;
   store.sessionGeneration += 1;
   if (!effectiveUserId) store.guestGeneration += 1;
-  // A new login session must re-establish its server baseline before
-  // any full-set PUT, even if a previous session synced successfully.
-  if (effectiveUserId) store.baselineKnown.delete(identityKey(effectiveUserId));
 
   // Claim guest summits synchronously for the first logging-in
   // identity, BEFORE switching keys and before any async GET. This
@@ -437,36 +394,27 @@ function togglePeakShared(peakId) {
   saveLocal(next, userId);
   if (userId) {
     recordPending(userId, id, next.has(id));
-    if (store.token) {
-      if (store.baselineKnown.has(identityKey(userId))) {
-        scheduleSave(next, userId, store.token);
-      } else if (!store.syncing.has(identityKey(userId))) {
-        // Baseline GET failed earlier (or token arrived without one):
-        // retry the read instead of PUTting an incomplete full set.
-        // Its completion reconciles the receipts and schedules the PUT.
-        startSync(userId, store.token);
-      }
-    }
+    if (store.token) scheduleSave(next, userId, store.token);
   }
   emitVisitedChange();
 }
 
-// Flush pending debounced saves on page close (registered once). If a
-// PUT for the same identity is already in flight, do NOT send a second
-// full-set PUT racing it: the in-flight write is keepalive, and the
-// persisted pending mutations reconcile on the next login instead.
+// Flush pending intents on page close as per-ID PATCHes. If a batch is
+// already in flight, do not race it; receipts reconcile on next login.
 if (typeof window !== 'undefined' && !window.__peaksFlushRegistered) {
   window.__peaksFlushRegistered = true;
   window.addEventListener('beforeunload', () => {
     for (const [key, pending] of store.pendingSaves) {
       clearTimeout(pending.timer);
-      if (!store.writesInFlight.get(key) && store.baselineKnown.has(key)) {
-        fetch(`/api/visited/${TRACKER_ID}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${pending.token}` },
-          body: JSON.stringify({ regions: [...pending.set] }),
-          keepalive: true,
-        });
+      if (!store.writesInFlight.get(key)) {
+        for (const [id, entry] of loadPending(pending.userId)) {
+          fetch(`/api/visited/${TRACKER_ID}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${pending.token}` },
+            body: JSON.stringify({ region: id, action: entry.on ? 'add' : 'remove' }),
+            keepalive: true,
+          });
+        }
       }
       store.pendingSaves.delete(key);
     }
@@ -508,5 +456,4 @@ export function __resetPeaksStoreForTests() {
   store.syncedSession.clear();
   store.ackSequence = 0;
   store.acknowledged.clear();
-  store.baselineKnown.clear();
 }
