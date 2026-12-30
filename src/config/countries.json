@@ -69,6 +69,23 @@
     "visitedHover": "#8e44ad"
   },
   {
+    "id": "telaviv",
+    "name": "Tel Aviv",
+    "flag": "🏖️",
+    "regionLabel": "Neighborhoods",
+    "regionLabelSingular": "neighborhood",
+    "geoFile": "tel-aviv.json",
+    "center": [
+      32.0853,
+      34.7818
+    ],
+    "zoom": 12,
+    "minZoom": 2,
+    "maxZoom": 18,
+    "visitedColor": "#0e7c86",
+    "visitedHover": "#0a5c64"
+  },
+  {
     "id": "no",
     "name": "Norway",
     "flag": "🇳🇴",
