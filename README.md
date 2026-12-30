@@ -20,6 +20,7 @@ An interactive travel tracker where you mark countries, explore detailed region 
 | 🇺🇸 United States | 50 states + DC + PR | Polygon |
 | 🏞️ US National Parks | 63 parks | Point |
 | 🗽 NYC | 197 neighborhoods | Polygon |
+| 🏖️ Tel Aviv | 71 neighborhoods | Polygon |
 | 🌴 Los Angeles | 99 neighborhood councils | Polygon |
 | 🇳🇴 Norway | 15 counties + Svalbard | Polygon |
 | 🇨🇦 Canada | 13 provinces & territories | Polygon |
@@ -35,6 +36,7 @@ An interactive travel tracker where you mark countries, explore detailed region 
 | 🇬🇧 United Kingdom | 4 nations / regional view support | Polygon |
 | 🇮🇳 India | 36 states & union territories | Polygon |
 | 🇳🇿 New Zealand | 16 regions | Polygon |
+| 🇬🇷 Greece | 13 regions (Mount Athos excluded) | Polygon |
 
 ## Feature Highlights
 
@@ -197,11 +199,13 @@ See [SECURITY.md](.github/SECURITY.md) to report security vulnerabilities privat
 ## Data Attribution
 
 - World boundaries: [Natural Earth](https://www.naturalearthdata.com/) 1:50m Cultural Vectors
+- Greece regions: [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 1:10m Admin-1 (public domain), pinned in `scripts/build-greece.cjs`; Mount Athos (GR-69) is omitted, so the tracker shows the 13 administrative regions only
 - Switzerland: [swisstopo](https://www.swisstopo.admin.ch/) via [swiss-boundaries-geojson](https://github.com/rkaravia/swiss-boundaries-geojson)
 - Norway: [Kartverket](https://www.kartverket.no/) via [Kart-fylker-og-kommuner-json](https://github.com/AnalyseABO/Kart-fylker-og-kommuner-json), Svalbard from OpenStreetMap
 - USA & Canada: publicly available GeoJSON boundary data
 - US National Parks: NPS boundary data
 - NYC Neighborhoods: NYC Planning / Pediacities
+- Tel Aviv Neighborhoods: [Tel Aviv-Yafo Municipality Open Data](https://opendatasource.tel-aviv.gov.il/en/Pages/faq.aspx) — municipal GIS neighborhoods layer (שכונות, layer 511 on gisn.tel-aviv.gov.il). Per the municipal Open Data terms, the data may be shared and adapted for any purpose provided appropriate credit is given (data provided "AS IS"); credit is also shown on the Tel Aviv map in the app. Adaptations: English transliterated names added next to the official Hebrew names, neighborhoods grouped by municipality quarter (רובע), and geometry simplified with shared-edge (topological) simplification plus coordinate rounding — see `scripts/build-tel-aviv-neighborhoods.py`
 - Los Angeles: City of Los Angeles, Bureau of Engineering / GIS Mapping Division, [Neighborhood Councils (Certified), CC BY 4.0](https://www.arcgis.com/sharing/rest/content/items/9c8639737e3a457a8c0f6a93f9c36974?f=pjson), [official GIS layer](https://maps.lacity.org/lahub/rest/services/Boundaries/MapServer/18). The 99 certified council units avoid licensing and overlapping-boundary concerns with the LA Times set; not all areas of greater LA are in these councils. Grouped by official service region. Boundaries generalized for this tracker.
 - Japan, Australia, Philippines: public administrative boundary datasets
 - UNESCO points: [UNESCO World Heritage List](https://whc.unesco.org/)

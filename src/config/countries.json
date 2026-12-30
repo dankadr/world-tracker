@@ -69,6 +69,24 @@
     "visitedHover": "#8e44ad"
   },
   {
+    "id": "telaviv",
+    "name": "Tel Aviv",
+    "flag": "🏖️",
+    "regionLabel": "Neighborhoods",
+    "regionLabelSingular": "neighborhood",
+    "geoFile": "tel-aviv.json",
+    "center": [
+      32.0853,
+      34.7818
+    ],
+    "zoom": 12,
+    "minZoom": 2,
+    "maxZoom": 18,
+    "visitedColor": "#0e7c86",
+    "visitedHover": "#0a5c64",
+    "dataAttribution": "Neighborhoods: <a href=\"https://opendatasource.tel-aviv.gov.il/en/Pages/faq.aspx\">Tel Aviv-Yafo Municipality Open Data</a>"
+  },
+  {
     "id": "los-angeles",
     "name": "Los Angeles",
     "flag": "🌴",
@@ -330,5 +348,19 @@
     "maxZoom": 18,
     "visitedColor": "#75aadb",
     "visitedHover": "#5a93c4"
+  },
+  {
+    "id": "gr",
+    "name": "Greece",
+    "flag": "🇬🇷",
+    "regionLabel": "Regions",
+    "regionLabelSingular": "region",
+    "geoFile": "greece.json",
+    "center": [39.0, 22.0],
+    "zoom": 6,
+    "minZoom": 2,
+    "maxZoom": 18,
+    "visitedColor": "#0d5eaf",
+    "visitedHover": "#0a4a8a"
   }
 ]

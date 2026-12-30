@@ -17,6 +17,7 @@ const GEO_MODULES = {
   'usa.json': () => import('../data/usa.json'),
   'us-parks.json': () => import('../data/us-parks.json'),
   'nyc.json': () => import('../data/nyc.json'),
+  'tel-aviv.json': () => import('../data/tel-aviv.json'),
   'los-angeles.json': () => import('../data/los-angeles.json'),
   'norway.json': () => import('../data/norway.json'),
   'canada.json': () => import('../data/canada.json'),
@@ -33,6 +34,7 @@ const GEO_MODULES = {
   'india.json': () => import('../data/india.json'),
   'new-zealand.json': () => import('../data/new-zealand.json'),
   'argentina.json': () => import('../data/argentina.json'),
+  'greece.json': () => import('../data/greece.json'),
   'england.json': () => import('../data/england.json'),
   'capitals.json': () => import('../data/capitals.json'),
 };
@@ -126,6 +128,19 @@ async function _buildIndex() {
         sublabel: `${tracker.name} · ${tracker.regionLabelSingular || tracker.regionLabel}`,
         flag: tracker.flag || null,
       });
+      // Local-language alias (e.g. Tel Aviv nameHe) so search matches both names
+      const { nameHe } = feature.properties || {};
+      if (nameHe && nameHe !== name) {
+        entries.push({
+          id: `region:${tracker.id}:${id}:he`,
+          type: 'region',
+          trackerId: tracker.id,
+          regionId: id,
+          label: nameHe,
+          sublabel: `${tracker.name} · ${name}`,
+          flag: tracker.flag || null,
+        });
+      }
     }
   }
 
