@@ -2,7 +2,7 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { invalidateBulkCache } from '../utils/api';
 import { emitVisitedChange } from '../utils/events';
-import { secureStorage } from '../utils/secureStorage';
+import { secureStorage, getAuthEpoch, subscribeAuthEpoch } from '../utils/secureStorage';
 
 const TRACKER_ID = 'peaks';
 const DEBOUNCE_MS = 800;
@@ -143,6 +143,9 @@ const store = {
   token: null,
   listeners: new Set(),
   sessionGeneration: 0,
+  // Last secureStorage auth epoch seen; bumped synchronously by
+  // setActiveKey/clearActiveKey even with no consumer mounted.
+  authEpoch: getAuthEpoch(),
   guestGeneration: 0,
   migrationGeneration: 0,
   // identityKey -> { timer, set, token, userId } pending debounced PATCH
@@ -212,8 +215,12 @@ function scheduleSave(_set, userId, token) {
   // batches keep their durable receipts; the next login of the same
   // account replays them after warmCache.
   const generation = store.sessionGeneration;
+  const epoch = getAuthEpoch();
   const isCurrentGeneration = () =>
-    store.identity === userId && store.sessionGeneration === generation;
+    store.identity === userId &&
+    store.sessionGeneration === generation &&
+    store.authEpoch === epoch &&
+    getAuthEpoch() === epoch;
   const pendingSave = { timer: null, token, userId, generation };
   pendingSave.timer = setTimeout(() => {
     store.pendingSaves.delete(key);
@@ -264,11 +271,13 @@ function startSync(userId, token) {
   const existing = store.syncing.get(key);
   if (existing) {
     existing.sessionGeneration = store.sessionGeneration;
+    existing.authEpoch = getAuthEpoch();
     existing.token = token;
     return;
   }
   const sync = {
     sessionGeneration: store.sessionGeneration,
+    authEpoch: getAuthEpoch(),
     migrationId: store.migrationGeneration,
     // Watermark: PATCHes acknowledged after this point postdate the GET
     // snapshot. Reusing an in-flight sync keeps the original watermark.
@@ -294,7 +303,12 @@ function startSync(userId, token) {
     // receipts survive and the next same-account login re-GETs and
     // replays them after warmCache. (A -> guest -> A reuses this sync
     // and updates its sessionGeneration, so that path still lands.)
-    if (store.identity !== userId || store.sessionGeneration !== sync.sessionGeneration) {
+    if (
+      store.identity !== userId ||
+      store.sessionGeneration !== sync.sessionGeneration ||
+      store.authEpoch !== sync.authEpoch ||
+      getAuthEpoch() !== sync.authEpoch
+    ) {
       return;
     }
     store.syncedSession.set(key, sync.sessionGeneration);
@@ -422,6 +436,10 @@ function syncIdentity(userId, token, isLoggedIn) {
 }
 
 function togglePeakShared(peakId) {
+  // Stale closure after an unmounted logout: identity is still set but
+  // the epoch signal cleared the token/key. Writing now would persist
+  // this account's set in plaintext; drop the toggle instead.
+  if (store.identity && !store.token) return;
   const id = String(peakId);
   const next = new Set(store.visited);
   if (next.has(id)) next.delete(id); else next.add(id);
@@ -438,6 +456,38 @@ function togglePeakShared(peakId) {
 // No beforeunload flush: dispatching parallel per-ID PATCHes on page
 // close races the backend's non-atomic read-modify-write. Durable
 // pending receipts reconcile on the next login instead.
+
+// Invalidate auth-bound work at the real key lifecycle boundary,
+// independently of component mount state (PR #312 review): PeaksLayer
+// and PeaksPanel can both be closed while a login GET is in flight,
+// and logout/account switch then never reaches syncIdentity. The
+// secureStorage epoch signal fires synchronously inside
+// clearActiveKey/setActiveKey, so a late GET or queued batch from the
+// previous key generation is dropped even with no consumer mounted.
+// Durable pending receipts are left untouched and replay on the next
+// same-account login.
+subscribeAuthEpoch((epoch, kind) => {
+  store.authEpoch = epoch;
+  store.sessionGeneration += 1;
+  for (const pending of store.pendingSaves.values()) clearTimeout(pending.timer);
+  store.pendingSaves.clear();
+  if (kind === 'clear') store.token = null;
+});
+
+// On initial mount with a stored login, the hook effect can start the
+// login GET before AuthContext derives the key; the epoch bump above
+// invalidates that GET. Once the cache is warm under the same
+// identity, adopt the in-flight GET (or start a fresh one) so the
+// session still syncs without waiting for a remount.
+if (typeof window !== 'undefined') {
+  window.addEventListener('auth:cache-warm', (event) => {
+    const userId = event?.detail?.userId;
+    if (!userId || store.identity !== userId || !store.token) return;
+    const key = identityKey(userId);
+    if (!store.syncing.has(key) && store.syncedSession.get(key) === store.sessionGeneration) return;
+    startSync(userId, store.token);
+  });
+}
 
 export default function usePeaksVisited() {
   const { token, isLoggedIn, user } = useAuth();
@@ -465,6 +515,7 @@ export function __resetPeaksStoreForTests() {
   store.identity = undefined;
   store.token = null;
   store.sessionGeneration = 0;
+  store.authEpoch = getAuthEpoch();
   store.guestGeneration = 0;
   store.migrationGeneration = 0;
   store.pendingSaves.clear();

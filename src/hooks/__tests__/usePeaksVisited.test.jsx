@@ -8,14 +8,32 @@ vi.mock('../../context/AuthContext', () => ({
 }));
 vi.mock('../../utils/api', () => ({ invalidateBulkCache: vi.fn() }));
 vi.mock('../../utils/events', () => ({ emitVisitedChange: vi.fn() }));
+const mockEpoch = vi.hoisted(() => ({ value: 0, listeners: new Set() }));
+function bumpMockAuthEpoch(kind) {
+  mockEpoch.value += 1;
+  for (const listener of [...mockEpoch.listeners]) listener(mockEpoch.value, kind);
+}
 vi.mock('../../utils/secureStorage', () => ({
   secureStorage: {
     getItemSync: (key) => (storage.has(key) ? storage.get(key) : null),
     setItem: (key, value) => storage.set(key, value),
   },
+  getAuthEpoch: () => mockEpoch.value,
+  subscribeAuthEpoch: (listener) => {
+    mockEpoch.listeners.add(listener);
+    return () => mockEpoch.listeners.delete(listener);
+  },
+  // Simulate AuthContext calling the real clearActiveKey/setActiveKey
+  // while no peaks consumer is mounted.
+  __clearActiveKeyForTests: () => bumpMockAuthEpoch('clear'),
+  __setActiveKeyForTests: () => bumpMockAuthEpoch('set'),
 }));
 
 import usePeaksVisited, { __resetPeaksStoreForTests } from '../usePeaksVisited';
+import {
+  __clearActiveKeyForTests,
+  __setActiveKeyForTests,
+} from '../../utils/secureStorage';
 
 const guest = { token: null, isLoggedIn: false, user: null };
 const asUser = (id) => ({ token: `token-${id}`, isLoggedIn: true, user: { id } });
@@ -602,6 +620,89 @@ describe('usePeaksVisited shared store', () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(800); });
     expect(patchBodies(fetchMock)).toEqual([['everest', 'add'], ['everest', 'add']]);
     expect(pendingIds(1)).toEqual([]);
+  });
+
+
+  it('unmounted logout: late GET writes nothing; re-login replays receipt', async () => {
+    vi.useFakeTimers();
+    let resolveGet;
+    let getCount = 0;
+    global.fetch = vi.fn((url, options = {}) => {
+      if ((options.method || 'GET') === 'GET') {
+        getCount += 1;
+        if (getCount === 1) {
+          return new Promise((resolve) => { resolveGet = resolve; });
+        }
+        return Promise.resolve({ ok: true, json: async () => ({ regions: ['k2'] }) });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+    const fetchMock = global.fetch;
+    storage.set('swiss-tracker-u1-visited-peaks', JSON.stringify(['everest']));
+    authState = asUser(1);
+    const first = renderHook(() => usePeaksVisited());
+    act(() => first.result.current.togglePeak('annapurna')); // receipt + debounce
+    // Both consumers close, THEN logout clears the key. No effect runs
+    // syncIdentity; only the secureStorage epoch signal can invalidate.
+    first.unmount();
+    act(() => __clearActiveKeyForTests());
+    await act(async () => {
+      resolveGet({ ok: true, json: async () => ({ regions: ['k2'] }) });
+    });
+    await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+    // No plaintext overwrite of account storage, no PATCH, receipt kept.
+    expect(JSON.parse(storage.get('swiss-tracker-u1-visited-peaks')).sort())
+      .toEqual(['annapurna', 'everest']);
+    expect(patchBodies(fetchMock)).toEqual([]);
+    expect(pendingIds(1)).toEqual(['annapurna']);
+    // Same account returns and remounts: GET reconciles, receipt replays.
+    act(() => __setActiveKeyForTests());
+    const second = renderHook(() => usePeaksVisited());
+    await act(async () => {});
+    expect([...second.result.current.visitedPeaks].sort()).toEqual(['annapurna', 'k2']);
+    await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+    expect(patchBodies(fetchMock)).toEqual([['annapurna', 'add']]);
+    expect(pendingIds(1)).toEqual([]);
+  });
+
+  it('unmounted account switch: late A GET writes neither A nor B storage', async () => {
+    vi.useFakeTimers();
+    let resolveGet;
+    let getCount = 0;
+    global.fetch = vi.fn((url, options = {}) => {
+      if ((options.method || 'GET') === 'GET') {
+        getCount += 1;
+        if (getCount === 1) {
+          return new Promise((resolve) => { resolveGet = resolve; });
+        }
+        return Promise.resolve({ ok: true, json: async () => ({ regions: ['k2'] }) });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+    const fetchMock = global.fetch;
+    storage.set('swiss-tracker-u1-visited-peaks', JSON.stringify(['everest']));
+    authState = asUser(1);
+    const first = renderHook(() => usePeaksVisited());
+    act(() => first.result.current.togglePeak('annapurna'));
+    first.unmount();
+    // Logout A, login B (new key) — all while unmounted.
+    act(() => __clearActiveKeyForTests());
+    act(() => __setActiveKeyForTests());
+    await act(async () => {
+      resolveGet({ ok: true, json: async () => ({ regions: ['k2'] }) });
+    });
+    await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+    expect(JSON.parse(storage.get('swiss-tracker-u1-visited-peaks')).sort())
+      .toEqual(['annapurna', 'everest']);
+    expect(storage.has('swiss-tracker-u2-visited-peaks')).toBe(false);
+    expect(patchBodies(fetchMock)).toEqual([]);
+    expect(pendingIds(1)).toEqual(['annapurna']);
+    // Mounting as B syncs B only; A's receipt stays for A's next login.
+    authState = asUser(2);
+    const second = renderHook(() => usePeaksVisited());
+    await act(async () => {});
+    expect([...second.result.current.visitedPeaks]).toEqual(['k2']);
+    expect(pendingIds(1)).toEqual(['annapurna']);
   });
 
 });

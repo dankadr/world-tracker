@@ -6,6 +6,8 @@ import {
   clearActiveKey,
   warmCache,
   secureStorage,
+  getAuthEpoch,
+  subscribeAuthEpoch,
 } from '../secureStorage.js';
 
 beforeEach(() => {
@@ -122,5 +124,37 @@ describe('shouldEncrypt rule', () => {
     await secureStorage.setItem('swiss-tracker-auth', '{"jwt":"tok"}');
     const raw = localStorage.getItem('swiss-tracker-auth');
     expect(raw).toBe('{"jwt":"tok"}'); // plain
+  });
+});
+
+describe('secureStorage — auth epoch signal', () => {
+  it('set/clear bump the epoch and notify listeners synchronously', async () => {
+    const seen = [];
+    const unsubscribe = subscribeAuthEpoch((epoch, kind) => seen.push([epoch, kind]));
+    const start = getAuthEpoch();
+    const key = await deriveKey('epoch-sub');
+    setActiveKey(key);
+    // Notified during the call itself, before any await/render.
+    expect(seen).toEqual([[start + 1, 'set']]);
+    clearActiveKey();
+    expect(seen).toEqual([[start + 1, 'set'], [start + 2, 'clear']]);
+    expect(getAuthEpoch()).toBe(start + 2);
+    unsubscribe();
+    setActiveKey(key);
+    expect(seen).toHaveLength(2);
+  });
+
+  it('late decrypt after clearActiveKey does not repopulate the cache', async () => {
+    const key = await deriveKey('late-decrypt-sub');
+    setActiveKey(key);
+    await secureStorage.setItem('swiss-tracker-u1-visited-ch', '["ch-ag"]');
+    clearActiveKey();
+    setActiveKey(key);
+    // Start an async read (cache miss -> decrypt), then logout before
+    // it resolves: plaintext must not land back in the wiped cache.
+    const pending = secureStorage.getItem('swiss-tracker-u1-visited-ch');
+    clearActiveKey();
+    await pending;
+    expect(secureStorage.getItemSync('swiss-tracker-u1-visited-ch')).toBeNull();
   });
 });
