@@ -1,11 +1,24 @@
 # Payment provider research (#314)
 
-Status: research + stub only. No provider account, no live keys, no real
-charges. Dan decides provider, price, and one-time vs subscription
-before anything is activated. Fees/availability below were checked
-2026-12-16..21 against provider pages via the comparisons cited at the
-end — re-verify on the provider's own pricing page before signing up,
-they change often.
+Status: research + HARD-DISABLED stub only. No provider account, no
+live keys, no real charges, no entitlement mutation, and no env var
+can activate billing (see Stub below). Dan decides provider, price,
+and one-time vs subscription before anything is activated; no signup
+or provider selection without Dan. Paddle/Polar fees and the Lemon
+Squeezy wind-down below were re-verified 2026-12-30 against the
+providers' own pages (primary sources at the end); the remaining rows
+come from the secondary comparisons cited there. Re-verify everything
+on the provider's own pages before signing up — fees, eligibility
+and terms change often.
+
+Eligibility/tax qualification: "Israel seller: yes" below means only
+that secondary comparisons list Israel as supported/payout-eligible;
+it is NOT a verified approval for this seller. Merchant-of-record
+handling covers buyer-side VAT/sales tax, but it does not settle the
+seller's own Israeli obligations (income tax, VAT status/reporting on
+payouts, business registration) — confirm eligibility in writing
+with the provider and Israeli tax treatment with an accountant
+before signup.
 
 ## Constraints
 
@@ -46,27 +59,39 @@ break-even vs Starter around ~$1.4k/mo). Creem is cheapest but newest;
 revisit once it has a longer track record. Stripe direct and Lemon
 Squeezy are out for an Israel-based seller today.
 
-## Stub (this PR)
+## Stub (this PR): hard-disabled
 
-`backend/payment_stub.py` + two flag-off endpoints in `backend/main.py`:
+`backend/payment_stub.py` + two inert endpoints in `backend/main.py`:
 
-- `POST /api/billing/checkout` — authenticated; returns 503
-  `payments_not_configured` until `PAYMENTS_ENABLED=true` **and** a
-  provider is wired. Never creates a real checkout in the stub.
-- `POST /api/billing/webhook` — 503 until `PAYMENT_WEBHOOK_SECRET` is
-  set; then verifies an HMAC-SHA256 signature over the raw body
-  (constant-time compare), dedupes by event id (idempotency), and maps
-  verified events to entitlement changes only:
-  `payment.completed`/`subscription.active` → `plan=pro`,
-  `payment.refunded`/`subscription.cancelled` → `plan=free`
-  (grandfathered users are never downgraded by a webhook).
-- Env names only in `.env.example` (`PAYMENTS_ENABLED`,
-  `PAYMENT_PROVIDER`, `PAYMENT_WEBHOOK_SECRET`, `PAYMENT_PRICE_ID`) —
-  never values in the repo.
+- `POST /api/billing/checkout` (authenticated) and
+  `POST /api/billing/webhook` (no DB dependency, body never read)
+  return 503 `payments_hard_disabled` in **every** environment.
+  Setting `PAYMENTS_ENABLED`, `PAYMENT_WEBHOOK_SECRET`,
+  `PAYMENT_PRICE_ID`, `PAYMENT_PROVIDER` or `PAYWALL_ENABLED` changes
+  nothing; there are deliberately no payment env vars in
+  `.env.example`. No DB writes are possible from these endpoints.
+- Pure contract kept for the future integration:
+  `plan_for_event` grant/revoke mapping with grandfathered users
+  preserved through BOTH grant and revoke events, and
+  `validate_event` strict schema (rejects bool user ids,
+  array/unhashable id/type, non-positive ids).
 
-Provider-specific signature schemes (Paddle/Polar headers and payload
-shapes) replace the generic HMAC check when Dan picks one; the
-grant/revoke + idempotency core stays.
+Activation requires a separate, reviewed provider integration PR
+approved by Dan, which must add, at minimum:
+
+1. Provider-specific webhook signature scheme + freshness/replay
+   window (not a generic HMAC).
+2. Durable, provider-scoped idempotency: unique event-id store
+   committed atomically in the same transaction as the entitlement
+   change, so restarts/multi-worker replays dedupe, transient commit
+   failures stay retryable, and a stale grant arriving after a
+   refund cannot re-grant.
+3. Authoritative binding of the event to customer/subscription/
+   product and to the local user (never a caller-supplied user id),
+   with strict payload schema and controlled 4xx on malformed input.
+4. Verified provider/price configuration and the entitlement feature
+   flag checked together; grandfathered preservation regression
+   tests (grant then refund) kept green.
 
 ## Decisions for Dan
 
@@ -74,7 +99,24 @@ grant/revoke + idempotency core stays.
 2. Price, and one-time unlock vs subscription?
 3. Refund policy window to configure at the provider?
 
-## Sources (checked 2026-12-16..21)
+## Sources
+
+Primary (provider's own pages, re-verified 2026-12-30):
+
+- Paddle pricing (5% + 50c pay-as-you-go, bespoke under $10):
+  https://www.paddle.com/pricing
+- Polar pricing/fees (Starter 5% + 50c, Pro $20/mo 3.8% + 40c,
+  +1.5% non-US cards, payout fees passed through):
+  https://polar.sh/resources/pricing
+  https://polar.sh/docs/merchant-of-record/fees
+- Lemon Squeezy wind-down (new sign-ups closed 2026-11-16,
+  processing stops 2027-03-31, no extension):
+  https://www.lemonsqueezy.com/blog/saying-goodbye-to-lemon-squeezy
+  https://docs.lemonsqueezy.com/migration
+
+Secondary comparisons (checked 2026-12-16..21; Israel-eligibility and
+the Creem/Dodo/Gumroad/Stripe rows rest on these, not on primary
+verification):
 
 - https://founderpayouts.com/country/israel/
 - https://promptworkhq.com/blog/merchant-of-record-pricing-december-2026-paddle-polar-creem-dodo-stripe-lemon-squeezy/

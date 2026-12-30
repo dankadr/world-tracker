@@ -1,78 +1,84 @@
-"""Payment provider stub (#314): flag-off, test-mode only, no live keys.
+"""Payment provider stub (#314): HARD-DISABLED, research only.
 
-Pure core for the future checkout/webhook integration. Nothing here can
-charge anyone: checkout creation is not implemented, and the webhook
-handler in main.py refuses to run until PAYMENTS_ENABLED is on and
-PAYMENT_WEBHOOK_SECRET is set via env (never in the repo).
+No provider account, no live keys, no charges, and no entitlement
+mutation. The billing endpoints in main.py return 503 in every
+environment: no env var (PAYMENTS_ENABLED, PAYMENT_WEBHOOK_SECRET,
+PAYMENT_PRICE_ID, ...) can activate them. Activation requires a
+separate, reviewed provider integration PR approved by Dan; flipping
+configuration alone must never be enough.
 
-Entitlement changes happen only from signature-verified webhook events,
-deduplicated by event id (idempotency). Provider-specific signature
-schemes (Paddle/Polar) replace ``verify_webhook_signature`` when Dan
-picks a provider; see docs/payment-provider-research.md.
+What remains here is the pure, testable contract that integration will
+build on:
+
+- ``plan_for_event``: grant/revoke mapping. Grandfathered users are
+  preserved through BOTH grant and revoke events (a grant must not
+  move them to "pro", or a later refund would drop them to "free").
+- ``validate_event``: strict schema for the generic event shape.
+  Malformed events (bool user id, array/unhashable id or type, ...)
+  are rejected, never guessed at.
+
+Deliberately NOT implemented here, because a stub version would be
+unsafe to ship: signature verification (provider-specific scheme and
+freshness window), idempotency (needs a durable, provider-scoped
+unique event-id store committed atomically with the entitlement
+change — an in-memory set loses replays across restarts/workers and
+a claim-before-commit loses retries), and customer/subscription/
+product binding (the event's user reference must be authoritative,
+not caller-supplied). See docs/payment-provider-research.md.
 """
-
-import hashlib
-import hmac
-import os
 
 GRANT_EVENTS = {"payment.completed", "subscription.active",
                 "subscription.renewed"}
 REVOKE_EVENTS = {"payment.refunded", "subscription.cancelled",
                  "subscription.expired"}
 
-
-def payments_enabled(env=None):
-    env = os.environ if env is None else env
-    return env.get("PAYMENTS_ENABLED", "").strip().lower() in (
-        "1", "true", "yes")
-
-
-def webhook_secret(env=None):
-    env = os.environ if env is None else env
-    return env.get("PAYMENT_WEBHOOK_SECRET", "") or None
-
-
-def verify_webhook_signature(raw_body, signature, secret):
-    """Constant-time HMAC-SHA256 check over the raw request body."""
-    if not secret or not signature or raw_body is None:
-        return False
-    expected = hmac.new(
-        secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
-    provided = signature.strip().lower()
-    if provided.startswith("sha256="):
-        provided = provided[len("sha256="):]
-    return hmac.compare_digest(expected, provided)
+# The one and only billing state this stub supports. There is no env
+# override; removing this requires the reviewed integration PR.
+BILLING_HARD_DISABLED_DETAIL = {
+    "code": "payments_hard_disabled",
+    "message": "Payments are hard-disabled pending a reviewed "
+               "provider integration.",
+}
 
 
 def plan_for_event(event_type, current_plan):
     """Map a verified provider event to the new plan, or None for no-op.
 
-    Grandfathered users are never downgraded by a payment webhook.
-    Unknown events are ignored, never guessed at.
+    Grandfathered users keep their plan through grant AND revoke
+    events. Unknown or malformed event types are ignored, never
+    guessed at.
     """
+    if isinstance(current_plan, str) and \
+            current_plan.strip().lower() == "grandfathered":
+        return None
+    if not isinstance(event_type, str):
+        return None
     if event_type in GRANT_EVENTS:
         return "pro"
     if event_type in REVOKE_EVENTS:
-        if (current_plan or "").strip().lower() == "grandfathered":
-            return None
         return "free"
     return None
 
 
-class ProcessedEvents:
-    """In-memory idempotency set for webhook event ids.
+def validate_event(event):
+    """Strictly validate the generic webhook event shape.
 
-    The real integration persists this (DB table with a unique event-id
-    column) so replays across restarts/instances dedupe too; the stub
-    keeps the contract explicit and testable.
+    Returns a normalized {"id", "type", "user_id"} dict, or None if
+    the event is malformed in any way. Extra fields are dropped.
+    Note bool is a subclass of int in Python, so True/False user ids
+    are rejected explicitly.
     """
-
-    def __init__(self):
-        self._seen = set()
-
-    def claim(self, event_id):
-        """True the first time an event id is seen, False on replay."""
-        if not event_id or event_id in self._seen:
-            return False
-        self._seen.add(event_id)
-        return True
+    if not isinstance(event, dict):
+        return None
+    event_id = event.get("id")
+    event_type = event.get("type")
+    user_id = event.get("user_id")
+    if not isinstance(event_id, str) or not event_id.strip():
+        return None
+    if not isinstance(event_type, str) or not event_type.strip():
+        return None
+    if isinstance(user_id, bool) or not isinstance(user_id, int):
+        return None
+    if user_id <= 0:
+        return None
+    return {"id": event_id, "type": event_type, "user_id": user_id}
