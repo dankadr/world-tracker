@@ -142,4 +142,142 @@ describe('usePeaksVisited shared store', () => {
       expect([...result.current.visitedPeaks].sort()).toEqual(['annapurna', 'k2'])
     );
   });
+
+  it('guest migration claimed by A is not copied into B when both GETs are delayed', async () => {
+    const { result, rerender } = renderHook(() => usePeaksVisited());
+    act(() => result.current.togglePeak('everest')); // guest
+
+    const resolveGets = [];
+    global.fetch = vi.fn((url, options = {}) => {
+      if ((options.method || 'GET') === 'GET') {
+        return new Promise((resolve) => { resolveGets.push(resolve); });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+    const fetchMock = global.fetch;
+
+    authState = asUser(1);
+    rerender(); // A GET pending, guest snapshot claimed by A
+    authState = guest;
+    rerender();
+    authState = asUser(2);
+    rerender(); // B GET pending
+    expect(resolveGets).toHaveLength(2);
+
+    await act(async () => {
+      resolveGets[0]({ ok: true, json: async () => ({ regions: [] }) });
+      resolveGets[1]({ ok: true, json: async () => ({ regions: [] }) });
+    });
+
+    // Everest goes to A only; B stays empty and sends no PUT with it.
+    await waitFor(() => expect(putBodies(fetchMock)).toEqual([['everest']]), {
+      timeout: 3000,
+    });
+    expect(result.current.visitedPeaks.size).toBe(0);
+    expect(JSON.parse(storage.get('swiss-tracker-u1-visited-peaks'))).toEqual(['everest']);
+    expect(JSON.parse(storage.get('swiss-tracker-visited-peaks'))).toEqual([]);
+  });
+
+  it('late A GET does not erase guest marks made after logout', async () => {
+    const { result, rerender } = renderHook(() => usePeaksVisited());
+    act(() => result.current.togglePeak('everest')); // guest
+
+    let resolveGet;
+    global.fetch = vi.fn((url, options = {}) => {
+      if ((options.method || 'GET') === 'GET') {
+        return new Promise((resolve) => { resolveGet = resolve; });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+    const fetchMock = global.fetch;
+
+    authState = asUser(1);
+    rerender(); // A GET pending
+    authState = guest;
+    rerender();
+    act(() => result.current.togglePeak('k2')); // new guest generation
+
+    await act(async () => {
+      resolveGet({ ok: true, json: async () => ({ regions: [] }) });
+    });
+
+    await waitFor(() => expect(putBodies(fetchMock)).toEqual([['everest']]), {
+      timeout: 3000,
+    });
+    expect([...result.current.visitedPeaks]).toEqual(['k2']);
+    expect(JSON.parse(storage.get('swiss-tracker-visited-peaks'))).toEqual(['k2']);
+  });
+
+  it('pending debounced change survives A -> guest -> A with a stale GET', async () => {
+    let getCount = 0;
+    let resolveSecondGet;
+    global.fetch = vi.fn((url, options = {}) => {
+      if ((options.method || 'GET') === 'GET') {
+        getCount += 1;
+        if (getCount === 1) {
+          return Promise.resolve({ ok: true, json: async () => ({ regions: [] }) });
+        }
+        return new Promise((resolve) => { resolveSecondGet = resolve; });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+    const fetchMock = global.fetch;
+
+    authState = asUser(1);
+    const { result, rerender } = renderHook(() => usePeaksVisited());
+    await waitFor(() => expect(getCount).toBe(1));
+    act(() => result.current.togglePeak('everest')); // debounced PUT pending
+
+    authState = guest;
+    rerender();
+    authState = asUser(1);
+    rerender(); // stale GET [] pending, PUT has not landed
+    expect(getCount).toBe(2);
+
+    await act(async () => {
+      resolveSecondGet({ ok: true, json: async () => ({ regions: [] }) });
+    });
+
+    expect([...result.current.visitedPeaks]).toEqual(['everest']);
+    await waitFor(() => expect(putBodies(fetchMock)).toEqual([['everest']]), {
+      timeout: 3000,
+    });
+  });
+
+  it('guest claim waits for token readiness, then syncs once', async () => {
+    const { result, rerender } = renderHook(() => usePeaksVisited());
+    act(() => result.current.togglePeak('everest')); // guest
+
+    const fetchMock = mockFetch([]);
+    authState = { token: null, isLoggedIn: true, user: { id: 1 } };
+    rerender();
+    expect([...result.current.visitedPeaks]).toEqual(['everest']);
+    expect(JSON.parse(storage.get('swiss-tracker-visited-peaks'))).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    authState = asUser(1);
+    rerender();
+    await waitFor(() => expect(putBodies(fetchMock)).toEqual([['everest']]), {
+      timeout: 3000,
+    });
+    expect([...result.current.visitedPeaks]).toEqual(['everest']);
+  });
+
+  it('pending mutation persisted across a reload reconciles on next login', async () => {
+    authState = asUser(1);
+    mockFetch([]);
+    const first = renderHook(() => usePeaksVisited());
+    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
+    act(() => first.result.current.togglePeak('everest')); // debounce pending
+    first.unmount();
+    __resetPeaksStoreForTests(); // page close before the debounce fires
+
+    const fetchMock = mockFetch([]);
+    const second = renderHook(() => usePeaksVisited());
+    await waitFor(() => expect([...second.result.current.visitedPeaks]).toEqual(['everest']));
+    await waitFor(() => expect(putBodies(fetchMock)).toEqual([['everest']]), {
+      timeout: 3000,
+    });
+  });
+
 });

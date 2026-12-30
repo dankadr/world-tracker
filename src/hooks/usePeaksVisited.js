@@ -27,6 +27,68 @@ function saveLocal(set, userId) {
   secureStorage.setItem(storagePrefix(userId) + 'visited-' + TRACKER_ID, JSON.stringify([...set]));
 }
 
+// Pending per-account mutations: id -> { on, version }. Persisted so a
+// debounced change that has not reached the server yet (logout, page
+// close, failed PUT) is reconciled on the next login GET instead of
+// being overwritten by a stale remote set. An entry is cleared only
+// when a PUT carrying that exact version succeeds, or when a GET shows
+// the remote set already satisfies it.
+function pendingKey(userId) {
+  return storagePrefix(userId) + 'visited-' + TRACKER_ID + '-pending';
+}
+
+function loadPending(userId) {
+  try {
+    const raw = secureStorage.getItemSync(pendingKey(userId));
+    if (raw) {
+      const obj = JSON.parse(raw);
+      if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+        const map = new Map();
+        for (const [id, entry] of Object.entries(obj)) {
+          if (entry && typeof entry.on === 'boolean') {
+            map.set(String(id), { on: entry.on, version: String(entry.version || '') });
+          }
+        }
+        return map;
+      }
+    }
+  } catch { /* ignore */ }
+  return new Map();
+}
+
+function savePending(userId, map) {
+  secureStorage.setItem(pendingKey(userId), JSON.stringify(Object.fromEntries(map)));
+}
+
+let mutationCounter = 0;
+function nextVersion() {
+  mutationCounter += 1;
+  return `${Date.now()}-${mutationCounter}-${Math.random().toString(36).slice(2)}`;
+}
+
+function recordPending(userId, id, on) {
+  if (!userId) return;
+  const pending = loadPending(userId);
+  pending.set(String(id), { on, version: nextVersion() });
+  savePending(userId, pending);
+}
+
+// Clear entries a successful PUT carried, unless a newer mutation of
+// the same id replaced the entry while the PUT was in flight.
+function clearPendingCarried(userId, carried) {
+  if (!userId || !carried || carried.size === 0) return;
+  const pending = loadPending(userId);
+  let changed = false;
+  for (const [id, entry] of carried) {
+    const current = pending.get(id);
+    if (current && current.version === entry.version && current.on === entry.on) {
+      pending.delete(id);
+      changed = true;
+    }
+  }
+  if (changed) savePending(userId, pending);
+}
+
 // --------------- API helpers ---------------
 async function fetchVisitedRemote(token) {
   try {
@@ -48,9 +110,19 @@ async function saveVisitedRemote(set, token) {
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({ regions: [...set] }),
+      // Let an in-flight write finish even if the page closes, so the
+      // beforeunload flush never has to race an older full-set PUT.
+      keepalive: true,
     });
-    if (!res.ok) console.error(`saveVisitedRemote PUT failed: ${res.status}`);
-  } catch (err) { console.error('saveVisitedRemote network error:', err); }
+    if (!res.ok) {
+      console.error(`saveVisitedRemote PUT failed: ${res.status}`);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error('saveVisitedRemote network error:', err);
+    return false;
+  }
 }
 
 // --------------- shared store ---------------
@@ -61,19 +133,34 @@ async function saveVisitedRemote(set, token) {
 // So the state lives in this module-level store; every hook instance
 // subscribes to the same snapshot, and writes are debounced + serialized
 // per identity here, not per component.
+//
+// Auth transitions are generation-stamped:
+// - sessionGeneration increments on every identity change; a login GET
+//   may only touch the visible state for its own session generation.
+// - A guest snapshot is claimed synchronously by the first identity
+//   that logs in (migration generation + owner), removed from guest
+//   storage at claim time, and recorded as that owner's pending
+//   mutations. A later account can therefore never receive the same
+//   guest summits, and a late GET completion never clears guest marks
+//   made after logout (a newer guest generation).
 const store = {
   visited: new Set(),
   identity: undefined, // undefined = not yet synced with auth; null = guest
   token: null,
   listeners: new Set(),
-  // identityKey -> { timer, set, token } pending debounced PUT
+  sessionGeneration: 0,
+  guestGeneration: 0,
+  migrationGeneration: 0,
+  // identityKey -> { timer, set, token, userId } pending debounced PUT
   pendingSaves: new Map(),
   // identityKey -> Promise chain serializing PUTs for that identity
   writeChains: new Map(),
-  // identityKey -> { guestCapture, dirty: Map<id, boolean> } while the
-  // login GET is in flight, so toggles made during the fetch are not
-  // clobbered when it resolves.
+  // identityKey -> number of PUTs currently in flight
+  writesInFlight: new Map(),
+  // identityKey -> { sessionGeneration, migrationId } login GET in flight
   syncing: new Map(),
+  // identityKey -> sessionGeneration whose login GET already completed
+  syncedSession: new Map(),
 };
 
 function identityKey(userId) {
@@ -99,21 +186,34 @@ function getSnapshot() {
 }
 
 function scheduleSave(set, userId, token) {
-  if (!token) return;
+  if (!token || !userId) return;
   const key = identityKey(userId);
   const existing = store.pendingSaves.get(key);
   if (existing) clearTimeout(existing.timer);
+  const pendingSave = { timer: null, set, token, userId };
   const timer = setTimeout(() => {
     store.pendingSaves.delete(key);
     const chain = store.writeChains.get(key) || Promise.resolve();
     const next = chain.then(async () => {
-      await saveVisitedRemote(set, token);
-      invalidateBulkCache(token);
+      // Snapshot the pending mutations this PUT carries at execution
+      // time; newer mutations get their own debounced PUT behind it.
+      const carried = loadPending(userId);
+      store.writesInFlight.set(key, (store.writesInFlight.get(key) || 0) + 1);
+      try {
+        const ok = await saveVisitedRemote(set, pendingSave.token);
+        if (ok) {
+          clearPendingCarried(userId, carried);
+          invalidateBulkCache(pendingSave.token);
+        }
+      } finally {
+        store.writesInFlight.set(key, Math.max(0, (store.writesInFlight.get(key) || 1) - 1));
+      }
     });
     // Keep the chain alive even if one write fails.
     store.writeChains.set(key, next.catch(() => {}));
   }, DEBOUNCE_MS);
-  store.pendingSaves.set(key, { timer, set, token });
+  pendingSave.timer = timer;
+  store.pendingSaves.set(key, pendingSave);
 }
 
 function setsEqual(a, b) {
@@ -122,69 +222,139 @@ function setsEqual(a, b) {
   return true;
 }
 
+// Start (or reuse) the login GET for an identity and reconcile it with
+// that identity's pending mutations when it lands. Reuse matters for
+// A -> guest -> A while A's first GET is still in flight: the same
+// fetch is adopted by the new session generation instead of a second
+// fetch racing it.
+function startSync(userId, token) {
+  const key = identityKey(userId);
+  const existing = store.syncing.get(key);
+  if (existing) {
+    existing.sessionGeneration = store.sessionGeneration;
+    existing.token = token;
+    return;
+  }
+  const sync = {
+    sessionGeneration: store.sessionGeneration,
+    migrationId: store.migrationGeneration,
+    token,
+  };
+  store.syncing.set(key, sync);
+
+  fetchVisitedRemote(token).then((remote) => {
+    if (store.syncing.get(key) === sync) store.syncing.delete(key);
+    if (!remote) {
+      // Keep the optimistic local set. Pending mutations stay recorded,
+      // so the next login/token-ready sync reconciles them; a toggle
+      // meanwhile PUTs the full local set as before.
+      return;
+    }
+    store.syncedSession.set(key, sync.sessionGeneration);
+
+    // Reconcile: remote set, with this identity's pending mutations
+    // (guest migration claim, pre-logout debounced toggles, toggles
+    // during the fetch) applied on top. Entries the remote set
+    // already satisfies are done and cleared.
+    const pending = loadPending(userId);
+    const merged = new Set(remote);
+    const satisfied = new Map();
+    for (const [id, entry] of pending) {
+      if (remote.has(id) === entry.on) satisfied.set(id, entry);
+      if (entry.on) merged.add(id); else merged.delete(id);
+    }
+    if (satisfied.size > 0) clearPendingCarried(userId, satisfied);
+
+    // Always persist the owner's reconciled set, even if they logged
+    // out during the fetch: the migration/mutations belong to them.
+    saveLocal(merged, userId);
+    // Visible state only for the exact session that asked: a logout or
+    // account switch during the fetch must not leak or clobber data,
+    // and a stale GET from an older session of the same account must
+    // not overwrite the newer session's view.
+    if (store.identity === userId && store.sessionGeneration === sync.sessionGeneration) {
+      setVisited(merged);
+    }
+    if (!setsEqual(merged, remote)) {
+      scheduleSave(merged, userId, sync.token);
+    }
+  });
+}
+
 // Move the shared store to a (possibly new) auth identity. Called from
 // every hook instance's effect; idempotent for the current identity, so
 // map + panel mounting together triggers exactly one transition/fetch.
 function syncIdentity(userId, token, isLoggedIn) {
-  if (store.identity === userId) {
+  // Only a logged-in identity may claim guest data or sync. A stale
+  // user object with isLoggedIn=false is treated as guest.
+  const effectiveUserId = isLoggedIn ? userId : null;
+
+  if (store.identity === effectiveUserId) {
     store.token = token;
+    if (effectiveUserId && token) {
+      // Keep a pending debounced PUT on the freshest token, and start
+      // the login sync when the token becomes ready after the identity
+      // transition (or retry it after a failed GET in this session).
+      const key = identityKey(effectiveUserId);
+      const pendingSave = store.pendingSaves.get(key);
+      if (pendingSave) pendingSave.token = token;
+      const inFlightSync = store.syncing.get(key);
+      if (inFlightSync) inFlightSync.token = token;
+      if (!store.syncing.has(key) && store.syncedSession.get(key) !== store.sessionGeneration) {
+        startSync(effectiveUserId, token);
+      }
+    }
     return;
   }
+
   const prevIdentity = store.identity;
-  // Capture guest summits BEFORE switching keys. This covers both the
-  // in-session guest -> login transition and a fresh mount that is
-  // already logged in while guest data from a previous session exists.
-  // A direct account switch (user A -> user B) never merges A's data.
+  store.sessionGeneration += 1;
+  if (!effectiveUserId) store.guestGeneration += 1;
+
+  // Claim guest summits synchronously for the first logging-in
+  // identity, BEFORE switching keys and before any async GET. This
+  // covers both the in-session guest -> login transition and a fresh
+  // mount that is already logged in while guest data from a previous
+  // session exists. A direct account switch (user A -> user B) never
+  // merges A's data, and because the claimed ids leave guest storage
+  // immediately, no later account can claim them again.
   let guestCapture = null;
-  if (userId && (prevIdentity === null || prevIdentity === undefined)) {
+  if (effectiveUserId && (prevIdentity === null || prevIdentity === undefined)) {
     guestCapture = prevIdentity === null ? new Set(store.visited) : loadLocal(null);
-    if (guestCapture.size === 0) guestCapture = null;
+    if (guestCapture.size === 0) {
+      guestCapture = null;
+    } else {
+      store.migrationGeneration += 1;
+      const remainingGuest = loadLocal(null);
+      for (const id of guestCapture) {
+        remainingGuest.delete(id);
+        recordPending(effectiveUserId, id, true);
+      }
+      saveLocal(remainingGuest, null);
+    }
   }
 
-  store.identity = userId;
+  store.identity = effectiveUserId;
   store.token = token;
 
-  // Optimistic local view: this identity's saved set plus any captured
-  // guest summits, so nothing flickers away while the GET is in flight.
-  const local = loadLocal(userId);
-  const optimistic = guestCapture ? new Set([...local, ...guestCapture]) : local;
+  // Optimistic local view: this identity's saved set plus any claimed
+  // guest summits and pending mutations, so nothing flickers away
+  // while the GET is in flight.
+  const optimistic = loadLocal(effectiveUserId);
+  if (guestCapture) {
+    for (const id of guestCapture) optimistic.add(id);
+  }
+  if (effectiveUserId) {
+    for (const [id, entry] of loadPending(effectiveUserId)) {
+      if (entry.on) optimistic.add(id); else optimistic.delete(id);
+    }
+  }
   setVisited(optimistic);
-  if (guestCapture) saveLocal(optimistic, userId);
+  if (guestCapture) saveLocal(optimistic, effectiveUserId);
 
-  if (!isLoggedIn || !token || !userId) return;
-
-  const key = identityKey(userId);
-  if (store.syncing.has(key)) return;
-  const sync = { guestCapture, dirty: new Map() };
-  store.syncing.set(key, sync);
-
-  fetchVisitedRemote(token).then((remote) => {
-    store.syncing.delete(key);
-    if (!remote) return; // keep the optimistic local set; next toggle PUTs it
-    // Merge policy: union of server set and captured guest summits,
-    // with any toggles made during the fetch applied on top.
-    const merged = new Set(remote);
-    if (sync.guestCapture) {
-      for (const id of sync.guestCapture) merged.add(id);
-    }
-    for (const [id, on] of sync.dirty) {
-      if (on) merged.add(id); else merged.delete(id);
-    }
-    // Only touch the visible state if this identity is still active;
-    // a logout/account switch during the fetch must not leak data.
-    if (store.identity === userId) {
-      setVisited(merged);
-    }
-    saveLocal(merged, userId);
-    if (sync.guestCapture) {
-      // Guest data is merged now; clear it so it cannot be re-merged
-      // into a different account later.
-      saveLocal(new Set(), null);
-    }
-    if (!setsEqual(merged, remote)) {
-      scheduleSave(merged, userId, token);
-    }
-  });
+  if (effectiveUserId && token) {
+    startSync(effectiveUserId, token);
+  }
 }
 
 function togglePeakShared(peakId) {
@@ -194,26 +364,30 @@ function togglePeakShared(peakId) {
   setVisited(next);
   const userId = store.identity ?? null;
   saveLocal(next, userId);
-  const sync = store.syncing.get(identityKey(userId));
-  if (sync) sync.dirty.set(id, next.has(id));
-  if (userId && store.token) {
-    scheduleSave(next, userId, store.token);
+  if (userId) {
+    recordPending(userId, id, next.has(id));
+    if (store.token) scheduleSave(next, userId, store.token);
   }
   emitVisitedChange();
 }
 
-// Flush pending debounced saves on page close (registered once).
+// Flush pending debounced saves on page close (registered once). If a
+// PUT for the same identity is already in flight, do NOT send a second
+// full-set PUT racing it: the in-flight write is keepalive, and the
+// persisted pending mutations reconcile on the next login instead.
 if (typeof window !== 'undefined' && !window.__peaksFlushRegistered) {
   window.__peaksFlushRegistered = true;
   window.addEventListener('beforeunload', () => {
     for (const [key, pending] of store.pendingSaves) {
       clearTimeout(pending.timer);
-      fetch(`/api/visited/${TRACKER_ID}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${pending.token}` },
-        body: JSON.stringify({ regions: [...pending.set] }),
-        keepalive: true,
-      });
+      if (!store.writesInFlight.get(key)) {
+        fetch(`/api/visited/${TRACKER_ID}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${pending.token}` },
+          body: JSON.stringify({ regions: [...pending.set] }),
+          keepalive: true,
+        });
+      }
       store.pendingSaves.delete(key);
     }
   });
@@ -237,13 +411,19 @@ export default function usePeaksVisited() {
   return { visitedPeaks: visited, togglePeak, isSummited };
 }
 
-// Test-only: reset the module store between cases.
+// Test-only: reset the module store between cases. Persisted pending
+// mutations in storage intentionally survive, like a page reload.
 export function __resetPeaksStoreForTests() {
   for (const pending of store.pendingSaves.values()) clearTimeout(pending.timer);
   store.visited = new Set();
   store.identity = undefined;
   store.token = null;
+  store.sessionGeneration = 0;
+  store.guestGeneration = 0;
+  store.migrationGeneration = 0;
   store.pendingSaves.clear();
   store.writeChains.clear();
+  store.writesInFlight.clear();
   store.syncing.clear();
+  store.syncedSession.clear();
 }
