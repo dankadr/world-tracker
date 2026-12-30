@@ -34,6 +34,7 @@ An interactive travel tracker where you mark countries, explore detailed region 
 | 🇬🇧 United Kingdom | 4 nations / regional view support | Polygon |
 | 🇮🇳 India | 36 states & union territories | Polygon |
 | 🇳🇿 New Zealand | 16 regions | Polygon |
+| 🇬🇷 Greece | 13 regions (Mount Athos excluded) | Polygon |
 
 ## Feature Highlights
 
@@ -196,6 +197,7 @@ See [SECURITY.md](.github/SECURITY.md) to report security vulnerabilities privat
 ## Data Attribution
 
 - World boundaries: [Natural Earth](https://www.naturalearthdata.com/) 1:50m Cultural Vectors
+- Greece regions: [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 1:10m Admin-1 (public domain), pinned in `scripts/build-greece.cjs`; Mount Athos (GR-69) is omitted, so the tracker shows the 13 administrative regions only
 - Switzerland: [swisstopo](https://www.swisstopo.admin.ch/) via [swiss-boundaries-geojson](https://github.com/rkaravia/swiss-boundaries-geojson)
 - Norway: [Kartverket](https://www.kartverket.no/) via [Kart-fylker-og-kommuner-json](https://github.com/AnalyseABO/Kart-fylker-og-kommuner-json), Svalbard from OpenStreetMap
 - USA & Canada: publicly available GeoJSON boundary data
