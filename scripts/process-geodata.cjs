@@ -117,12 +117,12 @@ const CONFIGS = {
     nameFn: p => p.name_en || p.name,
     out: 'new-zealand.json',
   },
-  kr: {
-    filter: f => f.properties.adm0_a3 === 'KOR',
-    idFn: p => (p.iso_3166_2 || '').replace('KR-', ''),
-    nameFn: p => p.name_en || p.name,
-    out: 'south-korea.json',
-  },
+  // NOTE: South Korea (kr) is intentionally NOT generated here.
+  // This script copies source geometry as-is, which cannot
+  // reproduce the checked-in south-korea.json. That file is built
+  // by scripts/generate_south_korea.py from the pinned Natural
+  // Earth v5.1.2 source with shared-arc simplification, so
+  // adjacent regions keep identical shared borders.
 };
 
 const key = process.argv[2];
