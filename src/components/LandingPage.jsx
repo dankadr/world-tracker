@@ -48,6 +48,8 @@ const FEATURES = [
 export default function LandingPage({ onGuest }) {
   const { login, loading } = useAuth();
   const googleBtnRef = useRef(null);
+  const landingRef = useRef(null);
+  const heroHeadingRef = useRef(null);
   const [gsiReady, setGsiReady] = useState(false);
   const [error, setError] = useState(null);
 
@@ -93,7 +95,7 @@ export default function LandingPage({ onGuest }) {
   }, [gsiReady, login]);
 
   return (
-    <div className="landing">
+    <div className="landing" ref={landingRef}>
       {/* Nav */}
       <nav className="landing-nav">
         <div className="landing-nav-logo">
@@ -105,7 +107,7 @@ export default function LandingPage({ onGuest }) {
       {/* Hero */}
       <section className="landing-hero">
         <p className="landing-eyebrow">Free travel tracker app</p>
-        <h1 className="landing-headline">
+        <h1 className="landing-headline" ref={heroHeadingRef} tabIndex={-1}>
           Your travels,{' '}<br />beautifully mapped.
         </h1>
         <p className="landing-sub">
@@ -162,7 +164,11 @@ export default function LandingPage({ onGuest }) {
         <button
           className="landing-cta-btn"
           disabled={loading}
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={() => {
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            landingRef.current?.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
+            heroHeadingRef.current?.focus({ preventScroll: true });
+          }}
         >
           {loading ? 'Signing in…' : 'Sign in to get started →'}
         </button>

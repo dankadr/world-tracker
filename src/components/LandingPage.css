@@ -1,6 +1,9 @@
 /* ── Landing Page ───────────────────────────────────────────── */
 .landing {
-  min-height: 100dvh;
+  /* Keep scrolling local to the public page; the map shell stays viewport-locked. */
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
   background: linear-gradient(160deg, #fdf8ee 0%, #f7edce 60%, #ede0b8 100%);
   font-family: 'Inter', sans-serif;
   color: var(--text-primary, #0d1b2a);
