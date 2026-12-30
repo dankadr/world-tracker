@@ -56,6 +56,11 @@ try:
 except ImportError:
     from admin_tasks import encrypt_all, decrypt_all
 
+try:
+    from backend.entitlement import entitlement_payload
+except ImportError:
+    from entitlement import entitlement_payload
+
 # ---------------------------------------------------------------------------
 # Logging
 # ---------------------------------------------------------------------------
@@ -98,6 +103,10 @@ FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 # Support multiple origins (comma-separated) for mobile app / staging environments
 ALLOWED_ORIGINS = [o.strip() for o in os.getenv("FRONTEND_URLS", FRONTEND_URL).split(",") if o.strip()]
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL")
+# Paywall gate (free = 5 chosen countries). Default OFF: entitlement data is
+# exposed on /api/me, but nothing is blocked until this is explicitly enabled
+# (after existing users are grandfathered). See docs/paywall-entitlement.md.
+PAYWALL_ENABLED = os.getenv("PAYWALL_ENABLED", "").strip().lower() in ("1", "true", "yes")
 
 
 def _parse_allowed_origins(raw_origins: str, fallback_origin: str) -> list[str]:
@@ -952,6 +961,12 @@ async def get_me(user: CurrentUser = Depends(get_current_user), db: AsyncSession
         "email": db_user.email,
         "friend_code": db_user.friend_code,
         "countries_count": countries_count,
+        "entitlement": entitlement_payload(
+            getattr(db_user, "plan", None),
+            getattr(db_user, "free_countries", None),
+            getattr(db_user, "plan_expires_at", None),
+            paywall_enabled=PAYWALL_ENABLED,
+        ),
     }
 
 
@@ -1982,3 +1997,4 @@ async def add_user_xp(
 async def health():
     """Liveness check — no auth, no DB. For uptime monitors."""
     return {"status": "ok", "timestamp": datetime.now(timezone.utc).isoformat()}
+
