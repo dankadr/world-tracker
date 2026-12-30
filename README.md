@@ -20,6 +20,7 @@ An interactive travel tracker where you mark countries, explore detailed region 
 | 🇺🇸 United States | 50 states + DC + PR | Polygon |
 | 🏞️ US National Parks | 63 parks | Point |
 | 🗽 NYC | 197 neighborhoods | Polygon |
+| 🏰 London | 33 boroughs | Polygon |
 | 🇳🇴 Norway | 15 counties + Svalbard | Polygon |
 | 🇨🇦 Canada | 13 provinces & territories | Polygon |
 | 🇯🇵 Japan | 47 prefectures | Polygon |
@@ -201,6 +202,7 @@ See [SECURITY.md](.github/SECURITY.md) to report security vulnerabilities privat
 - USA & Canada: publicly available GeoJSON boundary data
 - US National Parks: NPS boundary data
 - NYC Neighborhoods: NYC Planning / Pediacities
+- London: London Datastore, Ordnance Survey Boundary-Line borough boundaries (OGL v3.0). Contains OS data © Crown copyright and database right; contains public sector information licensed under the Open Government Licence v3.0. [Source and licence](https://data.london.gov.uk/dataset/london-boroughs-e55pw); [GIS layer](https://gis.london.gov.uk/arcgis/rest/services/apps/planning_data_map_02/MapServer/301). Boundaries generalized for this tracker.
 - Japan, Australia, Philippines: public administrative boundary datasets
 - UNESCO points: [UNESCO World Heritage List](https://whc.unesco.org/)
 
