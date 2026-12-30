@@ -61,6 +61,17 @@ try:
 except ImportError:
     from entitlement import entitlement_payload
 
+try:
+    from backend.payment_stub import (
+        ProcessedEvents, payments_enabled, plan_for_event,
+        verify_webhook_signature, webhook_secret,
+    )
+except ImportError:
+    from payment_stub import (
+        ProcessedEvents, payments_enabled, plan_for_event,
+        verify_webhook_signature, webhook_secret,
+    )
+
 # ---------------------------------------------------------------------------
 # Logging
 # ---------------------------------------------------------------------------
@@ -968,6 +979,75 @@ async def get_me(user: CurrentUser = Depends(get_current_user), db: AsyncSession
             paywall_enabled=PAYWALL_ENABLED,
         ),
     }
+
+
+# --------------- Billing stub (#314, flag off, no live payments) ---------------
+_processed_payment_events = ProcessedEvents()
+
+
+@app.post("/api/billing/checkout")
+async def billing_checkout(user: CurrentUser = Depends(get_current_user)):
+    """Checkout-session stub: never creates a real checkout.
+
+    Returns 503 until Dan picks a provider, creates the account/price,
+    and sets PAYMENTS_ENABLED + PAYMENT_PRICE_ID via env.
+    """
+    if not payments_enabled() or not os.getenv("PAYMENT_PRICE_ID"):
+        raise HTTPException(status_code=503, detail={
+            "code": "payments_not_configured",
+            "message": "Payments are not enabled yet.",
+        })
+    raise HTTPException(status_code=501, detail={
+        "code": "payments_not_implemented",
+        "message": "Provider checkout is not wired yet (stub).",
+    })
+
+
+@app.post("/api/billing/webhook")
+async def billing_webhook(request: Request,
+                          db: AsyncSession = Depends(get_db)):
+    """Webhook skeleton: verified events only, idempotent, flag off.
+
+    Refuses to run until PAYMENTS_ENABLED and PAYMENT_WEBHOOK_SECRET are
+    set. Signature is HMAC-SHA256 over the raw body in the generic stub;
+    the chosen provider's scheme replaces it at integration time.
+    """
+    secret = webhook_secret()
+    if not payments_enabled() or not secret:
+        raise HTTPException(status_code=503, detail={
+            "code": "payments_not_configured",
+            "message": "Payments are not enabled yet.",
+        })
+    raw_body = await request.body()
+    signature = request.headers.get("x-payment-signature", "")
+    if not verify_webhook_signature(raw_body, signature, secret):
+        raise HTTPException(status_code=401, detail={
+            "code": "invalid_signature",
+            "message": "Webhook signature verification failed.",
+        })
+    try:
+        event = json.loads(raw_body or b"{}")
+    except ValueError:
+        raise HTTPException(status_code=400, detail={
+            "code": "invalid_payload", "message": "Body must be JSON."})
+    event_id = event.get("id")
+    if not _processed_payment_events.claim(event_id):
+        return {"status": "duplicate_ignored"}
+    user_id = event.get("user_id")
+    if not isinstance(user_id, int):
+        return {"status": "ignored_no_user"}
+    db_user = (await db.execute(
+        select(User).where(User.id == user_id)
+    )).scalar_one_or_none()
+    if db_user is None:
+        return {"status": "ignored_unknown_user"}
+    new_plan = plan_for_event(event.get("type", ""),
+                              getattr(db_user, "plan", None))
+    if new_plan is None:
+        return {"status": "ignored_event"}
+    db_user.plan = new_plan
+    await db.commit()
+    return {"status": "applied", "plan": new_plan}
 
 
 @app.get("/api/user/{friend_code}")
