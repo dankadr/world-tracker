@@ -1,6 +1,7 @@
 import { useRef, useCallback, useEffect, useState, useMemo } from 'react';
 import { MapContainer, GeoJSON, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import CoastlineDetail from './CoastlineDetail';
 import { useTheme } from '../context/ThemeContext';
 import MapLayerControl, { LAYERS } from './MapLayerControl';
 import FriendOverlayLegend from './FriendOverlayLegend';
@@ -409,6 +410,7 @@ export default function RegionMap({ country, visited, onToggle, wishlist, dates,
       minZoom={country.minZoom}
       maxZoom={country.maxZoom}
     >
+      <CoastlineDetail tracker={country.id} data={country.data} />
       <MapController center={country.center} zoom={country.zoom} />
       <TileLayer
         key={tileUrl}
