@@ -1,0 +1,65 @@
+/* Mountain peak markers (PeaksLayer): CSS triangles, no image assets. */
+.peak-marker {
+  background: transparent;
+  border: none;
+}
+
+.peak-marker .peak-triangle {
+  display: block;
+  width: 0;
+  height: 0;
+  margin: 0 auto;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 14px solid rgba(255, 255, 255, 0.85);
+  filter: drop-shadow(0 0 1px #37474f) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+.peak-marker.summited .peak-triangle {
+  border-bottom-color: #2b7a8c;
+}
+
+.peak-marker.dark .peak-triangle {
+  border-bottom-color: rgba(38, 50, 56, 0.9);
+  filter: drop-shadow(0 0 1px #eceff1) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.peak-marker.dark.summited .peak-triangle {
+  border-bottom-color: #4daec0;
+}
+
+/* Cluster bubbles, mirroring .unesco-cluster in App.css */
+.peaks-cluster {
+  background: rgba(43, 122, 140, 0.6);
+  border-radius: 50%;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.peaks-cluster div {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgba(43, 122, 140, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.peaks-cluster span {
+  color: white;
+  font-size: 12px;
+}
+
+.marker-cluster-small.peaks-cluster div {
+  background: rgba(43, 122, 140, 0.7);
+}
+
+.marker-cluster-medium.peaks-cluster div {
+  background: rgba(43, 122, 140, 0.8);
+}
+
+.marker-cluster-large.peaks-cluster div {
+  background: rgba(43, 122, 140, 0.9);
+}
