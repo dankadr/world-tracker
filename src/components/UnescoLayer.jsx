@@ -64,6 +64,7 @@ export default function UnescoLayer() {
       const typeColor = TYPE_COLORS[site.type] || TYPE_COLORS.cultural;
 
       const marker = L.circleMarker([site.lat, site.lng], {
+        pane: 'unescoSitesPane',
         radius: 6,
         fillColor: visited ? typeColor.fill : 'transparent',
         color: typeColor.border,

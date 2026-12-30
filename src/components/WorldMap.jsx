@@ -667,7 +667,12 @@ export default function WorldMap({ visited, onToggle, onExploreCountry, friendsA
           onUnescoToggle={setUnescoActive}
           unescoActive={unescoActive}
         />}
-        {unescoActive && <UnescoLayer />}
+        {/* Vector UNESCO sites must be above country polygons, otherwise
+            the latter intercept real pointer input on land. Keep this pane
+            mounted when the overlay is off so Leaflet can reuse its renderer. */}
+        <Pane name="unescoSitesPane" style={{ zIndex: 460 }}>
+          {unescoActive && <UnescoLayer />}
+        </Pane>
         {flyToTarget && <FlyToTarget target={flyToTarget} geoJsonRef={geoJsonRef} onDone={onFlyToDone} />}
         {!gameMode && <MapSearch geoJsonRef={geoJsonRef} searchWorldData={modifiedWorldData} />}
         {!gameMode && visited.size > 0 && <FitVisited visited={visited} geoJsonRef={geoJsonRef} />}
