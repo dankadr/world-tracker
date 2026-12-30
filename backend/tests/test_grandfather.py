@@ -20,6 +20,7 @@ from grandfather import (
     is_pre_existing,
     plan_backfill,
     plan_digest,
+    tracker_feature_ids,
     validate_country_codes,
     validate_region_marks,
     validate_selection_codes,
@@ -117,7 +118,7 @@ def test_falsy_malformed_countries_rejected_not_emptied(bad):
     with pytest.raises(InvalidMarks):
         validate_selection_codes(bad)
     with pytest.raises(InvalidMarks):
-        validate_region_marks(bad)
+        validate_region_marks(bad, "ch")
 
 
 @pytest.mark.parametrize("field", ["marked_countries", "free_countries"])
@@ -178,10 +179,64 @@ def test_selection_canonicalises_nyc_usparks_and_rejects_exempt():
 
 
 def test_region_marks_strict():
-    assert validate_region_marks(["ch-zh", "ch-be"]) == ["ch-zh", "ch-be"]
-    for bad in ([""], [" ch-zh"], ["ch-zh", "ch-zh"], [1], "ch"):
+    # Exact feature IDs of the tracker, from canonical repo data.
+    assert validate_region_marks(["ZH", "BE"], "ch") == ["ZH", "BE"]
+    assert validate_region_marks(["1"], "nyc") == ["1"]
+    assert validate_region_marks(["1"], "unesco") == ["1"]
+    assert validate_region_marks([], "ch") == []
+    for bad in ([""], [" ZH"], ["ZH", "ZH"], [1], "ch"):
         with pytest.raises(InvalidMarks):
-            validate_region_marks(bad)
+            validate_region_marks(bad, "ch")
+
+
+def test_region_marks_bogus_or_cross_tracker_ids_refuse():
+    # Arbitrary strings must not falsely mark a country (review #344):
+    # bogus, legacy-style, and another tracker's real ID all refuse.
+    for values, tracker in (
+            (["bogus"], "ch"), (["ch-zh"], "ch"), (["ZH"], "fr"),
+            (["manhattan"], "nyc"), (["site-1"], "unesco"),
+            (["999999"], "unesco"), (["AK"], "ch")):
+        with pytest.raises(InvalidMarks):
+            validate_region_marks(values, tracker)
+    with pytest.raises(InvalidMarks):
+        validate_region_marks(["ZH"], "zz")
+
+
+def test_tracker_taxonomy_missing_file_fails_closed(tmp_path):
+    # No src/ data under root: non-empty marks refuse, never accept
+    # arbitrary IDs; empty marks still mark nothing.
+    with pytest.raises(InvalidMarks):
+        tracker_feature_ids("ch", root=str(tmp_path))
+    with pytest.raises(InvalidMarks):
+        validate_region_marks(["ZH"], "ch", root=str(tmp_path))
+    assert validate_region_marks([], "ch", root=str(tmp_path)) == []
+
+
+def test_tracker_taxonomy_malformed_data_fails_closed(tmp_path):
+    import json as _json
+    config_dir = tmp_path / "src" / "config"
+    data_dir = tmp_path / "src" / "data"
+    config_dir.mkdir(parents=True)
+    data_dir.mkdir(parents=True)
+    (config_dir / "countries.json").write_text(_json.dumps(
+        [{"id": "ch", "geoFile": "cantons.json"}]))
+    for payload in (
+            {"type": "FeatureCollection", "features": [
+                {"properties": {"id": "ZH"}},
+                {"properties": {"id": "ZH"}}]},  # duplicate IDs
+            {"type": "FeatureCollection", "features": [
+                {"properties": {}}]},  # missing id
+            {"nope": True},
+            [],
+    ):
+        (data_dir / "cantons.json").write_text(_json.dumps(payload))
+        with pytest.raises(InvalidMarks):
+            tracker_feature_ids("ch", root=str(tmp_path))
+    # Path escape in geoFile is malformed taxonomy, not followed.
+    (config_dir / "countries.json").write_text(_json.dumps(
+        [{"id": "ch", "geoFile": "../secret.json"}]))
+    with pytest.raises(InvalidMarks):
+        tracker_feature_ids("ch", root=str(tmp_path))
 
 
 def test_expired_pro_is_effectively_free_and_eligible():
@@ -216,23 +271,42 @@ def test_unknown_plan_and_naive_datetimes_fail_closed():
                       "full", CUTOFF, now=NOW)
 
 
-# --- Review regression #2: frozen apply hard-disabled ---
+# --- Review regression #2: ALL apply hard-disabled (planning-only) ---
 
-def test_frozen_apply_hard_disabled_no_env_override(monkeypatch):
+def test_all_apply_hard_disabled_no_env_or_digest_override(monkeypatch):
+    # No readiness/confirmation env var re-enables any policy: row
+    # locks cannot stop concurrent INSERTs escaping the snapshot.
     monkeypatch.setenv("GRANDFATHER_FROZEN_GATE_READY", "yes")
-    with pytest.raises(ValueError):
-        ensure_apply_allowed("frozen")
-    ensure_apply_allowed("full")  # only apply path, must not raise
+    monkeypatch.setenv("GRANDFATHER_APPLY_CONFIRMED", "any-digest")
+    for policy in ("full", "frozen"):
+        with pytest.raises(ValueError):
+            ensure_apply_allowed(policy)
     with pytest.raises(ValueError):
         ensure_apply_allowed("bogus")
-    # Regression: the script must not consult any readiness env var.
+    # Regression: the script has no apply write path at all — no
+    # confirmation env, no commit — and refuses via the shared guard.
     script = os.path.join(
         os.path.dirname(__file__), "..", "scripts",
         "grandfather_existing_users.py")
     with open(script, encoding="utf-8") as fh:
         source = fh.read()
     assert "GRANDFATHER_FROZEN_GATE_READY" not in source
+    assert "GRANDFATHER_APPLY_CONFIRMED" not in source
+    assert ".commit(" not in source
     assert "ensure_apply_allowed" in source
+
+
+@pytest.mark.parametrize("policy", ["full", "frozen"])
+def test_script_apply_refuses_before_any_db(policy):
+    # main_async must refuse --apply before importing/connecting to
+    # the database, even with a digest supplied.
+    from types import SimpleNamespace
+    script = _load_script_module()
+    args = SimpleNamespace(
+        apply=True, policy=policy, cutoff=CUTOFF,
+        expected_digest="any-digest")
+    with pytest.raises(SystemExit):
+        asyncio.run(script.main_async(args))
 
 
 # --- Review regression #3: digest binds snapshot, not output only ---
@@ -355,9 +429,9 @@ def test_load_users_maps_nyc_usparks_to_us_and_skips_exempt():
     script = _load_script_module()
     regions = [
         SimpleNamespace(id=1, user_id=1, country_id="nyc",
-                        regions=["manhattan"]),
+                        regions=["1"]),
         SimpleNamespace(id=2, user_id=1, country_id="unesco",
-                        regions=["site-1"]),
+                        regions=["1"]),
         SimpleNamespace(id=3, user_id=1, country_id="ch", regions=[]),
     ]
     db = _FakeDb([_orm_user()], regions, [])
@@ -365,7 +439,31 @@ def test_load_users_maps_nyc_usparks_to_us_and_skips_exempt():
     assert users[0]["marked_countries"] == ["us"]
 
 
-# --- Real two-session PostgreSQL race test (disposable DB only) ---
+@pytest.mark.parametrize("country_id,regions", [
+    ("ch", ["bogus"]),       # bogus ID must not mark Switzerland
+    ("ch", ["ch-zh"]),       # legacy-style ID is not a feature ID
+    ("unesco", ["site-1"]),  # exempt trackers validated too
+    ("nyc", ["manhattan"]),
+])
+def test_load_users_refuses_bogus_region_ids(country_id, regions):
+    pytest.importorskip("sqlalchemy")
+    pytest.importorskip("cryptography")
+    from types import SimpleNamespace
+    script = _load_script_module()
+    row = SimpleNamespace(
+        id=1, user_id=1, country_id=country_id, regions=regions)
+    db = _FakeDb([_orm_user()], [row], [])
+    with pytest.raises(SystemExit):
+        asyncio.run(script.load_users(db))
+
+
+# --- Two-session PostgreSQL lock/digest evidence (disposable DB) ---
+# Scope honesty: this proves FOR UPDATE row locks block a concurrent
+# update of a scanned row and the digest detects post-review changes.
+# It does NOT prove writer quiescence: concurrent INSERTs can still
+# escape scanned-row locks, which is exactly why ALL apply is
+# hard-disabled above until an approved writer protocol with real
+# script/handler race tests (including inserts) lands.
 
 @pytest.mark.skipif(
     not os.getenv("TEST_DATABASE_URL"),
@@ -424,7 +522,7 @@ async def _two_session_race():
             "full", CUTOFF, users, reviewed_changes, now=NOW)
 
         # Concurrent mark change after review: recomputed digest under
-        # lock must differ, so apply would abort on the stale digest.
+        # lock must differ, so a future apply protocol would abort.
         async with sessions() as db:
             await db.execute(text(
                 "UPDATE visited_world SET countries = "
@@ -439,7 +537,7 @@ async def _two_session_race():
             await db.rollback()
         assert changed_digest != reviewed_digest
 
-        # Two sessions: A holds FOR UPDATE locks (apply path); B's
+        # Two sessions: A holds FOR UPDATE locks; B concurrent grant
         # concurrent pro grant must block/time out, not slip through.
         async with sessions() as db_a, sessions() as db_b:
             rows_a, users_a = await script.load_users(db_a, lock=True)
@@ -452,7 +550,7 @@ async def _two_session_race():
                 await db_b.execute(text(
                     "UPDATE users SET plan = 'pro' WHERE id = 1"))
             await db_b.rollback()
-            # A applies the reviewed plan and commits.
+            # A manually writes the reviewed plan (simulated future apply)
             for row in rows_a:
                 change = {c["user_id"]: c for c in changes_a}.get(row.id)
                 if change:

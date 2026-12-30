@@ -1,25 +1,32 @@
 #!/usr/bin/env python3
-"""Dry-run-first grandfather backfill (#316). Gate stays OFF.
+"""Dry-run-only grandfather planning (#316). Gate stays OFF.
 
 Required always: --policy {full,frozen} --cutoff <ISO8601 with tz>
 Dry run prints aggregate report + snapshot-bound plan digest and
-writes nothing. Frozen is dry-run/planning only: frozen apply is
-HARD-DISABLED in code (no env override) until grandfathered_at gate
-semantics are integrated and reviewed; see docs/paywall-grandfathering.md.
+writes nothing. ALL apply is HARD-DISABLED in code (planning-only
+PR): --apply refuses before any DB connection, for both policies,
+and no env var, digest, or flag re-enables it. Row locks on scanned
+rows cannot stop concurrent INSERTs (new user / visited row)
+escaping the reviewed snapshot, and no enforced writer-quiescence /
+table-or-predicate-lock / shared writer protocol exists yet.
+Re-enabling apply requires a future reviewed change with an
+independently approved maintenance / writer protocol and real
+isolated concurrency tests (actual script/handler races including
+concurrent inserts); frozen additionally needs integrated
+grandfathered_at gate semantics. See docs/paywall-grandfathering.md.
 
-Full apply additionally requires --expected-digest <digest from the
-reviewed dry run> and GRANDFATHER_APPLY_CONFIRMED=<same digest>. The
-digest binds policy, cutoff, the normalized snapshot of every user
-(plan/expiry, created_at, marker, selection, marked countries), the
-aggregate report and the exact changes. Apply locks users+visited
-rows FOR UPDATE (id order), recomputes under lock and aborts on any
-digest mismatch, so a changed source or concurrent pro grant/mark
-change cannot be overwritten by a stale reviewed plan.
+The digest binds policy, cutoff, the normalized snapshot of every
+user (plan/expiry, created_at, marker, selection, marked countries),
+the aggregate report and the exact changes, so a reviewed plan can
+be compared against a later snapshot.
 
 Stored data is validated strictly and fail-closed: malformed falsy
-JSON ({}, false, 0, ""), unknown country/tracker codes, unknown plans
-and orphan/duplicate visited rows refuse the whole run. Nothing is
-silently treated as empty. Report output is aggregate-only.
+JSON ({}, false, 0, ""), unknown country/tracker codes, region marks
+that are not exact feature IDs of their tracker (from the canonical
+src/ data files), unknown plans and orphan/duplicate visited rows
+refuse the whole run. Nothing is silently treated as empty and no
+bogus ID can falsely mark a country. Report output is
+aggregate-only.
 """
 import argparse
 import asyncio
@@ -75,7 +82,7 @@ async def load_users(db, lock=False):
             country = canonical_tracker_country(row.country_id)
             # No `or []`: falsy malformed JSON must refuse, not empty.
             regions = validate_region_marks(
-                dec_json_safe(row.user_id, row.regions))
+                dec_json_safe(row.user_id, row.regions), row.country_id)
             if row.user_id not in marked:
                 raise InvalidMarks("orphan visited_regions row")
             key = (row.user_id, row.country_id)
@@ -133,7 +140,6 @@ async def load_users(db, lock=False):
 
 
 async def main_async(args):
-    from database import async_session
     from grandfather import (
         SNAPSHOT_VERSION,
         dry_run_report,
@@ -143,29 +149,25 @@ async def main_async(args):
     )
 
     if args.apply:
-        # Frozen refuses here, before any DB connection; no env var
-        # can re-enable it.
+        # ALL apply refuses here, before any DB import/connection;
+        # no env var or digest can re-enable it (planning-only PR).
         try:
             ensure_apply_allowed(args.policy)
         except ValueError as exc:
             raise SystemExit(f"Refusing apply: {exc}")
-        if not args.expected_digest:
-            raise SystemExit("Refusing apply: --expected-digest required")
-        if os.getenv("GRANDFATHER_APPLY_CONFIRMED") != args.expected_digest:
-            raise SystemExit(
-                "Refusing apply: GRANDFATHER_APPLY_CONFIRMED must equal "
-                "the reviewed digest")
+
+    from database import async_session
 
     now = datetime.now(timezone.utc)
     async with async_session() as db:
-        rows, users = await load_users(db, lock=args.apply)
+        _rows, users = await load_users(db)
         report = dry_run_report(users, cutoff=args.cutoff, now=now)
         changes = plan_backfill(
             users, policy=args.policy, cutoff=args.cutoff, now=now)
         digest = plan_digest(
             args.policy, args.cutoff, users, changes, now=now)
         print(json.dumps({
-            "dry_run": not args.apply,
+            "dry_run": True,
             "policy": args.policy,
             "cutoff": args.cutoff.isoformat(),
             "snapshot_version": SNAPSHOT_VERSION,
@@ -173,43 +175,20 @@ async def main_async(args):
             "planned_changes": len(changes),
             "plan_digest": digest,
         }, indent=2))
-        if not args.apply:
-            await db.rollback()
-            print("Dry run only - nothing written.")
-            return
-        if digest != args.expected_digest:
-            await db.rollback()
-            raise SystemExit(
-                "Aborting: state changed since reviewed dry run "
-                "(snapshot digest mismatch under lock).")
-        by_id = {c["user_id"]: c for c in changes}
-        applied = 0
-        for row in rows:
-            change = by_id.get(row.id)
-            if change is None:
-                continue
-            if row.grandfathered_at:
-                await db.rollback()
-                raise SystemExit(
-                    "Aborting: planned user already marked under lock.")
-            row.plan = change["plan"]
-            row.free_countries = change["free_countries"]
-            row.grandfathered_at = now
-            applied += 1
-        if applied != len(changes):
-            await db.rollback()
-            raise SystemExit(
-                "Aborting: applied count does not match reviewed plan.")
-        await db.commit()
-        print(f"Applied {applied} changes (policy={args.policy}).")
+        await db.rollback()
+        print("Dry run only - nothing written (apply hard-disabled).")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--policy", choices=["full", "frozen"], required=True)
     parser.add_argument("--cutoff", type=parse_cutoff, required=True)
-    parser.add_argument("--apply", action="store_true")
-    parser.add_argument("--expected-digest")
+    parser.add_argument(
+        "--apply", action="store_true",
+        help="hard-disabled (planning-only); always refuses")
+    parser.add_argument(
+        "--expected-digest",
+        help="ignored: apply is hard-disabled, no digest enables it")
     asyncio.run(main_async(parser.parse_args()))
 
 

@@ -1,16 +1,24 @@
 """Grandfather planning (#316). Pure logic, fail-closed validation.
 
+PLANNING ONLY: every apply path is HARD-DISABLED (see
+ensure_apply_allowed). Row locks on scanned rows do not stop
+concurrent INSERTs (new user / new visited row) escaping the reviewed
+snapshot, and there is no enforced signup/mark/entitlement writer
+quiescence, table/predicate lock, or shared writer protocol yet.
+Re-enabling apply requires an independently approved maintenance /
+writer protocol plus real isolated concurrency tests (actual script
+and handler races, including concurrent inserts) in a future
+reviewed change. No env var, digest, or flag re-enables it here.
+
 Policies (Dan picks; script requires explicit policy + cutoff):
 - full: pre-existing effectively-free users -> plan=grandfathered
-  (unlimited). This is the only apply path.
+  (unlimited).
 - frozen: plan stays free, free_countries = union(existing selection,
   marked countries), grandfathered_at marker set, selection fixed even
-  if <5. Planning/dry-run only: frozen apply is HARD-DISABLED (see
-  ensure_apply_allowed) until a reviewed gate integration enforces
-  free+grandfathered_at semantics. The stacked entitlement core has no
-  grandfathered_at enforcement and its selection validator rejects >5
-  selections while auto-selecting spare slots under 5, so a frozen
-  apply today would be unsafe. No env var re-enables it.
+  if <5. Additionally blocked on gate integration: the entitlement
+  core has no grandfathered_at enforcement and its selection
+  validator rejects >5 selections while auto-selecting spare slots
+  under 5.
 
 Pre-existing = created_at IS NULL or created_at < explicit cutoff.
 Effective plan follows entitlement.py: an expired pro is effectively
@@ -24,13 +32,19 @@ Taxonomy agrees with gate PR #339: nyc/usparks marks count as "us",
 capitals/unesco/peaks are exempt cross-country trackers, region
 trackers are the known VALID_COUNTRIES set, and world/selection codes
 must be known canonical country codes (ISO 3166-1 alpha-2 + "xk",
-which the app uses for Kosovo). Unrecognized codes (e.g. "zz", a
-trailing-newline code) reject the whole run before planning. When a
-new tracker or country launches, extend the taxonomy here and in the
-gate together.
+which the app uses for Kosovo). Region marks must additionally be
+exact feature IDs of their own tracker, loaded from the canonical
+data files in this repo (src/config/countries.json geoFile mapping
+plus the unesco/peaks list files): a bogus or cross-tracker ID
+rejects the whole run instead of falsely marking a country, and a
+missing/unparseable taxonomy file fails closed. Unrecognized codes
+(e.g. "zz", a trailing-newline code) reject the whole run before
+planning. When a new tracker or country launches, extend the
+taxonomy here and in the gate together.
 """
 import hashlib
 import json
+import os
 from collections import Counter
 from datetime import datetime, timezone
 
@@ -122,13 +136,122 @@ def validate_selection_codes(values):
     return result
 
 
-def validate_region_marks(values):
+# Trackers whose feature IDs live in a plain list file under
+# src/data/ instead of a countries.json geoFile (GeoJSON).
+_LIST_TRACKER_FILES = {
+    "unesco": "unesco-sites.json",
+    "peaks": "peaks.json",
+}
+
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_taxonomy_cache = {}
+
+
+def _feature_ids_from_data(data):
+    """Exact feature IDs (as stored strings) from a tracker data file.
+
+    GeoJSON FeatureCollection: features[].properties.id. Plain list:
+    entries[].id (unesco/peaks; numeric IDs are stored as strings by
+    the app). Anything else, duplicate IDs, or an empty set is
+    malformed taxonomy and fails closed.
+    """
+    if isinstance(data, dict) and data.get("type") == "FeatureCollection":
+        features = data.get("features")
+        if not isinstance(features, list):
+            raise InvalidMarks("tracker taxonomy malformed")
+        raw_ids = []
+        for feature in features:
+            props = feature.get("properties") if isinstance(
+                feature, dict) else None
+            if not isinstance(props, dict) or "id" not in props:
+                raise InvalidMarks("tracker taxonomy malformed")
+            raw_ids.append(props["id"])
+    elif isinstance(data, list):
+        raw_ids = []
+        for entry in data:
+            if not isinstance(entry, dict) or "id" not in entry:
+                raise InvalidMarks("tracker taxonomy malformed")
+            raw_ids.append(entry["id"])
+    else:
+        raise InvalidMarks("tracker taxonomy malformed")
+    ids = set()
+    for raw in raw_ids:
+        if isinstance(raw, bool) or not isinstance(raw, (str, int)):
+            raise InvalidMarks("tracker taxonomy malformed")
+        text = str(raw)
+        if not text or text != text.strip() or text in ids:
+            raise InvalidMarks("tracker taxonomy malformed")
+        ids.add(text)
+    if not ids:
+        raise InvalidMarks("tracker taxonomy empty")
+    return frozenset(ids)
+
+
+def tracker_feature_ids(tracker_id, root=None):
+    """Exact known feature IDs for one tracker, from repo data files.
+
+    Single source of truth: src/config/countries.json maps tracker
+    IDs to geoFiles under src/data/; unesco/peaks use their list
+    files. A known tracker with no mapping, a missing file, or
+    unparseable/malformed data fails closed (InvalidMarks) rather
+    than accepting arbitrary IDs.
+    """
+    validate_tracker_id(tracker_id)
+    root = os.path.abspath(root) if root is not None else _REPO_ROOT
+    cache_key = (root, tracker_id)
+    if cache_key in _taxonomy_cache:
+        return _taxonomy_cache[cache_key]
+    try:
+        if tracker_id in _LIST_TRACKER_FILES:
+            filename = _LIST_TRACKER_FILES[tracker_id]
+        else:
+            config_path = os.path.join(
+                root, "src", "config", "countries.json")
+            with open(config_path, encoding="utf-8") as fh:
+                config = json.load(fh)
+            filename = None
+            if isinstance(config, list):
+                for entry in config:
+                    if isinstance(entry, dict) and entry.get(
+                            "id") == tracker_id:
+                        filename = entry.get("geoFile")
+                        break
+            if not isinstance(filename, str) or not filename:
+                raise InvalidMarks(
+                    "tracker taxonomy unavailable (no geoFile mapping)")
+        # Plain filename only: never follow paths out of src/data/.
+        if os.path.basename(filename) != filename:
+            raise InvalidMarks("tracker taxonomy malformed")
+        data_path = os.path.join(root, "src", "data", filename)
+        with open(data_path, encoding="utf-8") as fh:
+            ids = _feature_ids_from_data(json.load(fh))
+    except InvalidMarks:
+        raise
+    except (OSError, ValueError) as exc:
+        raise InvalidMarks(
+            "tracker taxonomy unavailable (fail closed)") from exc
+    _taxonomy_cache[cache_key] = ids
+    return ids
+
+
+def validate_region_marks(values, tracker_id, root=None):
+    """Region marks for one tracker: exact feature IDs only.
+
+    Arbitrary strings are malformed legacy data: they refuse the
+    whole run instead of falsely marking the tracker's country.
+    An empty list marks nothing and needs no taxonomy lookup.
+    """
+    validate_tracker_id(tracker_id)
     if not isinstance(values, list):
         raise InvalidMarks("regions not a list")
     if any(not isinstance(v, str) or not v or v != v.strip() for v in values):
         raise InvalidMarks("invalid region id")
     if len(set(values)) != len(values):
         raise InvalidMarks("duplicate region id")
+    if values:
+        known = tracker_feature_ids(tracker_id, root=root)
+        if any(v not in known for v in values):
+            raise InvalidMarks("unknown region id for tracker")
     return list(values)
 
 
@@ -147,19 +270,25 @@ def canonical_tracker_country(country_id):
 
 
 def ensure_apply_allowed(policy):
-    """Frozen apply is hard-disabled; no env override exists.
+    """ALL apply is hard-disabled; this PR is planning-only.
 
-    Re-enable only in a future reviewed change that integrates
-    grandfathered_at into the gate/core (fixed selection under 5,
-    >5 frozen selections accepted) with test coverage.
+    SELECT ... FOR UPDATE on scanned rows cannot stop concurrent
+    INSERTs (a new user or visited row) escaping the reviewed
+    snapshot, and no writer-quiescence / table-or-predicate-lock /
+    shared writer protocol exists yet. Re-enable only in a future
+    reviewed change with an independently approved maintenance /
+    writer protocol, real isolated concurrency tests (actual script
+    and handler races including concurrent inserts), and — for
+    frozen — integrated grandfathered_at gate semantics. No env
+    var, digest, or flag overrides this.
     """
     if policy not in POLICIES:
         raise ValueError(f"unknown grandfather policy: {policy!r}")
-    if policy == "frozen":
-        raise ValueError(
-            "frozen apply is hard-disabled until grandfathered_at gate "
-            "semantics are integrated and reviewed"
-        )
+    raise ValueError(
+        "apply is hard-disabled (planning-only) until an approved "
+        "writer-quiescence protocol and real isolated concurrency "
+        "tests land in a reviewed change"
+    )
 
 
 def _aware_or_none(value, field):
@@ -305,7 +434,9 @@ def plan_digest(policy, cutoff, users, changes, now=None):
     A materially changed source cannot reuse a reviewed digest even
     when the planned output happens to be identical: marks, selection,
     plan/expiry, created_at and marker of every user are bound.
-    Apply recomputes this under row locks and aborts on mismatch.
+    A future apply protocol must recompute this under its writer
+    protocol and abort on mismatch; apply itself is hard-disabled
+    in this planning-only change.
     """
     if policy not in POLICIES:
         raise ValueError(f"unknown grandfather policy: {policy!r}")
