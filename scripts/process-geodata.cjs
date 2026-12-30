@@ -117,6 +117,13 @@ const CONFIGS = {
     nameFn: p => p.name_en || p.name,
     out: 'new-zealand.json',
   },
+  nl: {
+    // Metropolitan Netherlands only: exclude Caribbean Netherlands municipalities (NL-BQ1/2/3)
+    filter: f => f.properties.adm0_a3 === 'NLD' && !(f.properties.iso_3166_2 || '').startsWith('NL-BQ'),
+    idFn: p => (p.iso_3166_2 || '').replace('NL-', ''),
+    nameFn: p => p.name_en || p.name,
+    out: 'netherlands.json',
+  },
 };
 
 const key = process.argv[2];

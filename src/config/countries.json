@@ -313,5 +313,19 @@
     "maxZoom": 18,
     "visitedColor": "#75aadb",
     "visitedHover": "#5a93c4"
+  },
+  {
+    "id": "nl",
+    "name": "Netherlands",
+    "flag": "🇳🇱",
+    "regionLabel": "Provinces",
+    "regionLabelSingular": "province",
+    "geoFile": "netherlands.json",
+    "center": [52.2, 5.3],
+    "zoom": 7,
+    "minZoom": 2,
+    "maxZoom": 18,
+    "visitedColor": "#ff7f00",
+    "visitedHover": "#d96a00"
   }
 ]
