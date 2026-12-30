@@ -22,8 +22,11 @@ import indiaData from './india.json';
 import newZealandData from './new-zealand.json';
 import argentinaData from './argentina.json';
 
+import ptData from './portugal.json';
+
 // Map geoFile names to imported data
 const geoMap = {
+  'portugal.json': ptData,
   'cantons.json': cantonsData,
   'usa.json': usaData,
   'us-parks.json': usParksData,
