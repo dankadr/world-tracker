@@ -17,6 +17,19 @@ registerRoute(
   })
 );
 
+// Content-hashed coastline groups are optional. Cache only visited areas.
+registerRoute(
+  ({ sameOrigin, url }) =>
+    sameOrigin && url.pathname.startsWith('/assets/coastlines/') && url.pathname.endsWith('.bin'),
+  new CacheFirst({
+    cacheName: 'coastlines',
+    plugins: [
+      new ExpirationPlugin({ maxEntries: 64, maxAgeSeconds: 365 * 24 * 60 * 60 }),
+      new CacheableResponsePlugin({ statuses: [200] }),
+    ],
+  })
+);
+
 // OSM map tiles
 registerRoute(
   /^https:\/\/(a|b|c)\.tile\.openstreetmap\.org\/.*/,

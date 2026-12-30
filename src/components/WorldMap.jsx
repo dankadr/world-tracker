@@ -1,6 +1,7 @@
 import { useRef, useCallback, useEffect, useState, useMemo } from 'react';
 import { MapContainer, GeoJSON, TileLayer, Pane, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import CoastlineDetail from './CoastlineDetail';
 import { useTheme } from '../context/ThemeContext';
 import MapLayerControl, { LAYERS } from './MapLayerControl';
 import FriendOverlayLegend from './FriendOverlayLegend';
@@ -605,6 +606,7 @@ export default function WorldMap({ visited, onToggle, onExploreCountry, friendsA
       >
         <MapController center={[20, 0]} zoom={2} />
         <MapSizeSync />
+        {!gameMode && <CoastlineDetail tracker="world" data={modifiedWorldData} />}
         <OverlayFader gameModeRef={gameModeRef} gameMode={gameMode} />
         {gameMode?.targetId && gameMode?.revealTarget && <GameFocuser targetId={gameMode.targetId} geoJsonRef={geoJsonRef} />}
         <TileLayer
