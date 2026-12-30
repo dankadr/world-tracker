@@ -83,7 +83,8 @@
     "minZoom": 2,
     "maxZoom": 18,
     "visitedColor": "#0e7c86",
-    "visitedHover": "#0a5c64"
+    "visitedHover": "#0a5c64",
+    "dataAttribution": "Neighborhoods: <a href=\"https://opendatasource.tel-aviv.gov.il/en/Pages/faq.aspx\">Tel Aviv-Yafo Municipality Open Data</a>"
   },
   {
     "id": "no",
