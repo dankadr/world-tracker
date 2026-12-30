@@ -117,6 +117,12 @@ const CONFIGS = {
     nameFn: p => p.name_en || p.name,
     out: 'new-zealand.json',
   },
+  at: {
+    filter: f => f.properties.adm0_a3 === 'AUT',
+    idFn: p => (p.iso_3166_2 || '').replace('AT-', ''),
+    nameFn: p => p.name_en || p.name,
+    out: 'austria.json',
+  },
 };
 
 const key = process.argv[2];
