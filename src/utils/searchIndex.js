@@ -13,6 +13,7 @@ import unescoSites from '../data/unesco-sites.json';
 // Lazy-loaded region GeoJSON modules — imported dynamically so the index
 // is only constructed when the user opens the search palette.
 const GEO_MODULES = {
+  'portugal.json': () => import('../data/portugal.json'),
   'cantons.json': () => import('../data/cantons.json'),
   'usa.json': () => import('../data/usa.json'),
   'us-parks.json': () => import('../data/us-parks.json'),

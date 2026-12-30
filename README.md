@@ -36,6 +36,7 @@ An interactive travel tracker where you mark countries, explore detailed region 
 | 🇮🇳 India | 36 states & union territories | Polygon |
 | 🇳🇿 New Zealand | 16 regions | Polygon |
 | 🇬🇷 Greece | 13 regions (Mount Athos excluded) | Polygon |
+| 🇵🇹 Portugal | 20 districts | Polygon |
 
 ## Feature Highlights
 
@@ -197,6 +198,7 @@ See [SECURITY.md](.github/SECURITY.md) to report security vulnerabilities privat
 
 ## Data Attribution
 
+- Portugal: [Natural Earth 1:10m admin-1 v5.1.2](https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2), public domain ([terms](https://www.naturalearthdata.com/about/terms-of-use/)); simplified precision with repaired rings. 18 mainland districts plus Azores and Madeira; island regions reachable by pan.
 - World boundaries: [Natural Earth](https://www.naturalearthdata.com/) 1:50m Cultural Vectors
 - Greece regions: [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 1:10m Admin-1 (public domain), pinned in `scripts/build-greece.cjs`; Mount Athos (GR-69) is omitted, so the tracker shows the 13 administrative regions only
 - Switzerland: [swisstopo](https://www.swisstopo.admin.ch/) via [swiss-boundaries-geojson](https://github.com/rkaravia/swiss-boundaries-geojson)

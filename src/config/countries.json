@@ -345,5 +345,22 @@
     "maxZoom": 18,
     "visitedColor": "#0d5eaf",
     "visitedHover": "#0a4a8a"
+  },
+  {
+    "id": "pt",
+    "name": "Portugal",
+    "flag": "🇵🇹",
+    "regionLabel": "Districts",
+    "regionLabelSingular": "district",
+    "geoFile": "portugal.json",
+    "center": [
+      39.6,
+      -8.0
+    ],
+    "zoom": 6,
+    "minZoom": 2,
+    "maxZoom": 18,
+    "visitedColor": "#128740",
+    "visitedHover": "#076c30"
   }
 ]
