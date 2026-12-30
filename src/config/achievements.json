@@ -46,6 +46,10 @@
   { "id": "nyc-100", "icon": "🏙️", "title": "NYC Expert", "desc": "Visit 100 NYC neighborhoods", "category": "NYC", "rule": { "type": "countryVisited", "country": "nyc", "min": 100 } },
   { "id": "nyc-150", "icon": "🌃", "title": "City That Never Sleeps", "desc": "Visit 150 NYC neighborhoods", "category": "NYC", "rule": { "type": "countryVisited", "country": "nyc", "min": 150 } },
   { "id": "nyc-complete", "icon": "🗽", "title": "NYC Complete", "desc": "Visit all 188 neighborhoods", "category": "NYC", "rule": { "type": "countryComplete", "country": "nyc" } },
+  {"id": "tokyo-5", "icon": "🗼", "title": "Tokyo Explorer 5", "desc": "Visit 5 Tokyo special wards", "category": "Tokyo", "rule": {"type": "countryVisited", "country": "tokyo", "min": 5}},
+  {"id": "tokyo-10", "icon": "🗼", "title": "Tokyo Explorer 10", "desc": "Visit 10 Tokyo special wards", "category": "Tokyo", "rule": {"type": "countryVisited", "country": "tokyo", "min": 10}},
+  {"id": "tokyo-20", "icon": "🗼", "title": "Tokyo Explorer 20", "desc": "Visit 20 Tokyo special wards", "category": "Tokyo", "rule": {"type": "countryVisited", "country": "tokyo", "min": 20}},
+  {"id": "tokyo-complete", "icon": "🏆", "title": "Tokyo Complete", "desc": "Visit all 23 special wards", "category": "Tokyo", "rule": {"type": "countryComplete", "country": "tokyo"}},
 
   { "id": "no-3", "icon": "🐟", "title": "Fjord Finder", "desc": "Visit 3 Norwegian counties", "category": "Norway", "rule": { "type": "countryVisited", "country": "no", "min": 3 } },
   { "id": "no-5", "icon": "🎿", "title": "Viking Start", "desc": "Visit 5 Norwegian counties", "category": "Norway", "rule": { "type": "countryVisited", "country": "no", "min": 5 } },

@@ -24,6 +24,7 @@ Current in-repo datasets and counts:
 | USA states/territories (incl. DC, PR) | 52 | `src/data/usa.json` |
 | US National Parks | 63 | `src/data/us-parks.json` |
 | NYC neighborhoods | 197 | `src/data/nyc.json` |
+| Tokyo special wards | 23 | `src/data/tokyo.json` |
 | Norway counties + Svalbard | 16 | `src/data/norway.json` |
 | Canada provinces/territories | 13 | `src/data/canada.json` |
 | Japan prefectures | 47 | `src/data/japan.json` |
@@ -36,3 +37,7 @@ Current in-repo datasets and counts:
 - The active tracker menu now spans **11 tracker views** (world + regional + capitals).
 - Achievements catalog currently includes **131 definitions** in `src/config/achievements.json`.
 - This file is intentionally lightweight and can be used as a quick source of truth for future docs updates.
+
+### Tokyo boundary attribution
+
+MLIT National Land Numerical Information, [2025 Administrative Area Data N03](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html), CC BY 4.0. Extracted the 23 central special wards using JIS administrative codes, dissolved component polygons, added romaji names and retained Japanese names. MLIT notes some boundaries are provisional. Processed with mapshaper 0.6.113 (clean, 20m topology-aware simplification with keep-shapes, 5 decimal output). Stable IDs are source administrative codes; only display name/group/ID retained (Tokyo also Japanese names). This is a travel tracker, not survey-grade geometry.
