@@ -202,7 +202,7 @@ See [SECURITY.md](.github/SECURITY.md) to report security vulnerabilities privat
 - USA & Canada: publicly available GeoJSON boundary data
 - US National Parks: NPS boundary data
 - NYC Neighborhoods: NYC Planning / Pediacities
-- Rome Neighborhoods: Roma Capitale Geoportale (CC-BY 4.0), "Suddivisioni Toponomastiche" WFS layer
+- Rome Neighborhoods: Roma Capitale Geoportale, "Suddivisioni Toponomastiche" WFS layer. Redistribution licence unconfirmed: the WFS service names no licence, and the layer is not listed in the dati.comune.roma.it open-data catalogue (whose datasets are CC-BY 4.0), so no licence is claimed for this dataset until Roma Capitale confirms one or the source is replaced
 - Japan, Australia, Philippines: public administrative boundary datasets
 - UNESCO points: [UNESCO World Heritage List](https://whc.unesco.org/)
 
