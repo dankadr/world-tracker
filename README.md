@@ -20,6 +20,7 @@ An interactive travel tracker where you mark countries, explore detailed region 
 | 🇺🇸 United States | 50 states + DC + PR | Polygon |
 | 🏞️ US National Parks | 63 parks | Point |
 | 🗽 NYC | 197 neighborhoods | Polygon |
+| 🗼 Paris | 80 neighborhoods | Polygon |
 | 🇳🇴 Norway | 15 counties + Svalbard | Polygon |
 | 🇨🇦 Canada | 13 provinces & territories | Polygon |
 | 🇯🇵 Japan | 47 prefectures | Polygon |
@@ -201,6 +202,7 @@ See [SECURITY.md](.github/SECURITY.md) to report security vulnerabilities privat
 - USA & Canada: publicly available GeoJSON boundary data
 - US National Parks: NPS boundary data
 - NYC Neighborhoods: NYC Planning / Pediacities
+- Paris Neighborhoods: contains information from ["Quartiers administratifs"](https://opendata.paris.fr/explore/dataset/quartier_paris/) by Ville de Paris, made available under the [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/). `src/data/paris.json` is a derivative database (topology-preserving simplification of the source boundaries) offered under ODbL v1.0 — see [`src/data/paris.LICENSE.md`](src/data/paris.LICENSE.md). The machine-readable derivative database is [`src/data/paris.json`](https://github.com/dankadr/world-tracker/blob/main/src/data/paris.json)
 - Japan, Australia, Philippines: public administrative boundary datasets
 - UNESCO points: [UNESCO World Heritage List](https://whc.unesco.org/)
 
@@ -212,4 +214,4 @@ If you find this project useful, consider buying me a tea ☕
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except `src/data/paris.json`, which is a derivative database under the [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/) — see [`src/data/paris.LICENSE.md`](src/data/paris.LICENSE.md)

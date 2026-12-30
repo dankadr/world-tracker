@@ -46,6 +46,11 @@
   { "id": "nyc-100", "icon": "🏙️", "title": "NYC Expert", "desc": "Visit 100 NYC neighborhoods", "category": "NYC", "rule": { "type": "countryVisited", "country": "nyc", "min": 100 } },
   { "id": "nyc-150", "icon": "🌃", "title": "City That Never Sleeps", "desc": "Visit 150 NYC neighborhoods", "category": "NYC", "rule": { "type": "countryVisited", "country": "nyc", "min": 150 } },
   { "id": "nyc-complete", "icon": "🗽", "title": "NYC Complete", "desc": "Visit all 188 neighborhoods", "category": "NYC", "rule": { "type": "countryComplete", "country": "nyc" } },
+  { "id": "paris-5", "icon": "🥐", "title": "Croissant Stroller", "desc": "Visit 5 Paris neighborhoods", "category": "Paris", "rule": { "type": "countryVisited", "country": "paris", "min": 5 } },
+  { "id": "paris-10", "icon": "🚶", "title": "Paris Tourist", "desc": "Visit 10 Paris neighborhoods", "category": "Paris", "rule": { "type": "countryVisited", "country": "paris", "min": 10 } },
+  { "id": "paris-25", "icon": "🗼", "title": "Quartier Explorer", "desc": "Visit 25 Paris neighborhoods", "category": "Paris", "rule": { "type": "countryVisited", "country": "paris", "min": 25 } },
+  { "id": "paris-50", "icon": "🎨", "title": "Paris Local", "desc": "Visit 50 Paris neighborhoods", "category": "Paris", "rule": { "type": "countryVisited", "country": "paris", "min": 50 } },
+  { "id": "paris-complete", "icon": "🌆", "title": "Paris Complete", "desc": "Visit all 80 neighborhoods", "category": "Paris", "rule": { "type": "countryComplete", "country": "paris" } },
 
   { "id": "no-3", "icon": "🐟", "title": "Fjord Finder", "desc": "Visit 3 Norwegian counties", "category": "Norway", "rule": { "type": "countryVisited", "country": "no", "min": 3 } },
   { "id": "no-5", "icon": "🎿", "title": "Viking Start", "desc": "Visit 5 Norwegian counties", "category": "Norway", "rule": { "type": "countryVisited", "country": "no", "min": 5 } },
