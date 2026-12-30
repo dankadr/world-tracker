@@ -6,6 +6,8 @@ from unittest.mock import MagicMock
 
 import main
 from entitlement import (
+    EXEMPT_TRACKER_IDS,
+    TRACKER_COUNTRY_MAP,
     canonical_country_id,
     evaluate_country_additions,
     is_gated_country_id,
@@ -104,6 +106,52 @@ def test_city_region_and_world_trackers_share_one_country_slot():
     assert evaluation["allowed"] is True
     assert evaluation["auto_selected"] == ["us"]
     assert evaluation["selected_countries"] == ["ch", "jp", "fr", "de", "us"]
+
+    # Tel Aviv neighborhoods and the world-map Israel entry share `il`.
+    assert canonical_country_id("telaviv") == "il"
+    evaluation = evaluate_country_additions(
+        "free", ["ch", "us", "jp", "fr", "il"], ["telaviv"], now=NOW)
+    assert evaluation["allowed"] is True
+    assert evaluation["auto_selected"] == []
+    evaluation = evaluate_country_additions(
+        "free", FIVE, ["telaviv"], now=NOW)
+    assert evaluation["allowed"] is False
+    assert evaluation["blocked_country_id"] == "il"
+    assert evaluation["blocked_tracker_id"] == "telaviv"
+    evaluation = evaluate_country_additions(
+        "free", FIVE[:4], ["telaviv", "il"], now=NOW)
+    assert evaluation["allowed"] is True
+    assert evaluation["auto_selected"] == ["il"]
+    assert evaluation["selected_countries"] == FIVE[:4] + ["il"]
+
+
+def test_registry_paywall_country_parity():
+    """Every frontend tracker must declare its paywall country.
+
+    A new city tracker without paywallCountryId, or with a country that
+    differs from the backend canonical mapping, fails here instead of
+    silently consuming its own free slot after launch.
+    """
+    import json
+    from pathlib import Path
+
+    registry = (
+        Path(__file__).resolve().parents[2] / "src" / "config" / "countries.json"
+    )
+    entries = json.loads(registry.read_text())
+    assert entries
+    for entry in entries:
+        assert "paywallCountryId" in entry, entry["id"]
+        assert canonical_country_id(entry["id"]) == entry["paywallCountryId"], entry
+    assert TRACKER_COUNTRY_MAP == {
+        entry["id"]: entry["paywallCountryId"]
+        for entry in entries
+        if entry["paywallCountryId"] is not None
+        and entry["paywallCountryId"] != entry["id"]
+    }
+    assert {
+        entry["id"] for entry in entries if entry["paywallCountryId"] is None
+    } <= EXEMPT_TRACKER_IDS
 
 
 def test_selected_country_and_spare_slot_auto_select():

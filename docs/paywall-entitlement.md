@@ -76,10 +76,12 @@ old behaviour (no extra DB query).
   country; auto-selected countries persist to `users.free_countries`.
 - Canonical tracker→country mapping (`TRACKER_COUNTRY_MAP`): a
   city/region tracker inside one country shares that country's slot —
-  `nyc` and `usparks` count as `us`, the same slot as US states and
-  the world-map US entry. A future city tracker (e.g. Paris) must be
-  added to the map (`paris` → `fr`) before it launches, or it consumes
-  its own slot (fail-closed). Only genuinely cross-country trackers
+  `nyc` and `usparks` count as `us`, and `telaviv` counts as `il`, the
+  same slots as the corresponding world-map countries. Every tracker in
+  `src/config/countries.json` declares `paywallCountryId` (`null` only
+  for a cross-country collection); backend and frontend registry-parity
+  tests fail if a future city tracker (e.g. Paris → `fr`) is added
+  without updating both maps. Only genuinely cross-country trackers
   (`unesco`, `peaks`, `capitals`) are exempt.
 - Concurrency: gated writes lock the user row (`SELECT ... FOR UPDATE`
   via `_lock_paywall_user`) before reading visited marks, and hold the

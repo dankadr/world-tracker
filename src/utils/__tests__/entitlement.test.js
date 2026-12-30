@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import countriesConfig from '../../config/countries.json';
 import {
   FREE_COUNTRY_LIMIT,
   canMarkInCountry,
@@ -7,6 +8,8 @@ import {
   remainingSlots,
   validateSelection,
   evaluateCountryAdditions,
+  TRACKER_COUNTRY_MAP,
+  EXEMPT_TRACKER_IDS,
   canonicalCountryId,
   isGatedCountryId,
   isPaywallLimitError,
@@ -162,6 +165,44 @@ describe('entitlement core', () => {
     });
     expect(spare.allowed).toBe(true);
     expect(spare.autoSelected).toEqual(['us']);
+
+    // Tel Aviv neighborhoods and the world-map Israel entry share `il`.
+    expect(canonicalCountryId('telaviv')).toBe('il');
+    expect(evaluateCountryAdditions({
+      plan: 'free', selectedCountries: ['ch', 'us', 'jp', 'fr', 'il'],
+      targetCountryIds: ['telaviv'], now: NOW,
+    }).allowed).toBe(true);
+    const blockedTlv = evaluateCountryAdditions({
+      plan: 'free', selectedCountries: FIVE,
+      targetCountryIds: ['telaviv'], now: NOW,
+    });
+    expect(blockedTlv.allowed).toBe(false);
+    expect(blockedTlv.blockedCountryId).toBe('il');
+    expect(blockedTlv.blockedTrackerId).toBe('telaviv');
+    const spareTlv = evaluateCountryAdditions({
+      plan: 'free', selectedCountries: FIVE.slice(0, 4),
+      targetCountryIds: ['telaviv', 'il'], now: NOW,
+    });
+    expect(spareTlv.allowed).toBe(true);
+    expect(spareTlv.autoSelected).toEqual(['il']);
+    expect(spareTlv.selectedCountries).toEqual([...FIVE.slice(0, 4), 'il']);
+  });
+
+  it('registry paywall country parity', () => {
+    expect(countriesConfig.length).toBeGreaterThan(0);
+    for (const entry of countriesConfig) {
+      expect(entry, entry.id).toHaveProperty('paywallCountryId');
+      expect(canonicalCountryId(entry.id), entry.id).toBe(entry.paywallCountryId);
+      if (entry.paywallCountryId === null) {
+        expect(EXEMPT_TRACKER_IDS.has(entry.id), entry.id).toBe(true);
+      }
+    }
+    expect(TRACKER_COUNTRY_MAP).toEqual(Object.fromEntries(
+      countriesConfig
+        .filter((entry) => entry.paywallCountryId !== null
+          && entry.paywallCountryId !== entry.id)
+        .map((entry) => [entry.id, entry.paywallCountryId]),
+    ));
   });
 
   it('isPaywallLimitError detects server 402 for rollback', () => {
