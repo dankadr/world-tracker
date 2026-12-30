@@ -117,6 +117,13 @@ const CONFIGS = {
     nameFn: p => p.name_en || p.name,
     out: 'new-zealand.json',
   },
+  gr: {
+    // 13 administrative regions; exclude Mount Athos (GR-69, autonomous monastic state)
+    filter: f => f.properties.adm0_a3 === 'GRC' && f.properties.iso_3166_2 !== 'GR-69',
+    idFn: p => (p.iso_3166_2 || '').replace('GR-', ''),
+    nameFn: p => p.name_en || p.name,
+    out: 'greece.json',
+  },
 };
 
 const key = process.argv[2];
