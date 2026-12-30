@@ -97,11 +97,13 @@ def test_city_region_and_world_trackers_share_one_country_slot():
     assert evaluation["blocked_tracker_id"] == "nyc"
     # Spare slot: NYC auto-selects the canonical country, and a later
     # world-map US add in the same call reuses that slot.
+    # NB: FIVE[:4] already contains "us", so use a 4-country selection
+    # without it to exercise the spare-slot auto-select.
     evaluation = evaluate_country_additions(
-        "free", FIVE[:4], ["nyc", "us"], now=NOW)
+        "free", ["ch", "jp", "fr", "de"], ["nyc", "us"], now=NOW)
     assert evaluation["allowed"] is True
     assert evaluation["auto_selected"] == ["us"]
-    assert evaluation["selected_countries"] == FIVE[:4] + ["us"]
+    assert evaluation["selected_countries"] == ["ch", "jp", "fr", "de", "us"]
 
 
 def test_selected_country_and_spare_slot_auto_select():

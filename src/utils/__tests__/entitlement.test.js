@@ -154,8 +154,10 @@ describe('entitlement core', () => {
     expect(blocked.blockedCountryId).toBe('us');
     expect(blocked.blockedTrackerId).toBe('nyc');
     // Spare slot: NYC auto-selects US, world US reuses it.
+    // NB: FIVE.slice(0, 4) already contains 'us', so use a 4-country
+    // selection without it to exercise the spare-slot auto-select.
     const spare = evaluateCountryAdditions({
-      plan: 'free', selectedCountries: FIVE.slice(0, 4),
+      plan: 'free', selectedCountries: ['ch', 'jp', 'fr', 'de'],
       targetCountryIds: ['nyc', 'us'], now: NOW,
     });
     expect(spare.allowed).toBe(true);
