@@ -5,6 +5,7 @@ import cantonsData from './cantons.json';
 import usaData from './usa.json';
 import usParksData from './us-parks.json';
 import nycData from './nyc.json';
+import telAvivData from './tel-aviv.json';
 import norwayData from './norway.json';
 import canadaData from './canada.json';
 import capitalsData from './capitals.json';
@@ -21,6 +22,7 @@ import ukData from './uk.json';
 import indiaData from './india.json';
 import newZealandData from './new-zealand.json';
 import argentinaData from './argentina.json';
+import greeceData from './greece.json';
 
 import plData from './poland.json';
 
@@ -31,6 +33,7 @@ const geoMap = {
   'usa.json': usaData,
   'us-parks.json': usParksData,
   'nyc.json': nycData,
+  'tel-aviv.json': telAvivData,
   'norway.json': norwayData,
   'canada.json': canadaData,
   'capitals.json': capitalsData,
@@ -47,6 +50,7 @@ const geoMap = {
   'india.json': indiaData,
   'new-zealand.json': newZealandData,
   'argentina.json': argentinaData,
+  'greece.json': greeceData,
 };
 
 // Build countries object from config
