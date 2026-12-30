@@ -36,12 +36,21 @@ function putBodies(fetchMock) {
     .map(([, options]) => JSON.parse(options.body).regions.sort());
 }
 
+function pendingIds(userId) {
+  const raw = storage.get(`swiss-tracker-u${userId}-visited-peaks-pending`);
+  return raw ? Object.keys(JSON.parse(raw)).sort() : [];
+}
+
 describe('usePeaksVisited shared store', () => {
   beforeEach(() => {
     storage.clear();
     __resetPeaksStoreForTests();
     authState = guest;
     mockFetch([]);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('map and panel instances share state and persisted set', () => {
@@ -278,6 +287,106 @@ describe('usePeaksVisited shared store', () => {
     await waitFor(() => expect(putBodies(fetchMock)).toEqual([['everest']]), {
       timeout: 3000,
     });
+  });
+
+  it('stale login GET does not erase a mutation acknowledged after it began', async () => {
+    vi.useFakeTimers();
+    let resolveGet;
+    global.fetch = vi.fn((url, options = {}) => {
+      if ((options.method || 'GET') === 'GET') {
+        return new Promise((resolve) => { resolveGet = resolve; });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+    const fetchMock = global.fetch;
+
+    authState = asUser(1);
+    const { result } = renderHook(() => usePeaksVisited());
+    act(() => result.current.togglePeak('everest'));
+
+    // Debounced PUT lands and is acknowledged while the GET is pending;
+    // its pending receipt is cleared.
+    await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+    expect(putBodies(fetchMock)).toEqual([['everest']]);
+    expect(pendingIds(1)).toEqual([]);
+
+    // The older GET snapshot now resolves empty. It must not rewind
+    // visible or local state, and the next PUT must keep Everest.
+    await act(async () => {
+      resolveGet({ ok: true, json: async () => ({ regions: [] }) });
+    });
+    expect([...result.current.visitedPeaks]).toEqual(['everest']);
+    expect(JSON.parse(storage.get('swiss-tracker-u1-visited-peaks'))).toEqual(['everest']);
+
+    act(() => result.current.togglePeak('k2'));
+    await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+    expect(putBodies(fetchMock)).toEqual([['everest'], ['everest', 'k2']]);
+  });
+
+  it('queued PUT does not acknowledge mutations absent from its body', async () => {
+    vi.useFakeTimers();
+    const resolvePuts = [];
+    global.fetch = vi.fn((url, options = {}) => {
+      if ((options.method || 'GET') === 'GET') {
+        return Promise.resolve({ ok: true, json: async () => ({ regions: [] }) });
+      }
+      return new Promise((resolve) => { resolvePuts.push(resolve); });
+    });
+    const fetchMock = global.fetch;
+
+    authState = asUser(1);
+    const first = renderHook(() => usePeaksVisited());
+    await act(async () => {});
+
+    act(() => first.result.current.togglePeak('everest'));
+    await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+    expect(putBodies(fetchMock)).toEqual([['everest']]); // PUT1 in flight
+
+    act(() => first.result.current.togglePeak('k2'));
+    await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+    act(() => first.result.current.togglePeak('annapurna'));
+    await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+    // PUT2 [everest,k2] and PUT3 [everest,k2,annapurna] are queued
+    // behind PUT1; neither has executed yet.
+    expect(resolvePuts).toHaveLength(1);
+
+    await act(async () => {
+      resolvePuts[0]({ ok: true, json: async () => ({}) });
+    });
+    expect(putBodies(fetchMock)).toEqual([['everest'], ['everest', 'k2']]);
+
+    // PUT2 succeeds. Its body omits Annapurna, so Annapurna's receipt
+    // must survive even though it was recorded before PUT2 executed.
+    await act(async () => {
+      resolvePuts[1]({ ok: true, json: async () => ({}) });
+    });
+    expect(putBodies(fetchMock)).toEqual([
+      ['everest'],
+      ['everest', 'k2'],
+      ['annapurna', 'everest', 'k2'],
+    ]);
+    expect(pendingIds(1)).toEqual(['annapurna']);
+
+    // PUT3 fails; reload against server [everest,k2] must restore
+    // Annapurna from its surviving receipt, not lose it.
+    await act(async () => {
+      resolvePuts[2]({ ok: false, status: 500, json: async () => ({}) });
+    });
+    expect(pendingIds(1)).toEqual(['annapurna']);
+    first.unmount();
+    __resetPeaksStoreForTests();
+    vi.useRealTimers();
+
+    const reloadFetch = mockFetch(['everest', 'k2']);
+    const second = renderHook(() => usePeaksVisited());
+    await waitFor(() =>
+      expect([...second.result.current.visitedPeaks].sort())
+        .toEqual(['annapurna', 'everest', 'k2'])
+    );
+    await waitFor(
+      () => expect(putBodies(reloadFetch)).toEqual([['annapurna', 'everest', 'k2']]),
+      { timeout: 3000 }
+    );
   });
 
 });

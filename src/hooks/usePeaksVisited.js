@@ -157,10 +157,17 @@ const store = {
   writeChains: new Map(),
   // identityKey -> number of PUTs currently in flight
   writesInFlight: new Map(),
-  // identityKey -> { sessionGeneration, migrationId } login GET in flight
+  // identityKey -> { sessionGeneration, migrationId, ackWatermark } login GET in flight
   syncing: new Map(),
   // identityKey -> sessionGeneration whose login GET already completed
   syncedSession: new Map(),
+  // Monotonic sequence stamped on every acknowledged PUT, and the latest
+  // acknowledged mutation per identity/id. A login GET captures the
+  // sequence when it starts (its watermark); mutations acknowledged
+  // after that point are newer than the GET snapshot, so reconciliation
+  // re-applies them instead of letting the stale snapshot erase them.
+  ackSequence: 0,
+  acknowledged: new Map(),
 };
 
 function identityKey(userId) {
@@ -185,24 +192,50 @@ function getSnapshot() {
   return store.visited;
 }
 
+// Bind a PUT body to the exact pending-mutation versions it carries,
+// captured when the save is scheduled. Capturing at execution time is
+// wrong for a queued PUT: mutations recorded while it waited behind an
+// older PUT are not in its body, yet would be acknowledged (receipt
+// cleared) when it succeeds, then lost if their own PUT fails. The
+// consistency filter additionally drops any entry this body contradicts.
+function snapshotCarried(set, userId) {
+  const carried = new Map();
+  for (const [id, entry] of loadPending(userId)) {
+    if (entry.on === set.has(id)) carried.set(id, entry);
+  }
+  return carried;
+}
+
+function recordAcknowledged(userId, carried) {
+  if (!carried || carried.size === 0) return;
+  store.ackSequence += 1;
+  const key = identityKey(userId);
+  let byId = store.acknowledged.get(key);
+  if (!byId) {
+    byId = new Map();
+    store.acknowledged.set(key, byId);
+  }
+  for (const [id, entry] of carried) {
+    byId.set(id, { on: entry.on, seq: store.ackSequence });
+  }
+}
+
 function scheduleSave(set, userId, token) {
   if (!token || !userId) return;
   const key = identityKey(userId);
   const existing = store.pendingSaves.get(key);
   if (existing) clearTimeout(existing.timer);
-  const pendingSave = { timer: null, set, token, userId };
+  const pendingSave = { timer: null, set, token, userId, carried: snapshotCarried(set, userId) };
   const timer = setTimeout(() => {
     store.pendingSaves.delete(key);
     const chain = store.writeChains.get(key) || Promise.resolve();
     const next = chain.then(async () => {
-      // Snapshot the pending mutations this PUT carries at execution
-      // time; newer mutations get their own debounced PUT behind it.
-      const carried = loadPending(userId);
       store.writesInFlight.set(key, (store.writesInFlight.get(key) || 0) + 1);
       try {
         const ok = await saveVisitedRemote(set, pendingSave.token);
         if (ok) {
-          clearPendingCarried(userId, carried);
+          recordAcknowledged(userId, pendingSave.carried);
+          clearPendingCarried(userId, pendingSave.carried);
           invalidateBulkCache(pendingSave.token);
         }
       } finally {
@@ -214,12 +247,6 @@ function scheduleSave(set, userId, token) {
   }, DEBOUNCE_MS);
   pendingSave.timer = timer;
   store.pendingSaves.set(key, pendingSave);
-}
-
-function setsEqual(a, b) {
-  if (a.size !== b.size) return false;
-  for (const value of a) if (!b.has(value)) return false;
-  return true;
 }
 
 // Start (or reuse) the login GET for an identity and reconcile it with
@@ -238,6 +265,9 @@ function startSync(userId, token) {
   const sync = {
     sessionGeneration: store.sessionGeneration,
     migrationId: store.migrationGeneration,
+    // Watermark: PUTs acknowledged after this point postdate the GET
+    // snapshot. Reusing an in-flight sync keeps the original watermark.
+    ackWatermark: store.ackSequence,
     token,
   };
   store.syncing.set(key, sync);
@@ -252,15 +282,31 @@ function startSync(userId, token) {
     }
     store.syncedSession.set(key, sync.sessionGeneration);
 
-    // Reconcile: remote set, with this identity's pending mutations
-    // (guest migration claim, pre-logout debounced toggles, toggles
-    // during the fetch) applied on top. Entries the remote set
-    // already satisfies are done and cleared.
+    // Reconcile: remote set, then mutations acknowledged after this
+    // GET began (their PUT already succeeded, so the snapshot may
+    // predate them and must not erase them), then this identity's
+    // still-pending mutations (guest migration claim, pre-logout
+    // debounced toggles, toggles during the fetch) on top. Pending
+    // entries the remote set already satisfies are done and cleared.
     const pending = loadPending(userId);
     const merged = new Set(remote);
+    const acknowledged = store.acknowledged.get(key);
+    if (acknowledged) {
+      for (const [id, entry] of acknowledged) {
+        if (entry.seq <= sync.ackWatermark) continue;
+        if (entry.on) merged.add(id); else merged.delete(id);
+      }
+    }
+    // Satisfaction is judged against the effective server state
+    // (snapshot + post-watermark acknowledgements), not the raw
+    // snapshot: a pending removal is not done just because a stale
+    // snapshot lacks an id an acknowledged PUT has since added.
+    const effectiveRemote = new Set(merged);
     const satisfied = new Map();
+    let hasUnsatisfiedPending = false;
     for (const [id, entry] of pending) {
-      if (remote.has(id) === entry.on) satisfied.set(id, entry);
+      if (effectiveRemote.has(id) === entry.on) satisfied.set(id, entry);
+      else hasUnsatisfiedPending = true;
       if (entry.on) merged.add(id); else merged.delete(id);
     }
     if (satisfied.size > 0) clearPendingCarried(userId, satisfied);
@@ -275,7 +321,11 @@ function startSync(userId, token) {
     if (store.identity === userId && store.sessionGeneration === sync.sessionGeneration) {
       setVisited(merged);
     }
-    if (!setsEqual(merged, remote)) {
+    // Only unsatisfied pending mutations need a new PUT. A merged set
+    // that differs from the snapshot solely by already-acknowledged
+    // mutations is already on the server; re-PUTting the stale-based
+    // merge could overwrite newer remote state for no benefit.
+    if (hasUnsatisfiedPending) {
       scheduleSave(merged, userId, sync.token);
     }
   });
@@ -426,4 +476,6 @@ export function __resetPeaksStoreForTests() {
   store.writesInFlight.clear();
   store.syncing.clear();
   store.syncedSession.clear();
+  store.ackSequence = 0;
+  store.acknowledged.clear();
 }
