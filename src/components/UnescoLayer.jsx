@@ -1,8 +1,7 @@
 import { useMemo, useCallback, useEffect, useState } from 'react';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
-import 'leaflet.markercluster';
-import 'leaflet.markercluster/dist/MarkerCluster.css';
+import { MarkerClusterGroup } from 'leaflet.markercluster';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import unescoData from '../data/unesco-sites.json';
 import useUnescoVisited from '../hooks/useUnescoVisited';
@@ -23,7 +22,7 @@ export default function UnescoLayer() {
 
   // Create marker cluster group on mount
   useEffect(() => {
-    const cluster = L.markerClusterGroup({
+    const cluster = new MarkerClusterGroup({
       showCoverageOnHover: false,
       zoomToBoundsOnClick: true,
       spiderfyOnMaxZoom: true,
