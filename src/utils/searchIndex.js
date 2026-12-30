@@ -17,6 +17,7 @@ const GEO_MODULES = {
   'usa.json': () => import('../data/usa.json'),
   'us-parks.json': () => import('../data/us-parks.json'),
   'nyc.json': () => import('../data/nyc.json'),
+  'berlin.json': () => import('../data/berlin.json'),
   'norway.json': () => import('../data/norway.json'),
   'canada.json': () => import('../data/canada.json'),
   'japan.json': () => import('../data/japan.json'),

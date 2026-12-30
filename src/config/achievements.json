@@ -46,6 +46,12 @@
   { "id": "nyc-100", "icon": "🏙️", "title": "NYC Expert", "desc": "Visit 100 NYC neighborhoods", "category": "NYC", "rule": { "type": "countryVisited", "country": "nyc", "min": 100 } },
   { "id": "nyc-150", "icon": "🌃", "title": "City That Never Sleeps", "desc": "Visit 150 NYC neighborhoods", "category": "NYC", "rule": { "type": "countryVisited", "country": "nyc", "min": 150 } },
   { "id": "nyc-complete", "icon": "🗽", "title": "NYC Complete", "desc": "Visit all 188 neighborhoods", "category": "NYC", "rule": { "type": "countryComplete", "country": "nyc" } },
+  {"id": "berlin-5", "icon": "🐻", "title": "Berlin Explorer 5", "desc": "Visit 5 Berlin localities", "category": "Berlin", "rule": {"type": "countryVisited", "country": "berlin", "min": 5}},
+  {"id": "berlin-10", "icon": "🐻", "title": "Berlin Explorer 10", "desc": "Visit 10 Berlin localities", "category": "Berlin", "rule": {"type": "countryVisited", "country": "berlin", "min": 10}},
+  {"id": "berlin-25", "icon": "🐻", "title": "Berlin Explorer 25", "desc": "Visit 25 Berlin localities", "category": "Berlin", "rule": {"type": "countryVisited", "country": "berlin", "min": 25}},
+  {"id": "berlin-50", "icon": "🐻", "title": "Berlin Explorer 50", "desc": "Visit 50 Berlin localities", "category": "Berlin", "rule": {"type": "countryVisited", "country": "berlin", "min": 50}},
+  {"id": "berlin-75", "icon": "🐻", "title": "Berlin Explorer 75", "desc": "Visit 75 Berlin localities", "category": "Berlin", "rule": {"type": "countryVisited", "country": "berlin", "min": 75}},
+  {"id": "berlin-complete", "icon": "🏆", "title": "Berlin Complete", "desc": "Visit all 97 localities", "category": "Berlin", "rule": {"type": "countryComplete", "country": "berlin"}},
 
   { "id": "no-3", "icon": "🐟", "title": "Fjord Finder", "desc": "Visit 3 Norwegian counties", "category": "Norway", "rule": { "type": "countryVisited", "country": "no", "min": 3 } },
   { "id": "no-5", "icon": "🎿", "title": "Viking Start", "desc": "Visit 5 Norwegian counties", "category": "Norway", "rule": { "type": "countryVisited", "country": "no", "min": 5 } },
