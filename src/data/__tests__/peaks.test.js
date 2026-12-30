@@ -56,4 +56,25 @@ describe('Mountain peaks data', () => {
         expect(p.lng).toBeLessThan(36.5);
       });
   });
+
+  it('Himalayas includes all fourteen eight-thousanders (#304)', () => {
+    const himalayas = peaks.filter((p) => p.range === 'Himalayas');
+    expect(himalayas.length).toBeGreaterThanOrEqual(19);
+    const eightThousanders = himalayas.filter((p) => p.elevationM >= 8000);
+    expect(eightThousanders.map((p) => p.id).sort()).toEqual([
+      'annapurna-i', 'broad-peak', 'cho-oyu', 'dhaulagiri', 'everest',
+      'gasherbrum-i', 'gasherbrum-ii', 'k2', 'kangchenjunga', 'lhotse',
+      'makalu', 'manaslu', 'nanga-parbat', 'shishapangma',
+    ]);
+    // Karakoram summits keep range Himalayas with a subrange label (K2 decision).
+    for (const id of ['k2', 'gasherbrum-i', 'broad-peak', 'gasherbrum-ii']) {
+      expect(peaks.find((p) => p.id === id).subrange, id).toBe('Karakoram');
+    }
+    himalayas.forEach((p) => {
+      expect(p.lat, p.id).toBeGreaterThan(26);
+      expect(p.lat, p.id).toBeLessThan(37);
+      expect(p.lng, p.id).toBeGreaterThan(73);
+      expect(p.lng, p.id).toBeLessThan(90);
+    });
+  });
 });
