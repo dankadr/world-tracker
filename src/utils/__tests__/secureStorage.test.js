@@ -8,6 +8,7 @@ import {
   secureStorage,
   getAuthEpoch,
   subscribeAuthEpoch,
+  isKeyReadyFor,
 } from '../secureStorage.js';
 
 beforeEach(() => {
@@ -20,12 +21,17 @@ describe('secureStorage — no active key (anonymous)', () => {
     localStorage.setItem('swiss-tracker-u1-test', 'hello');
     // no key set — should passthrough
     const result = await secureStorage.getItem('swiss-tracker-u1-test');
-    expect(result).toBe('hello');
+    expect(result).toBeNull(); // fail closed without this account's key
   });
 
-  it('setItem writes plain text', async () => {
-    await secureStorage.setItem('swiss-tracker-u1-test', 'plain');
-    expect(localStorage.getItem('swiss-tracker-u1-test')).toBe('plain');
+  it('setItem fails closed for user-scoped keys without a key', async () => {
+    // Restored-login window: auth exists, key not yet derived. Writing
+    // plaintext here is exactly the PR #312 leak.
+    const written = await secureStorage.setItem('swiss-tracker-u1-test', 'plain');
+    expect(written).toBe(false);
+    expect(localStorage.getItem('swiss-tracker-u1-test')).toBeNull();
+    expect(secureStorage.getItemSync('swiss-tracker-u1-test')).toBeNull();
+    expect(isKeyReadyFor(1)).toBe(false);
   });
 
   it('getItemSync returns raw value for non-encrypted keys', () => {
@@ -37,7 +43,7 @@ describe('secureStorage — no active key (anonymous)', () => {
 describe('secureStorage — with active key (logged in)', () => {
   async function login(sub = 'test-sub') {
     const key = await deriveKey(sub);
-    setActiveKey(key);
+    setActiveKey(key, 1);
     return key;
   }
 
@@ -102,7 +108,7 @@ describe('secureStorage — with active key (logged in)', () => {
     localStorage.setItem('swiss-tracker-u99-visited-ch', enc);
 
     clearActiveKey();
-    setActiveKey(key);
+    setActiveKey(key, 99);
     await warmCache(99);
 
     expect(secureStorage.getItemSync('swiss-tracker-u99-visited-ch')).toBe('["ch-ag"]');
@@ -112,7 +118,7 @@ describe('secureStorage — with active key (logged in)', () => {
 describe('shouldEncrypt rule', () => {
   it('encrypts user-scoped keys', async () => {
     const key = await deriveKey('rule-sub');
-    setActiveKey(key);
+    setActiveKey(key, 1);
     await secureStorage.setItem('swiss-tracker-u1-visited-ch', 'data');
     const raw = localStorage.getItem('swiss-tracker-u1-visited-ch');
     expect(raw).not.toBe('data'); // encrypted
@@ -120,10 +126,26 @@ describe('shouldEncrypt rule', () => {
 
   it('does NOT encrypt auth key', async () => {
     const key = await deriveKey('rule-sub-2');
-    setActiveKey(key);
+    setActiveKey(key, 1);
     await secureStorage.setItem('swiss-tracker-auth', '{"jwt":"tok"}');
     const raw = localStorage.getItem('swiss-tracker-auth');
     expect(raw).toBe('{"jwt":"tok"}'); // plain
+  });
+});
+
+describe('secureStorage — key ownership', () => {
+  it('isKeyReadyFor only for the owning account; foreign writes drop', async () => {
+    const key = await deriveKey('owner-sub');
+    setActiveKey(key, 1);
+    expect(isKeyReadyFor(1)).toBe(true);
+    expect(isKeyReadyFor('1')).toBe(true);
+    expect(isKeyReadyFor(2)).toBe(false);
+    expect(isKeyReadyFor(null)).toBe(false);
+    const written = await secureStorage.setItem('swiss-tracker-u2-visited-peaks', '["everest"]');
+    expect(written).toBe(false);
+    expect(localStorage.getItem('swiss-tracker-u2-visited-peaks')).toBeNull();
+    clearActiveKey();
+    expect(isKeyReadyFor(1)).toBe(false);
   });
 });
 
@@ -146,10 +168,10 @@ describe('secureStorage — auth epoch signal', () => {
 
   it('late decrypt after clearActiveKey does not repopulate the cache', async () => {
     const key = await deriveKey('late-decrypt-sub');
-    setActiveKey(key);
+    setActiveKey(key, 1);
     await secureStorage.setItem('swiss-tracker-u1-visited-ch', '["ch-ag"]');
     clearActiveKey();
-    setActiveKey(key);
+    setActiveKey(key, 1);
     // Start an async read (cache miss -> decrypt), then logout before
     // it resolves: plaintext must not land back in the wiped cache.
     const pending = secureStorage.getItem('swiss-tracker-u1-visited-ch');

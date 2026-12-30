@@ -2,7 +2,7 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { invalidateBulkCache } from '../utils/api';
 import { emitVisitedChange } from '../utils/events';
-import { secureStorage, getAuthEpoch, subscribeAuthEpoch } from '../utils/secureStorage';
+import { secureStorage, getAuthEpoch, subscribeAuthEpoch, isKeyReadyFor } from '../utils/secureStorage';
 
 const TRACKER_ID = 'peaks';
 const DEBOUNCE_MS = 800;
@@ -165,6 +165,18 @@ const store = {
   // re-applies them instead of letting the stale snapshot erase them.
   ackSequence: 0,
   acknowledged: new Map(),
+  // Key-readiness gate (PR #312): a restored login renders with an
+  // auth object while cacheReady is still false and no key has been
+  // derived. Until both cacheReady and this account's key are ready,
+  // no authenticated GET, guest migration, toggle persistence or PATCH
+  // may run — epoch checks alone pass in that window (no epoch has
+  // changed yet) and saveLocal would write plaintext.
+  keyReady: false,
+  // Identity whose transition is deferred until key readiness, with
+  // its token, so cache-warm can retry it. While set, toggles are
+  // blocked rather than accepted against the previous (guest) state.
+  blockedIdentity: null,
+  blockedToken: null,
 };
 
 function identityKey(userId) {
@@ -218,6 +230,8 @@ function scheduleSave(_set, userId, token) {
   const epoch = getAuthEpoch();
   const isCurrentGeneration = () =>
     store.identity === userId &&
+    store.keyReady &&
+    isKeyReadyFor(userId) &&
     store.sessionGeneration === generation &&
     store.authEpoch === epoch &&
     getAuthEpoch() === epoch;
@@ -267,6 +281,7 @@ function scheduleSave(_set, userId, token) {
 // fetch is adopted by the new session generation instead of a second
 // fetch racing it.
 function startSync(userId, token) {
+  if (!store.keyReady || !isKeyReadyFor(userId)) return;
   const key = identityKey(userId);
   const existing = store.syncing.get(key);
   if (existing) {
@@ -305,6 +320,8 @@ function startSync(userId, token) {
     // and updates its sessionGeneration, so that path still lands.)
     if (
       store.identity !== userId ||
+      !store.keyReady ||
+      !isKeyReadyFor(userId) ||
       store.sessionGeneration !== sync.sessionGeneration ||
       store.authEpoch !== sync.authEpoch ||
       getAuthEpoch() !== sync.authEpoch
@@ -352,10 +369,27 @@ function startSync(userId, token) {
 // Move the shared store to a (possibly new) auth identity. Called from
 // every hook instance's effect; idempotent for the current identity, so
 // map + panel mounting together triggers exactly one transition/fetch.
-function syncIdentity(userId, token, isLoggedIn) {
+function syncIdentity(userId, token, isLoggedIn, cacheReady) {
   // Only a logged-in identity may claim guest data or sync. A stale
   // user object with isLoggedIn=false is treated as guest.
   const effectiveUserId = isLoggedIn ? userId : null;
+
+  // Fail closed until the cache is warm AND this account's encryption
+  // key is derived. Defer the whole transition — identity, guest
+  // migration, optimistic local read, login GET — and block toggles
+  // meanwhile, so nothing is accepted against the previous state or
+  // persisted in plaintext. The cacheReady effect / cache-warm event
+  // retries once ready; if derivation fails, this stays blocked.
+  if (effectiveUserId && (cacheReady !== true || !isKeyReadyFor(effectiveUserId))) {
+    store.keyReady = false;
+    store.blockedIdentity = effectiveUserId;
+    store.blockedToken = token;
+    return;
+  }
+  const wasBlockedIdentity = store.blockedIdentity;
+  store.blockedIdentity = null;
+  store.blockedToken = null;
+  store.keyReady = Boolean(effectiveUserId);
 
   if (store.identity === effectiveUserId) {
     store.token = token;
@@ -397,7 +431,11 @@ function syncIdentity(userId, token, isLoggedIn) {
   // merges A's data, and because the claimed ids leave guest storage
   // immediately, no later account can claim them again.
   let guestCapture = null;
-  if (effectiveUserId && (prevIdentity === null || prevIdentity === undefined)) {
+  const capturePrevIdentity =
+    wasBlockedIdentity && wasBlockedIdentity !== effectiveUserId
+      ? wasBlockedIdentity
+      : prevIdentity;
+  if (effectiveUserId && (capturePrevIdentity === null || capturePrevIdentity === undefined)) {
     guestCapture = prevIdentity === null ? new Set(store.visited) : loadLocal(null);
     if (guestCapture.size === 0) {
       guestCapture = null;
@@ -439,7 +477,8 @@ function togglePeakShared(peakId) {
   // Stale closure after an unmounted logout: identity is still set but
   // the epoch signal cleared the token/key. Writing now would persist
   // this account's set in plaintext; drop the toggle instead.
-  if (store.identity && !store.token) return;
+  if (store.blockedIdentity) return;
+  if (store.identity && (!store.token || !store.keyReady || !isKeyReadyFor(store.identity))) return;
   const id = String(peakId);
   const next = new Set(store.visited);
   if (next.has(id)) next.delete(id); else next.add(id);
@@ -482,7 +521,14 @@ subscribeAuthEpoch((epoch, kind) => {
 if (typeof window !== 'undefined') {
   window.addEventListener('auth:cache-warm', (event) => {
     const userId = event?.detail?.userId;
-    if (!userId || store.identity !== userId || !store.token) return;
+    if (!userId) return;
+    // Retry a transition deferred for key readiness now that the
+    // cache is warm under this account's key.
+    if (store.blockedIdentity === userId && store.blockedToken) {
+      syncIdentity(userId, store.blockedToken, true, true);
+      return;
+    }
+    if (store.identity !== userId || !store.token) return;
     const key = identityKey(userId);
     if (!store.syncing.has(key) && store.syncedSession.get(key) === store.sessionGeneration) return;
     startSync(userId, store.token);
@@ -490,13 +536,13 @@ if (typeof window !== 'undefined') {
 }
 
 export default function usePeaksVisited() {
-  const { token, isLoggedIn, user } = useAuth();
+  const { token, isLoggedIn, user, cacheReady } = useAuth();
   const userId = user?.id || null;
   const visited = useSyncExternalStore(subscribe, getSnapshot);
 
   useEffect(() => {
-    syncIdentity(userId, token, isLoggedIn);
-  }, [userId, token, isLoggedIn]);
+    syncIdentity(userId, token, isLoggedIn, cacheReady);
+  }, [userId, token, isLoggedIn, cacheReady]);
 
   const togglePeak = useCallback((peakId) => togglePeakShared(peakId), []);
   const isSummited = useCallback(
@@ -525,4 +571,7 @@ export function __resetPeaksStoreForTests() {
   store.syncedSession.clear();
   store.ackSequence = 0;
   store.acknowledged.clear();
+  store.keyReady = false;
+  store.blockedIdentity = null;
+  store.blockedToken = null;
 }

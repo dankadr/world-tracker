@@ -8,7 +8,7 @@ vi.mock('../../context/AuthContext', () => ({
 }));
 vi.mock('../../utils/api', () => ({ invalidateBulkCache: vi.fn() }));
 vi.mock('../../utils/events', () => ({ emitVisitedChange: vi.fn() }));
-const mockEpoch = vi.hoisted(() => ({ value: 0, listeners: new Set() }));
+const mockEpoch = vi.hoisted(() => ({ value: 0, listeners: new Set(), keyNotReadyFor: new Set() }));
 function bumpMockAuthEpoch(kind) {
   mockEpoch.value += 1;
   for (const listener of [...mockEpoch.listeners]) listener(mockEpoch.value, kind);
@@ -19,6 +19,7 @@ vi.mock('../../utils/secureStorage', () => ({
     setItem: (key, value) => storage.set(key, value),
   },
   getAuthEpoch: () => mockEpoch.value,
+  isKeyReadyFor: (userId) => !mockEpoch.keyNotReadyFor.has(String(userId)),
   subscribeAuthEpoch: (listener) => {
     mockEpoch.listeners.add(listener);
     return () => mockEpoch.listeners.delete(listener);
@@ -27,16 +28,20 @@ vi.mock('../../utils/secureStorage', () => ({
   // while no peaks consumer is mounted.
   __clearActiveKeyForTests: () => bumpMockAuthEpoch('clear'),
   __setActiveKeyForTests: () => bumpMockAuthEpoch('set'),
+  __setKeyNotReadyForTests: (userId) => mockEpoch.keyNotReadyFor.add(String(userId)),
+  __setKeyReadyForTests: (userId) => mockEpoch.keyNotReadyFor.delete(String(userId)),
 }));
 
 import usePeaksVisited, { __resetPeaksStoreForTests } from '../usePeaksVisited';
 import {
   __clearActiveKeyForTests,
   __setActiveKeyForTests,
+  __setKeyNotReadyForTests,
+  __setKeyReadyForTests,
 } from '../../utils/secureStorage';
 
-const guest = { token: null, isLoggedIn: false, user: null };
-const asUser = (id) => ({ token: `token-${id}`, isLoggedIn: true, user: { id } });
+const guest = { token: null, isLoggedIn: false, user: null, cacheReady: true };
+const asUser = (id) => ({ token: `token-${id}`, isLoggedIn: true, user: { id }, cacheReady: true });
 
 function mockFetch(remoteRegions) {
   global.fetch = vi.fn(async (url, options = {}) => {
@@ -65,6 +70,7 @@ function pendingIds(userId) {
 describe('usePeaksVisited shared store', () => {
   beforeEach(() => {
     storage.clear();
+    mockEpoch.keyNotReadyFor.clear();
     __resetPeaksStoreForTests();
     authState = guest;
     mockFetch([]);
@@ -296,7 +302,7 @@ describe('usePeaksVisited shared store', () => {
     act(() => result.current.togglePeak('everest')); // guest
 
     const fetchMock = mockFetch([]);
-    authState = { token: null, isLoggedIn: true, user: { id: 1 } };
+    authState = { token: null, isLoggedIn: true, user: { id: 1 }, cacheReady: true };
     rerender();
     expect([...result.current.visitedPeaks]).toEqual(['everest']);
     expect(JSON.parse(storage.get('swiss-tracker-visited-peaks'))).toEqual([]);
@@ -705,4 +711,56 @@ describe('usePeaksVisited shared store', () => {
     expect(pendingIds(1)).toEqual(['annapurna']);
   });
 
+  it('restored login before key derivation: no GET, migration, toggle or plaintext write until ready', async () => {
+    // Guest summit waiting to migrate.
+    const { result, rerender } = renderHook(() => usePeaksVisited());
+    act(() => result.current.togglePeak('everest'));
+    expect(JSON.parse(storage.get('swiss-tracker-visited-peaks'))).toEqual(['everest']);
+
+    // Restored login: auth object present, cacheReady=false, key not
+    // yet derived. GET would resolve immediately with ['k2'].
+    const fetchMock = mockFetch(['k2']);
+    __setKeyNotReadyForTests(1);
+    authState = { ...asUser(1), cacheReady: false };
+    rerender();
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
+
+    // Fail closed: no authenticated read, no guest claim, no
+    // user-scoped storage write at all (plaintext or otherwise).
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(JSON.parse(storage.get('swiss-tracker-visited-peaks'))).toEqual(['everest']);
+    expect(storage.has('swiss-tracker-u1-visited-peaks')).toBe(false);
+    expect(storage.has('swiss-tracker-u1-visited-peaks-pending')).toBe(false);
+
+    // Toggle during key change is not accepted against guest state.
+    act(() => result.current.togglePeak('k2'));
+    expect(result.current.isSummited('k2')).toBe(false);
+    expect(JSON.parse(storage.get('swiss-tracker-visited-peaks'))).toEqual(['everest']);
+
+    // Key derived + cache warm: transition retries, GET reconciles,
+    // guest summit migrates and replays as a PATCH.
+    __setKeyReadyForTests(1);
+    authState = asUser(1);
+    rerender();
+    await waitFor(() =>
+      expect([...result.current.visitedPeaks].sort()).toEqual(['everest', 'k2'])
+    );
+    expect(JSON.parse(storage.get('swiss-tracker-visited-peaks'))).toEqual([]);
+    await waitFor(() => expect(patchBodies(fetchMock)).toEqual([['everest', 'add']]), {
+      timeout: 3000,
+    });
+  });
+
+  it('key derivation failure keeps authenticated peaks blocked', async () => {
+    const fetchMock = mockFetch(['everest']);
+    __setKeyNotReadyForTests(1);
+    // cacheReady never flips true when derivation fails (AuthContext).
+    authState = { ...asUser(1), cacheReady: false };
+    const { result } = renderHook(() => usePeaksVisited());
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
+    act(() => result.current.togglePeak('everest'));
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(result.current.visitedPeaks.size).toBe(0);
+    expect(storage.has('swiss-tracker-u1-visited-peaks')).toBe(false);
+  });
 });

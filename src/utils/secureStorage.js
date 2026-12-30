@@ -3,6 +3,7 @@ import { encrypt, decrypt } from './crypto.js';
 import { logger } from './logger.js';
 
 let activeKey = null;
+let activeKeyOwnerId = null;
 const memCache = new Map(); // key → plaintext string | null
 
 // Synchronous auth/key epoch: increments on EVERY setActiveKey /
@@ -46,15 +47,39 @@ function shouldEncrypt(key) {
   return /^swiss-tracker-u\d/.test(key);
 }
 
-/** Call after deriveKey() completes on login. */
-export function setActiveKey(key) {
+function keyOwnerId(key) {
+  const match = /^swiss-tracker-u(\d+)-/.exec(key);
+  return match ? match[1] : null;
+}
+
+/**
+ * True only when an encryption key has been derived AND it belongs to
+ * this exact account. Restored logins render with an auth object before
+ * deriveKey/warmCache finish; until this is true, user-scoped reads and
+ * writes must fail closed instead of landing in plaintext (PR #312).
+ * Never exposes the key itself.
+ */
+export function isKeyReadyFor(userId) {
+  return Boolean(
+    activeKey &&
+    userId !== null && userId !== undefined &&
+    activeKeyOwnerId !== null &&
+    String(activeKeyOwnerId) === String(userId)
+  );
+}
+
+/** Call after deriveKey() completes on login, with the owning user id. */
+export function setActiveKey(key, ownerId = null) {
+  if (String(activeKeyOwnerId) !== String(ownerId)) memCache.clear();
   activeKey = key;
+  activeKeyOwnerId = ownerId;
   bumpAuthEpoch('set');
 }
 
 /** Call on logout — wipes the in-memory cache and drops the key. */
 export function clearActiveKey() {
   activeKey = null;
+  activeKeyOwnerId = null;
   memCache.clear();
   bumpAuthEpoch('clear');
 }
@@ -83,6 +108,11 @@ export const secureStorage = {
   async getItem(key) {
     if (memCache.has(key)) return memCache.get(key);
     const epochAtStart = authEpoch;
+
+    // User-scoped data without this account's key ready: fail closed.
+    // Returning the raw value would hand ciphertext (or legacy
+    // plaintext) to a session that has not proven key ownership yet.
+    if (shouldEncrypt(key) && !isKeyReadyFor(keyOwnerId(key))) return null;
 
     const raw = localStorage.getItem(key);
     if (raw === null) {
@@ -113,13 +143,23 @@ export const secureStorage = {
    * Updates memCache synchronously so getItemSync() is immediately consistent.
    */
   async setItem(key, value) {
-    memCache.set(key, value);
-    if (activeKey && shouldEncrypt(key)) {
-      const encrypted = await encrypt(activeKey, value);
+    if (shouldEncrypt(key)) {
+      // Fail closed: never persist user-scoped data in plaintext, and
+      // never under another account's key. Callers gate on
+      // isKeyReadyFor(); this is the last line of defence if one
+      // races key derivation, logout, or an account switch.
+      if (!isKeyReadyFor(keyOwnerId(key))) return false;
+      const epochAtStart = authEpoch;
+      const keyAtStart = activeKey;
+      memCache.set(key, value);
+      const encrypted = await encrypt(keyAtStart, value);
+      if (authEpoch !== epochAtStart || activeKey !== keyAtStart) return false;
       localStorage.setItem(key, encrypted);
-    } else {
-      localStorage.setItem(key, value);
+      return true;
     }
+    memCache.set(key, value);
+    localStorage.setItem(key, value);
+    return true;
   },
 
   /**
