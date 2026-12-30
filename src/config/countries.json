@@ -87,6 +87,23 @@
     "dataAttribution": "Neighborhoods: <a href=\"https://opendatasource.tel-aviv.gov.il/en/Pages/faq.aspx\">Tel Aviv-Yafo Municipality Open Data</a>"
   },
   {
+    "id": "los-angeles",
+    "name": "Los Angeles",
+    "flag": "🌴",
+    "regionLabel": "Neighborhood councils",
+    "regionLabelSingular": "neighborhood council",
+    "geoFile": "los-angeles.json",
+    "center": [
+      34.0522,
+      -118.2437
+    ],
+    "zoom": 10,
+    "minZoom": 2,
+    "maxZoom": 18,
+    "visitedColor": "#208a80",
+    "visitedHover": "#17645e"
+  },
+  {
     "id": "no",
     "name": "Norway",
     "flag": "🇳🇴",

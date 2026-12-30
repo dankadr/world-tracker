@@ -130,7 +130,7 @@ def _parse_allowed_origins(raw_origins: str, fallback_origin: str) -> list[str]:
 ALLOWED_ORIGINS = _parse_allowed_origins(os.getenv("ALLOWED_ORIGINS", ""), FRONTEND_URL)
 
 VALID_COUNTRIES = {
-    "ch", "us", "usparks", "nyc", "telaviv", "no", "ca", "capitals", "jp", "au", "unesco", "peaks",
+    "ch", "us", "usparks", "nyc", "telaviv", "los-angeles", "no", "ca", "capitals", "jp", "au", "unesco", "peaks",
     "ph", "br", "fr", "de", "it", "es", "mx", "gb", "in", "nz", "ar", "gr",
 }
 
@@ -1446,6 +1446,7 @@ TRACKER_MAP = {
     "us": "us",
     "usparks": "usparks",
     "nyc": "nyc",
+    "los-angeles": "los-angeles",
     "no": "no",
     "ca": "ca",
     "capitals": "capitals",
