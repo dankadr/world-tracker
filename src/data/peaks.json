@@ -395,6 +395,92 @@
     "subrange": "Patagonian Andes"
   },
   {
+    "country": "Argentina",
+    "countryCode": "ar",
+    "elevationM": 6792,
+    "id": "monte-pissis",
+    "lat": -27.7553,
+    "lng": -68.7992,
+    "name": "Monte Pissis",
+    "range": "Andes",
+    "subrange": "Puna de Atacama"
+  },
+  {
+    "country": "Argentina",
+    "countryCode": "ar",
+    "elevationM": 6759,
+    "id": "cerro-bonete",
+    "lat": -28.017,
+    "lng": -68.75,
+    "name": "Cerro Bonete",
+    "range": "Andes",
+    "subrange": "Puna de Atacama"
+  },
+  {
+    "country": "Chile",
+    "countryCode": "cl",
+    "elevationM": 6758,
+    "id": "nevado-tres-cruces",
+    "lat": -27.1,
+    "lng": -68.867,
+    "name": "Nevado Tres Cruces",
+    "range": "Andes",
+    "subrange": "Puna de Atacama"
+  },
+  {
+    "country": "Chile",
+    "countryCode": "cl",
+    "elevationM": 6739,
+    "id": "llullaillaco",
+    "lat": -24.7197,
+    "lng": -68.5311,
+    "name": "Llullaillaco",
+    "range": "Andes",
+    "subrange": "Puna de Atacama"
+  },
+  {
+    "country": "Argentina",
+    "countryCode": "ar",
+    "elevationM": 6720,
+    "id": "mercedario",
+    "lat": -31.9789,
+    "lng": -70.1128,
+    "name": "Mercedario",
+    "range": "Andes"
+  },
+  {
+    "country": "Peru",
+    "countryCode": "pe",
+    "elevationM": 6635,
+    "id": "yerupaja",
+    "lat": -10.2685,
+    "lng": -76.9047,
+    "name": "Yerupajá",
+    "range": "Andes",
+    "subrange": "Cordillera Huayhuash"
+  },
+  {
+    "country": "Peru",
+    "countryCode": "pe",
+    "elevationM": 6377,
+    "id": "coropuna",
+    "lat": -15.55,
+    "lng": -72.65,
+    "name": "Coropuna",
+    "range": "Andes"
+  },
+  {
+    "country": "Peru",
+    "countryCode": "pe",
+    "elevationM": 5947,
+    "id": "alpamayo",
+    "lat": -8.8782,
+    "lng": -77.6544,
+    "name": "Alpamayo",
+    "range": "Andes",
+    "subrange": "Cordillera Blanca"
+  },
+  {
     "country": "Israel",
     "countryCode": "il",
     "elevationM": 2236,
