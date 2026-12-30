@@ -38,7 +38,7 @@ export function validateSelection(values, limit = FREE_COUNTRY_LIMIT) {
     return { valid: false, errors: ['selection must be a list'], normalized: [] };
   }
   const errors = [];
-  const normalized = normalizeSelection(values);
+  const normalized = canonicalSelection(values);
   if (normalized.length !== values.length) {
     errors.push('selection contains duplicates or invalid country ids');
   }
@@ -72,7 +72,7 @@ export function isUnlimited(plan, planExpiresAt = null, now = new Date()) {
 export function remainingSlots(plan, selectedCountries, planExpiresAt = null,
   now = new Date(), limit = FREE_COUNTRY_LIMIT) {
   if (isUnlimited(plan, planExpiresAt, now)) return null;
-  return Math.max(0, limit - normalizeSelection(selectedCountries).length);
+  return Math.max(0, limit - canonicalSelection(selectedCountries).length);
 }
 
 /**
@@ -89,17 +89,22 @@ export function canMarkInCountry({
   paywallEnabled = true,
   limit = FREE_COUNTRY_LIMIT,
 } = {}) {
-  const selected = normalizeSelection(selectedCountries);
-  const target = normalizeCountryId(countryId);
+  const selected = canonicalSelection(selectedCountries);
+  const trackerId = normalizeCountryId(countryId);
+  const target = canonicalCountryId(countryId);
   const base = {
     allowed: false,
     reason: 'invalid_country',
     countryId: target,
+    trackerId,
     selectedCountries: selected,
     freeCountryLimit: limit,
     remainingSlots: remainingSlots(plan, selected, planExpiresAt, now, limit),
     autoSelect: false,
   };
+  if (EXEMPT_TRACKER_IDS.has(trackerId)) {
+    return { ...base, allowed: true, reason: 'exempt_tracker' };
+  }
   if (target === null) return base;
   if (!paywallEnabled) return { ...base, allowed: true, reason: 'paywall_disabled' };
   if (isUnlimited(plan, planExpiresAt, now)) {
@@ -112,4 +117,96 @@ export function canMarkInCountry({
     return { ...base, allowed: true, reason: 'slot_available', autoSelect: true };
   }
   return { ...base, reason: 'country_limit_reached' };
+}
+
+// Canonical tracker -> country mapping (mirror of backend): a city/region
+// tracker inside one country shares that country's slot (NYC/US parks =
+// US; a future Paris tracker must map to 'fr' here before launch or it
+// consumes its own slot). Only cross-country collections are exempt.
+export const TRACKER_COUNTRY_MAP = { nyc: 'us', usparks: 'us' };
+export const EXEMPT_TRACKER_IDS = new Set(['capitals', 'unesco', 'peaks']);
+
+/** Canonical country a tracker/country id counts against, or null. */
+export function canonicalCountryId(value) {
+  const normalized = normalizeCountryId(value);
+  if (normalized === null || EXEMPT_TRACKER_IDS.has(normalized)) return null;
+  return TRACKER_COUNTRY_MAP[normalized] || normalized;
+}
+
+export function isGatedCountryId(value) {
+  return canonicalCountryId(value) !== null;
+}
+
+function canonicalSelection(values) {
+  const result = [];
+  for (const value of normalizeSelection(values)) {
+    const countryId = canonicalCountryId(value);
+    if (countryId && !result.includes(countryId)) result.push(countryId);
+  }
+  return result;
+}
+
+/**
+ * Client pre-check mirror of evaluate_country_additions: evaluate adding
+ * marks in `targetCountryIds` in order. When `allowed` is false the caller
+ * should not apply the optimistic toggle (or roll it back) and show the
+ * upgrade prompt (#311); `selectedCountries`/`remainingSlots` then report
+ * the authoritative persisted selection and `wouldAutoSelect` is explicitly
+ * hypothetical. Server remains the source of truth (HTTP 402).
+ */
+export function evaluateCountryAdditions({
+  plan,
+  selectedCountries = [],
+  targetCountryIds = [],
+  planExpiresAt = null,
+  now = new Date(),
+  paywallEnabled = true,
+  limit = FREE_COUNTRY_LIMIT,
+} = {}) {
+  const persisted = canonicalSelection(selectedCountries);
+  let selected = [...persisted];
+  const wouldAutoSelect = [];
+  for (const target of targetCountryIds) {
+    if (!isGatedCountryId(target)) continue;
+    const decision = canMarkInCountry({
+      plan, selectedCountries: selected, countryId: target,
+      planExpiresAt, now, paywallEnabled, limit,
+    });
+    if (!decision.allowed) {
+      return {
+        allowed: false,
+        reason: decision.reason,
+        blockedCountryId: decision.countryId,
+        blockedTrackerId: normalizeCountryId(target),
+        selectedCountries: persisted,
+        autoSelected: [],
+        wouldAutoSelect,
+        freeCountryLimit: limit,
+        remainingSlots: remainingSlots(plan, persisted, planExpiresAt, now, limit),
+      };
+    }
+    if (decision.autoSelect) {
+      selected = [...selected, decision.countryId];
+      wouldAutoSelect.push(decision.countryId);
+    }
+  }
+  return {
+    allowed: true,
+    reason: 'allowed',
+    blockedCountryId: null,
+    blockedTrackerId: null,
+    selectedCountries: selected,
+    autoSelected: wouldAutoSelect,
+    wouldAutoSelect,
+    freeCountryLimit: limit,
+    remainingSlots: remainingSlots(plan, selected, planExpiresAt, now, limit),
+  };
+}
+
+/** True for a server 402 paywall response: roll back the optimistic toggle. */
+export function isPaywallLimitError(status, body) {
+  if (status !== 402) return false;
+  const detail = body && typeof body === 'object' ? body.detail : null;
+  return Boolean(detail && typeof detail === 'object'
+    && detail.code === 'paywall_country_limit');
 }
